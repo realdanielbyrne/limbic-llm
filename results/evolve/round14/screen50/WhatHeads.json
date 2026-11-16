@@ -1,0 +1,737 @@
+{
+ "args": {
+  "cmd": "score",
+  "candidate": "candidates14:WhatHeads",
+  "params": [],
+  "tests": "t6,fc",
+  "split": "dev",
+  "n": null,
+  "cache_dir": "/mnt/data/limbic-llm/round14_cache/rg2b",
+  "archive": "results/evolve/round14/archive.jsonl",
+  "parent": "gen0",
+  "hypothesis": null,
+  "timestamp": "2026-11-13T22:32Z",
+  "out": "results/evolve/round14/screen50/WhatHeads.json",
+  "boot": 2000,
+  "seed": 0,
+  "leak_items": 3,
+  "no_baselines": false
+ },
+ "tests": {
+  "t6": {
+   "n_items": 50,
+   "rows": {
+    "random": {
+     "role": "chance",
+     "params": {},
+     "metrics": {
+      "full": {
+       "top1": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 50
+       }
+      }
+     }
+    },
+    "position_only": {
+     "role": "baseline",
+     "params": {},
+     "metrics": {
+      "full": {
+       "top1": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 50
+       }
+      }
+     }
+    },
+    "retriever": {
+     "role": "baseline",
+     "params": {},
+     "metrics": {
+      "full": {
+       "top1": {
+        "mean": 0.86,
+        "lo": 0.76,
+        "hi": 0.94,
+        "n": 50
+       }
+      }
+     }
+    },
+    "window_retriever": {
+     "role": "baseline",
+     "params": {},
+     "metrics": {
+      "full": {
+       "top1": {
+        "mean": 0.06,
+        "lo": 0.0,
+        "hi": 0.14,
+        "n": 50
+       }
+      }
+     }
+    },
+    "bm25": {
+     "role": "baseline",
+     "params": {},
+     "metrics": {
+      "full": {
+       "top1": {
+        "mean": 0.56,
+        "lo": 0.42,
+        "hi": 0.7,
+        "n": 50
+       }
+      }
+     }
+    },
+    "lexical": {
+     "role": "baseline",
+     "params": {},
+     "metrics": {
+      "full": {
+       "top1": {
+        "mean": 0.56,
+        "lo": 0.42,
+        "hi": 0.7,
+        "n": 50
+       }
+      }
+     }
+    },
+    "WhatHeads": {
+     "role": "candidate",
+     "params": {
+      "heads": "7.0,1.2,1.8",
+      "lam": 0.25
+     },
+     "metrics": {
+      "full": {
+       "top1": {
+        "mean": 0.82,
+        "lo": 0.7,
+        "hi": 0.92,
+        "n": 50
+       }
+      }
+     }
+    },
+    "oracle": {
+     "role": "oracle",
+     "params": {},
+     "metrics": {
+      "full": {
+       "top1": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 50
+       }
+      }
+     }
+    }
+   },
+   "leaks": {
+    "random": {
+     "ok": true,
+     "failures": [],
+     "n_failures": 0
+    },
+    "position_only": {
+     "ok": true,
+     "failures": [],
+     "n_failures": 0
+    },
+    "retriever": {
+     "ok": true,
+     "failures": [],
+     "n_failures": 0
+    },
+    "window_retriever": {
+     "ok": true,
+     "failures": [],
+     "n_failures": 0
+    },
+    "bm25": {
+     "ok": true,
+     "failures": [],
+     "n_failures": 0
+    },
+    "lexical": {
+     "ok": true,
+     "failures": [],
+     "n_failures": 0
+    },
+    "WhatHeads": {
+     "ok": true,
+     "failures": [],
+     "n_failures": 0
+    }
+   },
+   "fits": {
+    "random": {
+     "params": {},
+     "objective": null,
+     "grid_size": 0,
+     "how": "fixed"
+    },
+    "position_only": {
+     "params": {},
+     "objective": null,
+     "grid_size": 0,
+     "how": "fixed"
+    },
+    "retriever": {
+     "params": {},
+     "objective": null,
+     "grid_size": 0,
+     "how": "fixed"
+    },
+    "window_retriever": {
+     "params": {},
+     "objective": null,
+     "grid_size": 0,
+     "how": "fixed"
+    },
+    "bm25": {
+     "params": {},
+     "objective": null,
+     "grid_size": 0,
+     "how": "fixed"
+    },
+    "lexical": {
+     "params": {},
+     "objective": null,
+     "grid_size": 0,
+     "how": "fixed"
+    },
+    "WhatHeads": {
+     "params": {
+      "heads": "7.0,1.2,1.8",
+      "lam": 0.25
+     },
+     "objective": 0.82,
+     "grid_size": 84,
+     "how": "own fit"
+    }
+   },
+   "primary": {
+    "full/top1": {
+     "best_baseline": "retriever",
+     "best_baseline_value": {
+      "mean": 0.86,
+      "lo": 0.76,
+      "hi": 0.94,
+      "n": 50
+     },
+     "candidate_value": {
+      "mean": 0.82,
+      "lo": 0.7,
+      "hi": 0.92,
+      "n": 50
+     },
+     "gain": {
+      "mean": -0.04,
+      "lo": -0.1,
+      "hi": 0.0,
+      "n": 50
+     },
+     "verdict": "below",
+     "by_meta": {
+      "candidate": {
+       "form": {
+        "city": {
+         "n": 4,
+         "mean": 0.0
+        },
+        "code": {
+         "n": 37,
+         "mean": 0.8918918918918919
+        },
+        "colour": {
+         "n": 4,
+         "mean": 1.0
+        },
+        "date": {
+         "n": 5,
+         "mean": 0.8
+        }
+       },
+       "gap": {
+        "q1": {
+         "n": 13,
+         "mean": 0.9230769230769231
+        },
+        "q2": {
+         "n": 12,
+         "mean": 0.5833333333333334
+        },
+        "q3": {
+         "n": 12,
+         "mean": 0.75
+        },
+        "q4": {
+         "n": 13,
+         "mean": 1.0
+        }
+       },
+       "n_statements": {
+        "24": {
+         "n": 50,
+         "mean": 0.82
+        }
+       },
+       "type": {
+        "decoy": {
+         "n": 25,
+         "mean": 1.0
+        },
+        "paraphrase": {
+         "n": 25,
+         "mean": 0.64
+        }
+       }
+      },
+      "best_baseline": {
+       "form": {
+        "city": {
+         "n": 4,
+         "mean": 0.25
+        },
+        "code": {
+         "n": 37,
+         "mean": 0.918918918918919
+        },
+        "colour": {
+         "n": 4,
+         "mean": 1.0
+        },
+        "date": {
+         "n": 5,
+         "mean": 0.8
+        }
+       },
+       "gap": {
+        "q1": {
+         "n": 13,
+         "mean": 1.0
+        },
+        "q2": {
+         "n": 12,
+         "mean": 0.6666666666666666
+        },
+        "q3": {
+         "n": 12,
+         "mean": 0.75
+        },
+        "q4": {
+         "n": 13,
+         "mean": 1.0
+        }
+       },
+       "n_statements": {
+        "24": {
+         "n": 50,
+         "mean": 0.86
+        }
+       },
+       "type": {
+        "decoy": {
+         "n": 25,
+         "mean": 1.0
+        },
+        "paraphrase": {
+         "n": 25,
+         "mean": 0.72
+        }
+       }
+      }
+     }
+    }
+   },
+   "ceiling": {
+    "full/top1": 1.0
+   },
+   "regression": {
+    "loss_vs_bge": {
+     "mean": 0.04,
+     "lo": 0.0,
+     "hi": 0.1,
+     "n": 50
+    },
+    "pass": false
+   },
+   "seconds": 36.25228190422058,
+   "candidate": "WhatHeads"
+  },
+  "fc": {
+   "n_items": 50,
+   "rows": {
+    "random": {
+     "role": "chance",
+     "params": {},
+     "metrics": {
+      "full": {
+       "top1_proxy": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 50
+       },
+       "top5_proxy": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 50
+       }
+      }
+     }
+    },
+    "position_only": {
+     "role": "baseline",
+     "params": {},
+     "metrics": {
+      "full": {
+       "top1_proxy": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 50
+       },
+       "top5_proxy": {
+        "mean": 0.02,
+        "lo": 0.0,
+        "hi": 0.06,
+        "n": 50
+       }
+      }
+     }
+    },
+    "retriever": {
+     "role": "baseline",
+     "params": {},
+     "metrics": {
+      "full": {
+       "top1_proxy": {
+        "mean": 0.3,
+        "lo": 0.18,
+        "hi": 0.44,
+        "n": 50
+       },
+       "top5_proxy": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 50
+       }
+      }
+     }
+    },
+    "bm25": {
+     "role": "baseline",
+     "params": {},
+     "metrics": {
+      "full": {
+       "top1_proxy": {
+        "mean": 0.64,
+        "lo": 0.5,
+        "hi": 0.78,
+        "n": 50
+       },
+       "top5_proxy": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 50
+       }
+      }
+     }
+    },
+    "lexical": {
+     "role": "baseline",
+     "params": {},
+     "metrics": {
+      "full": {
+       "top1_proxy": {
+        "mean": 0.58,
+        "lo": 0.44,
+        "hi": 0.72,
+        "n": 50
+       },
+       "top5_proxy": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 50
+       }
+      }
+     }
+    },
+    "latest_match": {
+     "role": "reference",
+     "params": {
+      "th": 1.0
+     },
+     "metrics": {
+      "full": {
+       "top1_proxy": {
+        "mean": 0.98,
+        "lo": 0.94,
+        "hi": 1.0,
+        "n": 50
+       },
+       "top5_proxy": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 50
+       }
+      }
+     }
+    },
+    "WhatHeads": {
+     "role": "candidate",
+     "params": {
+      "heads": "1.8,1.5,7.0",
+      "lam": 2.0
+     },
+     "metrics": {
+      "full": {
+       "top1_proxy": {
+        "mean": 0.46,
+        "lo": 0.32,
+        "hi": 0.6,
+        "n": 50
+       },
+       "top5_proxy": {
+        "mean": 0.94,
+        "lo": 0.86,
+        "hi": 1.0,
+        "n": 50
+       }
+      }
+     }
+    },
+    "oracle": {
+     "role": "oracle",
+     "params": {},
+     "metrics": {
+      "full": {
+       "top1_proxy": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 50
+       },
+       "top5_proxy": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 50
+       }
+      }
+     }
+    }
+   },
+   "leaks": {
+    "random": {
+     "ok": true,
+     "failures": [],
+     "n_failures": 0
+    },
+    "position_only": {
+     "ok": true,
+     "failures": [],
+     "n_failures": 0
+    },
+    "retriever": {
+     "ok": true,
+     "failures": [],
+     "n_failures": 0
+    },
+    "bm25": {
+     "ok": true,
+     "failures": [],
+     "n_failures": 0
+    },
+    "lexical": {
+     "ok": true,
+     "failures": [],
+     "n_failures": 0
+    },
+    "latest_match": {
+     "ok": true,
+     "failures": [],
+     "n_failures": 0
+    },
+    "WhatHeads": {
+     "ok": true,
+     "failures": [],
+     "n_failures": 0
+    }
+   },
+   "fits": {
+    "random": {
+     "params": {},
+     "objective": null,
+     "grid_size": 0,
+     "how": "fixed"
+    },
+    "position_only": {
+     "params": {},
+     "objective": null,
+     "grid_size": 0,
+     "how": "fixed"
+    },
+    "retriever": {
+     "params": {},
+     "objective": null,
+     "grid_size": 0,
+     "how": "fixed"
+    },
+    "bm25": {
+     "params": {},
+     "objective": null,
+     "grid_size": 0,
+     "how": "fixed"
+    },
+    "lexical": {
+     "params": {},
+     "objective": null,
+     "grid_size": 0,
+     "how": "fixed"
+    },
+    "latest_match": {
+     "params": {
+      "th": 1.0
+     },
+     "objective": 0.98,
+     "grid_size": 3,
+     "how": "grid"
+    },
+    "WhatHeads": {
+     "params": {
+      "heads": "1.8,1.5,7.0",
+      "lam": 2.0
+     },
+     "objective": 0.46,
+     "grid_size": 84,
+     "how": "own fit"
+    }
+   },
+   "primary": {
+    "full/top1_proxy": {
+     "best_baseline": "bm25",
+     "best_baseline_value": {
+      "mean": 0.64,
+      "lo": 0.5,
+      "hi": 0.78,
+      "n": 50
+     },
+     "candidate_value": {
+      "mean": 0.46,
+      "lo": 0.32,
+      "hi": 0.6,
+      "n": 50
+     },
+     "gain": {
+      "mean": -0.18,
+      "lo": -0.34,
+      "hi": -0.02,
+      "n": 50
+     },
+     "verdict": "below",
+     "by_meta": {
+      "candidate": {
+       "context_tokens": {
+        "7069": {
+         "n": 50,
+         "mean": 0.46
+        }
+       },
+       "n_answers": {
+        "1": {
+         "n": 50,
+         "mean": 0.46
+        }
+       },
+       "n_spans": {
+        "1383": {
+         "n": 50,
+         "mean": 0.46
+        }
+       },
+       "q_index": {
+        "q1": {
+         "n": 13,
+         "mean": 0.6923076923076923
+        },
+        "q2": {
+         "n": 12,
+         "mean": 0.4166666666666667
+        },
+        "q3": {
+         "n": 12,
+         "mean": 0.4166666666666667
+        },
+        "q4": {
+         "n": 13,
+         "mean": 0.3076923076923077
+        }
+       }
+      },
+      "best_baseline": {
+       "context_tokens": {
+        "7069": {
+         "n": 50,
+         "mean": 0.64
+        }
+       },
+       "n_answers": {
+        "1": {
+         "n": 50,
+         "mean": 0.64
+        }
+       },
+       "n_spans": {
+        "1383": {
+         "n": 50,
+         "mean": 0.64
+        }
+       },
+       "q_index": {
+        "q1": {
+         "n": 13,
+         "mean": 0.6923076923076923
+        },
+        "q2": {
+         "n": 12,
+         "mean": 0.5833333333333334
+        },
+        "q3": {
+         "n": 12,
+         "mean": 0.5833333333333334
+        },
+        "q4": {
+         "n": 13,
+         "mean": 0.6923076923076923
+        }
+       }
+      }
+     }
+    }
+   },
+   "ceiling": {
+    "full/top1_proxy": 1.0
+   },
+   "seconds": 20.968628644943237,
+   "candidate": "WhatHeads"
+  }
+ }
+}

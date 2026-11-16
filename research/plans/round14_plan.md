@@ -1,6 +1,6 @@
 # Round 14: the circuit under a bounded store, on a cached bench (draft 2, 12 Nov 2026)
 
-Status: **draft 2, revised after an adversarial review (Opus, 12 Nov 2026; register RV7). Proposed by the GPU session at Daniel's request ("structure the next round with appropriate experiments and metrics"). Not approved; nothing built or run.** The review's verdict on draft 1 was "run after changes"; §10 lists its findings and where each is answered.
+Status: **draft 2, revised after an adversarial review (Opus, 12 Nov 2026; register RV7). Proposed by the GPU session at Daniel's request ("structure the next round with appropriate experiments and metrics"). **Approved by Daniel on 12 Nov 2026 ("approve round and approve download"); the bench and the items are being built.** `ai-hyz/MemoryAgentBench` is downloaded to `/mnt/data/limbic-llm/datasets/`; `memari/booksort` is gated and waits on access. The review's verdict on draft 1 was "run after changes"; §10 lists its findings and where each is answered.
 
 ## 1. Where round 13 left us
 

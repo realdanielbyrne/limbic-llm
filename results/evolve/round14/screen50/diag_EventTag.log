@@ -1,0 +1,59 @@
+  [t3] random: leak checks passed, fit fixed (0.0 s)
+  [t3] position_only: leak checks passed, fit fixed (0.0 s)
+  [t3] retriever: leak checks passed, fit fixed (0.0 s)
+  [t3] window_retriever: leak checks passed, fit fixed (0.0 s)
+  [t3] scene_hop: leak checks passed, fit fixed (0.0 s)
+  [t3] neighbours: leak checks passed, fit grid (0.0 s)
+  [t3] bm25: leak checks passed, fit fixed (0.0 s)
+  [t3] lexical: leak checks passed, fit fixed (0.0 s)
+  [t3] scene_tag: leak checks passed, fit grid (2.5 s)
+  [t3] scene_tag_oracle: leak checks passed, fit fixed (0.0 s)
+  [t3] scene_tag_surprisal: leak checks passed, fit grid (2.4 s)
+  [t3] scene_tag_rarity: leak checks passed, fit grid (2.3 s)
+  [t3] scene_tag_rglru: leak checks passed, fit grid (2.3 s)
+  [t3] EventTag: leak checks passed, fit grid (6.7 s)
+  [t3] scored 15 rows on 50 items in 1.3 s
+
+== t3 (50 items) ==
+row                                role                        all/top1                   all/disc
+ random                            chance            0.220 [0.12, 0.34]       -0.103 [-0.25, 0.08]
+ position_only                     baseline          0.380 [0.26, 0.52]        0.137 [-0.04, 0.33]
+ retriever                         baseline          0.300 [0.18, 0.42]        0.010 [-0.16, 0.19]
+ window_retriever                  baseline          0.240 [0.14, 0.36]       -0.073 [-0.23, 0.10]
+ scene_hop                         baseline          0.560 [0.42, 0.70]         0.387 [0.19, 0.57]
+ neighbours                        baseline          0.300 [0.18, 0.42]        0.010 [-0.16, 0.19]
+ bm25                              baseline          0.240 [0.12, 0.36]       -0.083 [-0.24, 0.09]
+ lexical                           baseline          0.260 [0.14, 0.38]       -0.057 [-0.22, 0.12]
+ scene_tag                         baseline          0.580 [0.44, 0.72]         0.413 [0.22, 0.60]
+ scene_tag_oracle                  reference         0.980 [0.94, 1.00]         0.973 [0.92, 1.00]
+ scene_tag_surprisal               baseline          0.360 [0.22, 0.50]        0.093 [-0.09, 0.29]
+ scene_tag_rarity                  baseline          0.320 [0.20, 0.46]        0.037 [-0.14, 0.22]
+ scene_tag_rglru                   baseline          0.620 [0.48, 0.74]         0.467 [0.27, 0.65]
+*EventTag                          candidate         0.480 [0.34, 0.62]         0.260 [0.06, 0.46]
+ oracle                            oracle            1.000 [1.00, 1.00]         1.000 [1.00, 1.00]
+  all/top1: best baseline scene_tag_rglru 0.620 [0.48, 0.74]; candidate 0.480 [0.34, 0.62]; gain -0.140 [-0.30, 0.04] -> below
+  oracle ceiling: {'all/top1': 1.0}
+
+-- diagnosis t3 all/top1: candidate EventTag vs best baseline scene_tag_rglru
+   candidate fails 26 of 50 items; baseline right on 13 of those
+   attr: 1: n=50 cand=0.48 base=0.62
+   d_target: q1: n=13 cand=0.54 base=0.54, q2: n=12 cand=0.25 base=0.83, q3: n=12 cand=0.67 base=0.50, q4: n=13 cand=0.46 base=0.62
+   dist: q1: n=13 cand=0.77 base=0.62, q2: n=12 cand=0.42 base=0.67, q3: n=12 cand=0.17 base=0.67, q4: n=13 cand=0.54 base=0.54
+   dist_first_set: q1: n=13 cand=0.62 base=0.54, q2: n=12 cand=0.33 base=0.75, q3: n=12 cand=0.42 base=0.58, q4: n=13 cand=0.54 base=0.62
+   format: call: n=12 cand=0.25 base=0.67, d4: n=14 cand=0.36 base=0.43, date: n=12 cand=0.67 base=0.58, price: n=12 cand=0.67 base=0.83
+   n_reentries: 1: n=42 cand=0.40 base=0.60, 2: n=8 cand=0.88 base=0.75
+   n_scenes: 3: n=25 cand=0.44 base=0.68, 4: n=25 cand=0.52 base=0.56
+   n_visits: 6: n=9 cand=0.56 base=0.67, 7: n=16 cand=0.38 base=0.69, 8: n=15 cand=0.47 base=0.53, 9: n=10 cand=0.60 base=0.60
+   other_scene_between: False: n=33 cand=0.45 base=0.61, True: n=17 cand=0.53 base=0.65
+   revisit: False: n=33 cand=0.45 base=0.61, True: n=17 cand=0.53 base=0.65
+   stmt_len: 10: n=12 cand=0.25 base=0.67, 11: n=12 cand=0.67 base=0.58, 12: n=14 cand=0.36 base=0.43, 13: n=12 cand=0.67 base=0.83
+
+-- T3 event diagnostic (labels used for analysis only)
+   nov4    AUC(scene vs filler) 0.86; dev-fit {'mode': 'z', 'th': 0.8}: last event = true scene 0.13 of statements, event rate 0.105, tag-rule top-1 0.36
+   nov16   AUC(scene vs filler) 0.92; dev-fit {'mode': 'z', 'th': 0.8}: last event = true scene 0.21 of statements, event rate 0.130, tag-rule top-1 0.48
+   nov64   AUC(scene vs filler) 0.88; dev-fit {'mode': 'quant', 'th': 0.9}: last event = true scene 0.17 of statements, event rate 0.102, tag-rule top-1 0.48
+   surp    AUC(scene vs filler) 0.45; dev-fit {'mode': 'quant', 'th': 0.8}: last event = true scene 0.02 of statements, event rate 0.180, tag-rule top-1 0.36
+   rarity  AUC(scene vs filler) 0.33; dev-fit {'mode': 'z', 'th': 0.8}: last event = true scene 0.02 of statements, event rate 0.105, tag-rule top-1 0.32
+   rglru   AUC(scene vs filler) 0.97; dev-fit {'mode': 'z', 'th': 0.9}: last event = true scene 0.47 of statements, event rate 0.053, tag-rule top-1 0.62
+
+verdict: below

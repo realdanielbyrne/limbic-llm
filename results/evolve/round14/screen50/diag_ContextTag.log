@@ -1,0 +1,45 @@
+  [t3] random: leak checks passed, fit fixed (0.0 s)
+  [t3] position_only: leak checks passed, fit fixed (0.0 s)
+  [t3] retriever: leak checks passed, fit fixed (0.0 s)
+  [t3] window_retriever: leak checks passed, fit fixed (0.0 s)
+  [t3] scene_hop: leak checks passed, fit fixed (0.0 s)
+  [t3] neighbours: leak checks passed, fit grid (0.0 s)
+  [t3] bm25: leak checks passed, fit fixed (0.0 s)
+  [t3] lexical: leak checks passed, fit fixed (0.0 s)
+  [t3] scene_tag: leak checks passed, fit grid (2.8 s)
+  [t3] scene_tag_oracle: leak checks passed, fit fixed (0.0 s)
+  [t3] ContextTag: leak checks passed, fit grid (0.9 s)
+  [t3] scored 12 rows on 50 items in 0.2 s
+
+== t3 (50 items) ==
+row                                role                        all/top1                   all/disc
+ random                            chance            0.220 [0.12, 0.34]       -0.103 [-0.25, 0.08]
+ position_only                     baseline          0.380 [0.26, 0.52]        0.137 [-0.04, 0.33]
+ retriever                         baseline          0.300 [0.18, 0.42]        0.010 [-0.16, 0.19]
+ window_retriever                  baseline          0.240 [0.14, 0.36]       -0.073 [-0.23, 0.10]
+ scene_hop                         baseline          0.560 [0.42, 0.70]         0.387 [0.19, 0.57]
+ neighbours                        baseline          0.300 [0.18, 0.42]        0.010 [-0.16, 0.19]
+ bm25                              baseline          0.240 [0.12, 0.36]       -0.083 [-0.24, 0.09]
+ lexical                           baseline          0.260 [0.14, 0.38]       -0.057 [-0.22, 0.12]
+ scene_tag                         baseline          0.580 [0.44, 0.72]         0.413 [0.22, 0.60]
+ scene_tag_oracle                  reference         0.980 [0.94, 1.00]         0.973 [0.92, 1.00]
+*ContextTag                        candidate         0.340 [0.22, 0.48]        0.063 [-0.12, 0.26]
+ oracle                            oracle            1.000 [1.00, 1.00]         1.000 [1.00, 1.00]
+  all/top1: best baseline scene_tag 0.580 [0.44, 0.72]; candidate 0.340 [0.22, 0.48]; gain -0.240 [-0.42, -0.04] -> below
+  oracle ceiling: {'all/top1': 1.0}
+
+-- diagnosis t3 all/top1: candidate ContextTag vs best baseline scene_tag
+   candidate fails 33 of 50 items; baseline right on 19 of those
+   attr: 1: n=50 cand=0.34 base=0.58
+   d_target: q1: n=13 cand=0.38 base=0.54, q2: n=12 cand=0.42 base=0.58, q3: n=12 cand=0.25 base=0.67, q4: n=13 cand=0.31 base=0.54
+   dist: q1: n=13 cand=0.23 base=0.69, q2: n=12 cand=0.42 base=0.33, q3: n=12 cand=0.25 base=0.58, q4: n=13 cand=0.46 base=0.69
+   dist_first_set: q1: n=13 cand=0.31 base=0.62, q2: n=12 cand=0.17 base=0.33, q3: n=12 cand=0.50 base=0.67, q4: n=13 cand=0.38 base=0.69
+   format: call: n=12 cand=0.42 base=0.33, d4: n=14 cand=0.36 base=0.71, date: n=12 cand=0.17 base=0.75, price: n=12 cand=0.42 base=0.50
+   n_reentries: 1: n=42 cand=0.38 base=0.57, 2: n=8 cand=0.12 base=0.62
+   n_scenes: 3: n=25 cand=0.32 base=0.68, 4: n=25 cand=0.36 base=0.48
+   n_visits: 6: n=9 cand=0.22 base=0.78, 7: n=16 cand=0.38 base=0.62, 8: n=15 cand=0.40 base=0.53, 9: n=10 cand=0.30 base=0.40
+   other_scene_between: False: n=33 cand=0.33 base=0.52, True: n=17 cand=0.35 base=0.71
+   revisit: False: n=33 cand=0.33 base=0.52, True: n=17 cand=0.35 base=0.71
+   stmt_len: 10: n=12 cand=0.42 base=0.33, 11: n=12 cand=0.17 base=0.75, 12: n=14 cand=0.36 base=0.71, 13: n=12 cand=0.42 base=0.50
+
+verdict: below

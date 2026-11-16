@@ -140,6 +140,21 @@ Notes:
 - **Slimmed files.** Each JSON is a slimmed copy: per-item rows are dropped, and the summary table keeps the non-product scorers in full and the salience-product scorers as held-out primary-pool top-1 and MRR only. The `_archive` key gives the full file's path, size and SHA-256. Full files and per-span traces are on geof under `/mnt/data/limbic-llm/results_archive/evolve/round13/step0b/` and `/mnt/data/limbic-llm/round13_traces/`.
 - **Not results.** `step0/` in the archive holds the first runs, stopped unread at 656 and 456 of 2,000 items because of a comparator bug (RV6.1, DEC19). The near-cell run on the -it model was cancelled.
 
+## evolve/round14/
+
+Round 14, the circuit under a bounded store (register P103, DEC20, RV7; plan `research/plans/round14_plan.md`). Produced by `experiments/ca2/bench14.py` on geof, 13 Nov 2026.
+
+| Files | What | Register |
+|---|---|---|
+| `archive.jsonl` | one line per candidate: parameters, code hash, parent, hypothesis, screen metrics, verdict | P103 |
+| `screen50/<Candidate>.json`, `.log` | the candidate and every baseline of its tests on 50 dev items per test (thresholds fitted on those items) | P103 |
+| `screen50/diag_*.log` | failures by item attribute; `diag_EventTag.log` holds the event-detection analysis for T3 | P103 |
+
+Notes:
+- The activation cache is on geof under `/mnt/data/limbic-llm/round14_cache/rg2b/` (about 50 GB; rebuilt deterministically by `bench14.py build-cache`). The 8-item smoke cache is in `round14_cache/smoke/`.
+- Datasets: `/mnt/data/limbic-llm/datasets/MemoryAgentBench/` (FactConsolidation). Book-SORT is gated and was not downloaded.
+- These are dev-fit screen numbers. No held-out or generation run exists for round 14.
+
 ## alignment/
 
 Written by `experiments/alignment/run.py` as `results/alignment/<--name>.json` (`tiny.json` for `--tiny`). For A1, A2 and A6 (register). `tests/test_alignment.py` writes `pytest_tiny.json` here and deletes it at the end; do not commit it if a test crashes first.

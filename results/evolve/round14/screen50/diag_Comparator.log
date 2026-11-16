@@ -1,0 +1,44 @@
+  [t4] random: leak checks passed, fit fixed (0.0 s)
+  [t4] position_only: leak checks passed, fit fixed (0.0 s)
+  [t4] retriever: leak checks passed, fit fixed (0.0 s)
+  [t4] bm25: leak checks passed, fit fixed (0.0 s)
+  [t4] gate_margin: leak checks passed, fit fixed (0.0 s)
+  [t4] gate_lexical: leak checks passed, fit fixed (0.0 s)
+  [t4] Comparator: leak checks passed, fit grid (0.4 s)
+  [t4] scored 8 rows on 50 items in 0.1 s
+
+== t4 (50 items) ==
+row                                role                         all/auc                 all/risk80                      all/y        all/auc@other_scene     all/risk80@other_scene          all/auc@near_name       all/risk80@near_name
+ random                            chance            0.515 [0.34, 0.67]                      0.600         0.380 [0.24, 0.52]         0.560 [0.30, 0.79]                      0.667         0.500 [0.27, 0.75]                      0.500
+ position_only                     baseline          0.510 [0.34, 0.67]                      0.625         0.380 [0.24, 0.52]         0.620 [0.33, 0.88]                      0.714         0.410 [0.18, 0.65]                      0.500
+ retriever                         baseline          0.723 [0.56, 0.88]                      0.600         0.380 [0.24, 0.52]         0.203 [0.05, 0.39]                      0.810         0.965 [0.88, 1.00]                      0.400
+ bm25                              baseline          0.831 [0.69, 0.95]                      0.550         0.380 [0.24, 0.52]         0.523 [0.28, 0.78]                      0.714         1.000 [1.00, 1.00]                      0.400
+ gate_margin                       baseline          0.837 [0.69, 0.95]                      0.575         0.380 [0.24, 0.52]         0.654 [0.36, 0.92]                      0.714         1.000 [1.00, 1.00]                      0.400
+ gate_lexical                      baseline          0.685 [0.49, 0.87]                      0.625         0.380 [0.24, 0.52]         0.199 [0.00, 0.44]                      0.857         1.000 [1.00, 1.00]                      0.400
+*Comparator                        candidate         0.601 [0.42, 0.78]                      0.650         0.380 [0.24, 0.52]         0.541 [0.20, 0.91]                      0.810         0.611 [0.36, 0.85]                      0.500
+ oracle                            oracle            1.000 [1.00, 1.00]                      0.525         0.380 [0.24, 0.52]         1.000 [1.00, 1.00]                      0.667         1.000 [1.00, 1.00]                      0.400
+  all/auc: best baseline gate_margin 0.837 [0.69, 0.95]; candidate 0.601 [0.42, 0.78]; gain -0.236 [-0.43, -0.03] -> below; by kind other_scene -0.113 [-0.51, 0.26], near_name -0.389 [-0.64, -0.15]
+  oracle ceiling: {'all/auc': 1.0}
+
+-- diagnosis t4 all/auc: candidate Comparator vs best baseline gate_margin
+   candidate fails 20 of 50 items; baseline right on 13 of those
+   asked_scene: 0: n=7 cand=0.43 base=1.00, 1: n=8 cand=0.62 base=0.50, 2: n=8 cand=0.62 base=0.62, 3: n=3 cand=0.67 base=0.67
+   d_lure: 3343: n=2 cand=0.50 base=1.00, 3739: n=2 cand=0.50 base=0.50, 3955: n=2 cand=0.50 base=1.00, 4204: n=2 cand=1.00 base=1.00, 4215: n=2 cand=0.00 base=1.00, 4294: n=2 cand=1.00 base=0.50, 4528: n=2 cand=1.00 base=1.00, 4949: n=2 cand=0.50 base=0.50, 5870: n=2 cand=0.50 base=0.50, 5933: n=2 cand=0.50 base=0.50, 6754: n=2 cand=1.00 base=0.50, 7127: n=2 cand=0.50 base=1.00
+   d_target: q1: n=9 cand=0.56 base=1.00, q2: n=9 cand=0.56 base=0.44, q3: n=9 cand=0.67 base=0.56, q4: n=10 cand=0.70 base=0.80
+   dist: q1: n=3 cand=0.67 base=0.67, q2: n=3 cand=0.67 base=0.67, q3: n=3 cand=0.67 base=0.33, q4: n=4 cand=0.50 base=0.75
+   dist_first_set: q1: n=3 cand=0.67 base=0.67, q2: n=3 cand=0.67 base=0.67, q3: n=3 cand=0.67 base=0.33, q4: n=4 cand=0.50 base=0.75
+   format: call: n=8 cand=0.62 base=0.50, d4: n=16 cand=0.44 base=0.69, date: n=16 cand=0.75 base=0.88, price: n=10 cand=0.60 base=0.70
+   kind: near_name: n=24 cand=0.62 base=0.75, other_scene: n=26 cand=0.58 base=0.69
+   n_reentries: 1: n=13 cand=0.62 base=0.62
+   n_reentries_asked: 1: n=26 cand=0.58 base=0.69
+   n_scenes: 3: n=12 cand=0.67 base=0.67, 4: n=14 cand=0.50 base=0.71
+   n_statements: 12: n=24 cand=0.62 base=0.75
+   n_visits: 6: n=6 cand=0.83 base=0.67, 8: n=7 cand=0.43 base=0.57
+   name_in_doc: False: n=12 cand=0.58 base=0.50, True: n=38 cand=0.61 base=0.79
+   other_scene_between: False: n=11 cand=0.64 base=0.55, True: n=2 cand=0.50 base=1.00
+   pair: q1: n=12 cand=0.42 base=0.75, q2: n=12 cand=0.75 base=0.83, q3: n=12 cand=0.50 base=0.50, q4: n=14 cand=0.71 base=0.79
+   revisit: False: n=11 cand=0.64 base=0.55, True: n=2 cand=0.50 base=1.00
+   stmt_len: 12: n=6 cand=0.67 base=0.50, 13: n=22 cand=0.59 base=0.86, 14: n=14 cand=0.50 base=0.64, 15: n=6 cand=0.83 base=0.67, 17: n=2 cand=0.50 base=0.50
+   template: 0: n=8 cand=0.50 base=0.75, 1: n=8 cand=0.62 base=0.88, 2: n=4 cand=0.75 base=0.50, 3: n=4 cand=0.75 base=0.75
+
+verdict: below

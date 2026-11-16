@@ -1,0 +1,33 @@
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 17650.24it/s]
+[ceiling] Qwen/Qwen3.5-2B-Base sites=[14, 19] modes=['residual', 'gen'] rows=64 out=/home/realdanielbyrne/limbic-llm/results/evolve/round12/stage0/ceiling_q35b_s14_19.json
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[ceiling] L14/full/none: dloss +0.0000 kl 0.0000 |dent| 0.000 norm 1.0
+[ceiling] L14/full/gist@0.025: dloss +0.0008 kl 0.0014 |dent| 0.031 norm 1.0015060952164452
+[ceiling] L14/full/gist@0.05: dloss +0.0028 kl 0.0036 |dent| 0.047 norm 1.0028096958318224
+[ceiling] L14/full/gist@0.1: dloss +0.0105 kl 0.0118 |dent| 0.082 norm 1.0048622493185742
+[ceiling] L14/full/gist@0.2: dloss +0.0391 kl 0.0431 |dent| 0.150 norm 1.0071364882976328
+[ceiling] L14/full/gist@0.3: dloss +0.0859 kl 0.0945 |dent| 0.218 norm 1.0075979396385093
+[ceiling] L14/full/gist@0.5: dloss +0.2356 kl 0.2706 |dent| 0.364 norm 1.007001279220812
+[ceiling] L14/full/gist@0.75: dloss +0.5560 kl 0.7077 |dent| 0.589 norm 1.012278353770975
+[ceiling] L14/full/gist@1: dloss +1.0361 kl 1.3880 |dent| 0.832 norm 1.0293048190781855
+[ceiling] L14/full/gist@2: dloss +3.2219 kl 3.9946 |dent| 1.487 norm 1.119762722827592
+[ceiling] L14/full/anti_gist@0.025: dloss +0.0007 kl 0.0014 |dent| 0.031 norm 0.9982947494860975
+[ceiling] L14/full/anti_gist@0.05: dloss +0.0027 kl 0.0038 |dent| 0.050 norm 0.9963756651738819
+[ceiling] L14/full/anti_gist@0.1: dloss +0.0120 kl 0.0142 |dent| 0.094 norm 0.991828414193316
+Traceback (most recent call last):
+  File "/home/realdanielbyrne/limbic-llm/experiments/ca2/ceiling.py", line 462, in <module>
+    main()
+    ~~~~^^
+  File "/home/realdanielbyrne/limbic-llm/experiments/ca2/ceiling.py", line 415, in main
+    run_text_arms(f"L{site}", "full", lm, keep(args, residual_arms(args)), res_args, batches)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/realdanielbyrne/limbic-llm/experiments/ca2/ceiling.py", line 401, in run_text_arms
+    rec = tx.run_arm(arm, cond, lm, model, blocks, kinds, bt, targs, d_model, cont_cache, w, depths)
+  File "/home/realdanielbyrne/limbic-llm/experiments/ca2/text.py", line 280, in run_arm
+    m = ms.token_metrics(lg, tg, valid, refs, cand=cont["cand"])
+  File "/home/realdanielbyrne/limbic-llm/.venv/lib/python3.13/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+  File "/home/realdanielbyrne/limbic-llm/experiments/ca2/measure.py", line 360, in token_metrics
+    rk = (z > tl).sum(-1).float()
+         ~~~~~~~~~~~~^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 512.00 MiB. GPU 0 has a total capacity of 31.35 GiB of which 178.31 MiB is free. Process 3916 has 1.48 GiB memory in use. Process 1265763 has 12.09 MiB memory in use. Process 1937039 has 141.18 MiB memory in use. Process 395559 has 26.80 MiB memory in use. Including non-PyTorch memory, this process has 23.64 GiB memory in use. Of the allocated memory 21.82 GiB is allocated by PyTorch, and 1.24 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)

@@ -1,0 +1,33 @@
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 14426.12it/s]
+[ceiling] Qwen/Qwen3.5-2B-Base sites=[7, 11, 12, 14, 19] modes=['branch'] rows=64 out=/home/realdanielbyrne/limbic-llm/results/evolve/round12/stage0/ceiling_q35b_branch.json
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[ceiling] branch/full/none: dloss +0.0000 kl 0.0000 |dent| 0.000 norm 1.0
+[ceiling] branch/full/branch:pre:gdn@-1: dloss +1.3580 kl 1.9116 |dent| 1.704 norm 0.929956194941037
+[ceiling] branch/full/branch:pre:attn@-1: dloss +1.2262 kl 1.9586 |dent| 2.702 norm 0.9679799334788416
+[ceiling] branch/full/branch:pre:mlp@-1: dloss +1.1431 kl 1.6126 |dent| 1.976 norm 0.9816133643377869
+[ceiling] branch/full/branch:pre:gdn@-0.5: dloss +0.1797 kl 0.1879 |dent| 0.407 norm 1.0058922251635456
+[ceiling] branch/full/branch:pre:attn@-0.5: dloss +0.1464 kl 0.2620 |dent| 0.806 norm 0.9618297462513115
+[ceiling] branch/full/branch:pre:mlp@-0.5: dloss +0.1931 kl 0.2055 |dent| 0.555 norm 0.9411635355346362
+[ceiling] branch/full/branch:pre:gdn@-0.25: dloss +0.0374 kl 0.0293 |dent| 0.154 norm 0.9986721620721332
+[ceiling] branch/full/branch:pre:attn@-0.25: dloss +0.0140 kl 0.0574 |dent| 0.353 norm 0.9745537025521289
+[ceiling] branch/full/branch:pre:mlp@-0.25: dloss +0.0482 kl 0.0406 |dent| 0.226 norm 0.9633856926312503
+[ceiling] branch/full/branch:pre:gdn@0.25: dloss +0.0098 kl 0.0193 |dent| 0.113 norm 1.0079581398696602
+[ceiling] branch/full/branch:pre:attn@0.25: dloss +0.1264 kl 0.0788 |dent| 0.334 norm 1.0443360305050051
+[ceiling] branch/full/branch:pre:mlp@0.25: dloss +0.0191 kl 0.0302 |dent| 0.164 norm 1.046653538670347
+Traceback (most recent call last):
+  File "/home/realdanielbyrne/limbic-llm/experiments/ca2/ceiling.py", line 462, in <module>
+    main()
+    ~~~~^^
+  File "/home/realdanielbyrne/limbic-llm/experiments/ca2/ceiling.py", line 451, in main
+    run_text_arms("branch", cond, lm, keep(args, branch_arms(args, kinds)), bargs, bb)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/realdanielbyrne/limbic-llm/experiments/ca2/ceiling.py", line 401, in run_text_arms
+    rec = tx.run_arm(arm, cond, lm, model, blocks, kinds, bt, targs, d_model, cont_cache, w, depths)
+  File "/home/realdanielbyrne/limbic-llm/experiments/ca2/text.py", line 280, in run_arm
+    m = ms.token_metrics(lg, tg, valid, refs, cand=cont["cand"])
+  File "/home/realdanielbyrne/limbic-llm/.venv/lib/python3.13/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+  File "/home/realdanielbyrne/limbic-llm/experiments/ca2/measure.py", line 368, in token_metrics
+    out[f"kl_{r}"][:, sl] = (p * (lp - lq)).sum(-1).clamp_min(0.0)
+                             ~~^~~~~~~~~~~
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 256.00 MiB. GPU 0 has a total capacity of 31.35 GiB of which 169.56 MiB is free. Process 3916 has 1.48 GiB memory in use. Process 1265763 has 12.09 MiB memory in use. Process 1937039 has 141.93 MiB memory in use. Process 395559 has 26.80 MiB memory in use. Including non-PyTorch memory, this process has 23.65 GiB memory in use. Of the allocated memory 22.10 GiB is allocated by PyTorch, and 994.65 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)

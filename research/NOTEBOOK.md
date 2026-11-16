@@ -1780,3 +1780,27 @@ side-memory track landing a generalizing mechanism.
 
 [Addition, 12 Nov 2026: an adversarial review of the round-14 draft (RV7) showed that on an exact store with positions, "find the entity, take its latest statement" solves the update test and a wider retrieval window solves context binding, so draft 1 could have reported success with no evidence for any circuit part. Draft 2 imposes a fixed store budget and credits a part only if it beats its one-line stand-in.]
 
+## Round 14 stage A: under a bounded store, one-line rules are as good or better (12–13 Nov 2026)
+
+**Setup** (DEC20, W21; plan `plans/round14_plan.md`, draft 2 after RV7). Code: `experiments/ca2/items14.py`, `bench14.py`, `baselines14.py`, `candidates14.py`. A cached bench: one forward pass per item on RecurrentGemma-2b, then candidates and baselines are scored from the cache through one API with automatic leak checks. 50 dev items per test; thresholds fitted on the same items. Register P103.
+
+**Generation 0.** Every candidate below its best baseline.
+- T1 (update, 25% of statements stored): a wording rule 0.90, `bge` similarity 0.82, supersede on internal states 0.58, separation code 0.20. The baseline is at the ceiling, so no candidate can clear +0.20.
+- T3 (context binding): tag from the preceding text 0.58, ungated context tag 0.34; with the true scene sentence as the tag 0.98.
+- T4 (rejecting recalls): retriever margin 0.84, comparator 0.60.
+- T5 (write gate, natural text, 10%): new capitalised name first 0.62, novelty gate 0.24.
+- T6: `bge-small` 0.86, head re-rank 0.82.
+
+**Diagnosis.** On T3 the read side works (0.98 with the true scene sentence); the failure is finding, at write time, which sentence set the scene. T4's hard kind is the same binding problem. T5's label is a string rule, so a string rule is hard to beat by construction.
+
+**Generation 1** (hypothesis: an event-gated context, written only when the state mismatches recent context). Gated slow bank over span embeddings 0.64; the same rule with the model's RG-LRU gate as the event signal 0.62; hard novelty event tag 0.48; fully internal version 0.46. Gain of the best candidate over its stand-in +0.02 [−0.18, 0.22]. The failure is in detection: novelty ranks scene sentences well (AUC 0.86–0.92) but they are 3% of spans, so at a 10% event rate filler overwrites the tag; the latest event is the true scene sentence for 13–21% of statements (47% with the RG-LRU gate, AUC 0.97).
+
+**Reading.**
+1. On every test, a one-line rule that reads the text (wording overlap, capital letters, the retriever's margin) is as good as or better than the circuit part that reads hidden states.
+2. The frozen model's own recurrent gate marks events better than our novelty signal.
+3. T3 still has headroom (0.64 against 0.98), and the missing piece is precise event detection at a low base rate.
+
+**Process.** The cache took about 12 minutes of GPU; each candidate about 3–4 minutes of CPU. Two generations and their diagnosis fitted in one session. The item agent, attacking its own items, supplied three baselines that the plan lacked; two of them became the best baseline of their test.
+
+**Status.** Stage-A human checkpoint. By the plan's kill rule every family is closed (two generations below +0.05, or a baseline at the ceiling). Stages B and C were not run.
+
