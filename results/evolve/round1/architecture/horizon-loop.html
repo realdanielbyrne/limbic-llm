@@ -1,0 +1,209 @@
+<title>Horizon Loop</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one tall architecture figure, input at the bottom and output at the top, then the update rule and a stage table. */
+:root {
+  --bg: #f6f7f9; --surface: #ffffff; --fg: #1a2130; --muted: #566074; --rule: #d9dee7;
+  --c-model: #e6e9ef; --c-ec: #d6eedf; --c-gate: #fbe2c8; --c-store: #faefbf; --c-ca1: #e5dbf6;
+  --ok: #2f7a4f; --open: #8a6d1a;
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161d; --surface: #1a2029; --fg: #e6eaf1; --muted: #a1abbb; --rule: #2c3542;
+    --c-model: #2b323d; --c-ec: #1f3b2e; --c-gate: #4b3321; --c-store: #463d18; --c-ca1: #382c52;
+    --ok: #6fc291; --open: #d6b65a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161d; --surface: #1a2029; --fg: #e6eaf1; --muted: #a1abbb; --rule: #2c3542;
+  --c-model: #2b323d; --c-ec: #1f3b2e; --c-gate: #4b3321; --c-store: #463d18; --c-ca1: #382c52;
+  --ok: #6fc291; --open: #d6b65a; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.55; }
+.page { max-width: 940px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px; }
+h1 { font-family: var(--display); font-weight: 600; font-size: 1.8rem; line-height: 1.15; margin: 6px 0 8px; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 1.15rem; margin: 0 0 10px; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+.lede { color: var(--muted); }
+.status { font-family: var(--mono); font-size: 0.8rem; color: var(--open); letter-spacing: 0.02em; }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; }
+.scroll { overflow-x: auto; padding: 12px; }
+.scroll svg { display: block; width: 100%; min-width: 660px; height: auto; color: var(--fg); font-family: var(--body); }
+figcaption { border-top: 1px solid var(--rule); padding: 12px 16px; color: var(--muted); font-size: 0.92rem; }
+/* figure marks */
+.blk { stroke: currentColor; stroke-width: 1.4; }
+.model { fill: var(--c-model); } .ec { fill: var(--c-ec); } .gate { fill: var(--c-gate); }
+.store { fill: var(--c-store); } .ca1 { fill: var(--c-ca1); } .hole { fill: var(--surface); }
+.grp { fill: none; stroke: currentColor; stroke-width: 1.1; stroke-dasharray: 3 4; }
+.w { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.thick { stroke-width: 2.4; }
+.d { stroke-dasharray: 6 5; }
+.dot { fill: currentColor; }
+.t { font-size: 16px; font-weight: 500; text-anchor: middle; fill: var(--fg); }
+.s { font-size: 12px; text-anchor: middle; fill: var(--muted); }
+.l { font-size: 13px; fill: var(--muted); }
+.lm { text-anchor: middle; } .le { text-anchor: end; }
+pre.eq { margin: 0; padding: 14px 16px; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px;
+  font-family: var(--mono); font-size: 0.86rem; line-height: 1.6; overflow-x: auto; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 0.92rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--rule); }
+th { font-weight: 600; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+td:first-child { font-weight: 600; white-space: nowrap; }
+.tag { font-family: var(--mono); font-size: 0.78rem; white-space: nowrap; }
+.tag.ok { color: var(--ok); } .tag.open { color: var(--open); }
+.lineage { font-size: 0.9rem; color: var(--muted); max-width: none; }
+.lineage a { color: inherit; }
+.chg { stroke: var(--chg); stroke-width: 2.6; }
+.num { font-family: var(--mono); font-size: 0.85rem; }
+ul.notes { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; max-width: 72ch; }
+</style>
+
+<div class="page">
+  <header>
+    <p class="status">ROUND 1 · REFERENCE ARM · THE O(T) HIPPOCAMPAL LOOP WITH A LONG KERNEL</p>
+    <h1>Horizon loop: the O(T) hippocampal loop beside a frozen model</h1>
+    <p class="lede">Read from the bottom up. The frozen model is the left column, with every attention layer limited to 64-token blocks. The loop keeps the tapped stream at every earlier position, reads it back weighted by content relevance and by a slowly decaying kernel of elapsed time, removes the average (CA2 contrast), and adds the rest to the same block's output through CA1 control.</p>
+    <p class="lineage">Lineage: first run before the search (<code>results/pretrained/</code>; round-0 diagnosis D2 asked for the long kernel) → <strong>round 1</strong> (this page: per-digit scores, two codes, Qwen3.5 at 6,000 steps, WikiText) → kept only as the reference arm, because DEC1 requires a fixed-size state on the pretrained track. Sibling page in round 1: <a href="w1-side-memory.html">W1 side memory</a>. Code: <code>limbic_llm/temporal_loop.py</code> (<code>HippocampalLoop</code>, <code>TimeChannel</code>, <code>loop_kernel</code>), <code>experiments/pretrained_loop.py</code> (<code>SideChannels</code>, <code>HookedLM</code>), <code>experiments/evolve/run.py</code>. Register: P7, P8, P9, P12, g5h, DEC1.</p>
+  </header>
+
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 950 1100" role="img" aria-label="Architecture: a frozen model stack on the left with every layer windowed; at the middle block the stream goes through a clock and into an O(T) loop that keeps keys and values for every earlier position, reads them weighted by content relevance and a slowly decaying horizon kernel, removes the mean prior (CA2 contrast) and adds the result back through CA1 control.">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+        </defs>
+
+        <!-- frozen model stack -->
+        <text class="l lm" x="160" y="1080">token t</text>
+        <line class="w" x1="160" y1="1062" x2="160" y2="1010" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="962" width="220" height="46" rx="8"/><text class="t" x="160" y="991">Embedding</text>
+        <line class="w" x1="160" y1="962" x2="160" y2="900" marker-end="url(#ah)"/>
+        <rect class="grp" x="38" y="410" width="244" height="500" rx="10"/>
+        <text class="l lm" x="24" y="660" transform="rotate(-90 24 660)">frozen Qwen3-1.7B / Qwen3.5-2B, every layer windowed to 64-token blocks</text>
+        <rect class="blk model" x="50" y="852" width="220" height="46" rx="8"/><text class="t" x="160" y="881">Blocks below the tap</text>
+        <line class="w" x1="160" y1="852" x2="160" y2="800" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="752" width="220" height="46" rx="8"/><text class="t" x="160" y="772">Tapped block</text><text class="s" x="160" y="790">14 of 28 · Qwen3.5: 12 of 24</text>
+        <line class="w" x1="160" y1="752" x2="160" y2="698" marker-end="url(#ah)"/>
+        <circle class="blk hole" cx="160" cy="684" r="12"/><line class="w" x1="153" y1="684" x2="167" y2="684"/><line class="w" x1="160" y1="677" x2="160" y2="691"/>
+        <line class="w" x1="160" y1="672" x2="160" y2="470" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="422" width="220" height="46" rx="8"/><text class="t" x="160" y="451">Blocks above the tap</text>
+        <line class="w" x1="160" y1="422" x2="160" y2="200" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="152" width="220" height="46" rx="8"/><text class="t" x="160" y="181">LM head</text>
+        <line class="w" x1="160" y1="152" x2="160" y2="120" marker-end="url(#ah)"/>
+        <text class="l lm" x="160" y="108">next-token logits</text>
+        <!-- tap, direct path and injection -->
+        <circle class="dot" cx="160" cy="724" r="4"/>
+        <polyline class="w thick" points="160,724 440,724 440,702" marker-end="url(#ah)"/>
+        <text class="l" x="176" y="716">hₜ at the tap</text>
+        <circle class="dot" cx="330" cy="724" r="3.5"/>
+        <polyline class="w" points="330,724 330,218 358,218" marker-end="url(#ah)"/>
+        <text class="l lm" x="319" y="470" transform="rotate(-90 319 470)">hₜ direct to CA1</text>
+        <polyline class="w thick" points="360,198 300,198 300,684 174,684" marker-end="url(#ah)"/>
+        <text class="l lm" x="291" y="470" transform="rotate(-90 291 470)">injection, at the tap</text>
+        <rect class="grp" x="346" y="170" width="590" height="566" rx="10"/>
+        <text class="l" x="350" y="162">Horizon loop: the O(T) HippocampalLoop, float32, trained</text>
+        <rect class="blk ec" x="360" y="650" width="160" height="50" rx="8"/><text class="t" x="440" y="672">Clock</text><text class="s" x="440" y="690">21 features, τ 4–256</text>
+        <line class="w" x1="440" y1="650" x2="440" y2="600" marker-end="url(#ah)"/>
+        <circle class="dot" cx="440" cy="626" r="3.5"/>
+        <polyline class="w" points="440,626 620,626 620,600" marker-end="url(#ah)"/>
+        <text class="l lm" x="530" y="618">xₜ = LN(hₜ + clock)</text>
+        <rect class="blk gate" x="360" y="552" width="160" height="46" rx="8"/><text class="t" x="440" y="572">Key kₛ, query qₜ</text><text class="s" x="440" y="590">32-d, dense (DG off)</text>
+        <rect class="blk store" x="550" y="552" width="140" height="46" rx="8"/><text class="t" x="620" y="572">Value vₛ</text><text class="s" x="620" y="590">2,048 × 2,048</text>
+        <line class="w" x1="470" y1="552" x2="470" y2="491" marker-end="url(#ah)"/>
+        <text class="l" x="478" y="530">kₛ</text>
+        <line class="w" x1="620" y1="552" x2="620" y2="491" marker-end="url(#ah)"/>
+        <text class="l" x="628" y="530">vₛ</text>
+        <line class="w" x1="380" y1="552" x2="380" y2="374" marker-end="url(#ah)"/>
+        <text class="l lm" x="372" y="470" transform="rotate(-90 372 470)">query qₜ</text>
+        <path class="blk store" d="M420,420 v56 a135,12 0 0 0 270,0 v-56 z"/><ellipse class="blk store" cx="555" cy="420" rx="135" ry="12"/><text class="t" x="555" y="452" style="font-size:15px">Every past position</text><text class="s" x="555" y="470">O(T): kₛ and vₛ for all s ≤ t − τ</text>
+        <line class="w" x1="555" y1="408" x2="555" y2="374" marker-end="url(#ah)"/>
+        <rect class="blk ec" x="730" y="420" width="160" height="50" rx="8"/><text class="t" x="810" y="442">Horizon kernel</text><text class="s" x="810" y="460">ρ^(Δ/τ − 1) for Δ ≥ τ</text>
+        <text class="s" x="810" y="488">exp, ρ 0.95, τ 32: w(500) ≈ 0.47</text>
+        <line class="w d" x1="810" y1="420" x2="810" y2="374" marker-end="url(#ah)"/>
+        <rect class="blk store" x="360" y="326" width="540" height="46" rx="8"/><text class="t" x="630" y="346">Read Fₜ = Σₛ w(t − s) · a(t, s) · vₛ</text><text class="s" x="630" y="364">a(t, s) = exp(6 (q̂ₜ · k̂ₛ − 1))</text>
+        <line class="w thick" x1="630" y1="326" x2="630" y2="300" marker-end="url(#ah)"/>
+        <rect class="blk ca1" x="360" y="258" width="540" height="40" rx="8"/><text class="t" x="630" y="284" style="font-size:15px">CA2 contrast: Δₜ = Fₜ − mₜ μₜ</text>
+        <line class="w thick" x1="630" y1="258" x2="630" y2="232" marker-end="url(#ah)"/>
+        <rect class="blk ca1" x="360" y="184" width="540" height="46" rx="8"/><text class="t" x="630" y="204">CA1 control: error-only, divisive, clamped</text><text class="s" x="630" y="222">g ≤ 0.9 σ(gain) / (1 + 4 Eₜ); ‖inj‖ ≤ 0.9 ‖h‖</text>
+        <!-- legend -->
+        <rect class="blk model" x="400" y="946" width="16" height="16" rx="3"/>
+        <text class="l" x="424" y="959">Frozen model</text>
+        <rect class="blk ec" x="400" y="972" width="16" height="16" rx="3"/>
+        <text class="l" x="424" y="985">Clock and time kernel</text>
+        <rect class="blk gate" x="400" y="998" width="16" height="16" rx="3"/>
+        <text class="l" x="424" y="1011">Key and query projection</text>
+        <line class="w thick" x1="400" y1="1032" x2="440" y2="1032"/>
+        <text class="l" x="448" y="1037">state or content</text>
+        <line class="w d" x1="400" y1="1058" x2="440" y2="1058"/>
+        <text class="l" x="448" y="1063">time weighting</text>
+        <rect class="blk store" x="690" y="946" width="16" height="16" rx="3"/>
+        <text class="l" x="714" y="959">Memory, values and read</text>
+        <rect class="blk ca1" x="690" y="972" width="16" height="16" rx="3"/>
+        <text class="l" x="714" y="985">CA2 contrast and CA1 control</text>
+        <circle class="blk hole" cx="698" cy="1006" r="8"/><line class="w" x1="691" y1="1006" x2="705" y2="1006"/><line class="w" x1="698" y1="999" x2="698" y2="1013"/>
+        <text class="l" x="714" y="1011">added to the stream</text>
+      </svg>
+    </div>
+    <figcaption>The loop stores the normalised tapped stream at every position (open loop: before injection). Content written at s can return at t only once t − s ≥ τ, weighted by the horizon kernel and by content relevance between the query qₜ and the key kₛ. The CA2 contrast subtracts the kernel-weighted mean of the returnable values, so only what this episode adds is injected. CA1 control projects out the part along hₜ, divides the gain by recent injection energy and clamps the result to at most 0.9‖hₜ‖. 4,380,675 trainable parameters, most of them in the 2,048 × 2,048 value map. The memory grows with the sequence, which breaks rule E2.</figcaption>
+  </figure>
+
+  <section>
+    <h2>Read, contrast and injection</h2>
+<pre class="eq">x_s    = LayerNorm(h_s + clock_s)                  kept for every earlier position s (open loop)
+k_s    = norm(W_k x_s),  q_t = norm(W_q x_t)           32-d, dense (DG keys off)
+v_s    = W_v x_s                                       2,048 x 2,048
+w(D)   = rho^(D/tau - 1)  for D = t - s &gt;= tau, else 0    exp kernel, rho 0.95, tau 32: w(500) ~ 0.47
+                                                       (default osc, rho 0.7, tau 16: ~2e-5 at 500; round-0 D2)
+a(t,s) = exp(6 (q_t . k_s - 1))                        content relevance in (0, 1]
+F_t    = sum_s w(t-s) a(t,s) v_s
+Delta_t = F_t - m_t mu_t                               m_t = sum_s w a;  mu_t = mean returnable value (CA2 contrast)
+e_t    = Delta_t - (Delta_t . h^_t) h^_t
+g_t    = 0.9 sigmoid(gamma) tanh(|Delta_t| / lambda) / (1 + 4 E_t)      E_t: recent injection energy, decay 0.9
+h_t   &lt;- h_t + g_t rms(h_t) sqrt(d) e^_t</pre>
+  </section>
+
+  <section>
+    <h2>What round 1 ran</h2>
+    <ul class="notes">
+      <li><strong>Long kernel.</strong> Every run used <code>--kernel exp --rho 0.95 --tau 32</code> in place of the default damped oscillation (ρ 0.7, τ 16), whose weight at a 500-token gap is about 2e-5 (round-0 D2).</li>
+      <li><strong>Per-digit scores.</strong> <code>run.py</code> wraps <code>pretrained_loop.main</code> unchanged and adds the loss and accuracy of each answer token, which showed what the loop actually carries.</li>
+      <li><strong>Two codes, and Qwen3.5 run longer.</strong> The two-code run is register arm g5h. The Qwen3.5 run had every layer windowed (24 of 24, 18 of them Gated DeltaNet) and twice the steps of the earlier undertrained run.</li>
+      <li>Everything else is the side channel as used in <code>results/pretrained/</code>: clock on, open loop, contrast on, CA1 control on, DG keys off, tap at the middle block.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Stage by stage: setting, test and result in round 1</h2>
+    <p class="lineage">Test: the needle task (one or two facts “The code for &lt;Name&gt; is dddd.” at the start, random-token filler, the query at the end; seq 512, block window 64 on every layer, batch 8, 3,000 steps on Qwen3 and 6,000 on Qwen3.5). Chance per digit: loss ln 10 = 2.30.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Stage</th><th>Setting as run</th><th>Round-1 test</th><th>Round-1 result</th></tr></thead>
+        <tbody>
+          <tr><td>Horizon kernel</td><td>exp, ρ 0.95, τ 32; nothing returns before 32 tokens.</td><td>Qwen3, one code: loss per digit.</td><td><span class="tag ok">reaches</span> digit 1 loss <span class="num">0.001</span>; digits 2–4 <span class="num">2.30, 2.30, 2.30</span> (chance). Exact <span class="num">0.000</span>, loss <span class="num">1.381</span> (P7)</td></tr>
+          <tr><td>Key, query and read</td><td>32-d dense keys, relevance sharpness 6, query straight from the stream.</td><td>Qwen3, two codes: does the query choose the code?</td><td><span class="tag open">no</span> digit 1 loss / accuracy <span class="num">2.171 / 0.234</span>, exact <span class="num">0.000</span>, loss <span class="num">1.809</span>. One-code recall was query-independent (P8)</td></tr>
+          <tr><td>Memory of every past position</td><td>O(T) keys and values.</td><td>Rule E2 (fixed-size state).</td><td><span class="tag open">fails E2</span> kept as a diagnostic and reference arm only (DEC1)</td></tr>
+          <tr><td>Whole loop on Qwen3.5</td><td>Qwen3.5-2B-Base, tap 12, all 24 layers windowed, 6,000 steps.</td><td>One code.</td><td><span class="tag ok">exact</span> <span class="num">1.000</span>, loss <span class="num">0.001</span>; the loss stays at the floor to step 1,800 and breaks near step 2,400 (P9). One code only, so P8's caveat applies</td></tr>
+          <tr><td>CA2 contrast and CA1 control</td><td>Mean prior removed; divisive feedback κ 4; clamp 0.9.</td><td>Gain and injection ratio at evaluation.</td><td><span class="tag ok">bounded</span> gain <span class="num">0.326 / 0.286 / 0.328</span>, injection <span class="num">0.233 / 0.219 / 0.241</span> (one code / two codes / Qwen3.5)</td></tr>
+          <tr><td>Language modelling</td><td>WikiText-103, seq 1,024, window 256, 1,000 steps, batch 4.</td><td>Perplexity against the default kernel.</td><td><span class="tag ok">small gain</span> <span class="num">11.53</span> against <span class="num">12.01</span> (windowed <span class="num">14.62</span>, full <span class="num">9.01</span>): 49% of the gap against 41% (P12; domain-adaptation confound O4)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Reading these results</h2>
+    <ul class="notes">
+      <li>Results: <code>results/evolve/round1/g1_qwen3_horizon_perpos.json</code>, <code>g1_qwen3_horizon_pairs2.json</code>, <code>g1_qwen35_allwin_horizon_6k.json</code>, <code>g1_qwen3_lm_horizon.json</code>. One seed (0) per run; bf16 base, float32 side channels; 128 evaluation sequences. Windowed control 0.000 exact in every needle run; full attention 1.000.</li>
+      <li><code>g1_qwen3_horizon_perpos</code> reproduces <code>results/pretrained/pretrained_qwen3_needle_horizon.json</code> exactly. <code>g1_qwen35_allwin_horizon_6k</code> supersedes the undertrained 3,000-step <code>pretrained_qwen35_needle_allwin_horizon</code> (<code>results/README.md</code>).</li>
+      <li>With two codes the gap is 490–502 tokens (<code>model.gap_range</code>), not 501–502.</li>
+      <li>P9 is one stored code: passkey retrieval (RV2.X2). The two-code run on Qwen3.5 (W1f) is still marked Ready in the register; it never ran.</li>
+    </ul>
+  </section>
+</div>

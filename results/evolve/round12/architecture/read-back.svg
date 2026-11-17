@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 950 1130" role="img" aria-label="Architecture: RecurrentGemma's stack on the left, two RG-LRU recurrent blocks and one local-attention block repeated; on the right, a key-value archive filled from the attention layers, a selector, a time code and a column budget, from which selected positions are read back into every attention layer.">
+        <style>
+svg{color:#1a2130;font-family:Inter,Helvetica,Arial,sans-serif;background:#fff}
+.blk{stroke:currentColor;stroke-width:1.4}.model{fill:#e6e9ef}.ec{fill:#d6eedf}.gate{fill:#fbe2c8}.store{fill:#faefbf}.ca1{fill:#e5dbf6}.hole{fill:#fff}
+.grp{fill:none;stroke:currentColor;stroke-width:1.1;stroke-dasharray:3 4}.w{fill:none;stroke:currentColor;stroke-width:1.5}.thick{stroke-width:2.4}.d{stroke-dasharray:6 5}.dot{fill:currentColor}
+.t{font-size:16px;font-weight:500;text-anchor:middle;fill:#1a2130}.s{font-size:12px;text-anchor:middle;fill:#566074}.l{font-size:13px;fill:#566074}.lm{text-anchor:middle}.le{text-anchor:end}
+</style>
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+        </defs>
+
+        <!-- frozen model stack -->
+        <text class="l lm" x="160" y="1108">token t</text>
+        <line class="w" x1="160" y1="1090" x2="160" y2="1048" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="1000" width="220" height="46" rx="8"/><text class="t" x="160" y="1029">Embedding</text>
+        <line class="w" x1="160" y1="1000" x2="160" y2="954" marker-end="url(#ah)"/>
+        <rect class="grp" x="38" y="822" width="244" height="142" rx="10"/>
+        <text class="l" x="176" y="806">26 blocks: RG-LRU, RG-LRU, local attention, repeated</text>
+        <rect class="blk model" x="50" y="900" width="220" height="52" rx="8"/>
+        <text class="t" x="160" y="922">RG-LRU × 2</text><text class="s" x="160" y="940">recurrent state, fixed size</text>
+        <line class="w" x1="160" y1="900" x2="160" y2="890" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="836" width="220" height="52" rx="8"/>
+        <text class="t" x="160" y="858">Local attention</text><text class="s" x="160" y="876">window 2,048 · one KV head</text>
+        <line class="w" x1="160" y1="836" x2="160" y2="198" marker-end="url(#ah)"/>
+        <text class="l" x="176" y="540">8,192-token prompt; the queried fact</text>
+        <text class="l" x="176" y="558">ends over 2,048 tokens before the question</text>
+        <rect class="blk model" x="50" y="150" width="220" height="46" rx="8"/><text class="t" x="160" y="179">LM head</text>
+        <line class="w" x1="160" y1="150" x2="160" y2="118" marker-end="url(#ah)"/>
+        <text class="l lm" x="160" y="106">next-token logits</text>
+
+        <!-- archive feed -->
+        <polyline class="w thick" points="272,880 750,880 750,818" marker-end="url(#ah)"/>
+        <text class="l" x="762" y="850">evicted keys and values</text>
+
+        <!-- CA3-like store: KV archive -->
+        <path class="blk store" d="M660,736 v66 a90,12 0 0 0 180,0 v-66 z"/>
+        <ellipse class="blk store" cx="750" cy="736" rx="90" ry="12"/>
+        <text class="t" x="750" y="772">KV archive</text><text class="s" x="750" y="790">per layer, rotated keys</text>
+        <line class="w" x1="750" y1="724" x2="750" y2="674" marker-end="url(#ah)"/>
+
+        <!-- selector -->
+        <rect class="blk gate" x="630" y="620" width="240" height="52" rx="8"/>
+        <text class="t" x="750" y="642">Selector</text><text class="s" x="750" y="660">oracle · InfLLM · random · foreign</text>
+        <text class="l lm" x="904" y="588">oracle: the</text>
+        <text class="l lm" x="904" y="604">4 statements</text>
+        <polyline class="w d" points="904,610 904,646 872,646" marker-end="url(#ah)"/>
+        <line class="w thick" x1="750" y1="620" x2="750" y2="574" marker-end="url(#ah)"/>
+
+        <!-- time code -->
+        <rect class="blk ec" x="630" y="520" width="240" height="52" rx="8"/>
+        <text class="t" x="750" y="542">Time code</text><text class="s" x="750" y="560">ordinal · true position · none</text>
+        <line class="w thick" x1="750" y1="520" x2="750" y2="474" marker-end="url(#ah)"/>
+
+        <!-- column budget -->
+        <rect class="blk ca1" x="600" y="420" width="300" height="52" rx="8"/>
+        <text class="t" x="750" y="442">Columns per query: 2,048</text><text class="s" x="750" y="460">sink 4 · read-back ≤ 512 · recent 1,532</text>
+
+        <!-- read-back -->
+        <polyline class="w thick" points="600,446 560,446 560,848 274,848" marker-end="url(#ah)"/>
+        <text class="l lm" x="578" y="650" transform="rotate(90 578 650)">read back into every attention layer</text>
+
+        <!-- legend -->
+        <rect class="blk model" x="400" y="988" width="16" height="16" rx="3"/><text class="l" x="424" y="1001">Frozen model</text>
+        <rect class="blk ec" x="400" y="1014" width="16" height="16" rx="3"/><text class="l" x="424" y="1027">Time code for read-back entries</text>
+        <rect class="blk gate" x="400" y="1040" width="16" height="16" rx="3"/><text class="l" x="424" y="1053">Selector</text>
+        <rect class="blk store" x="706" y="988" width="16" height="16" rx="3"/><text class="l" x="730" y="1001">Key-value archive</text>
+        <rect class="blk ca1" x="706" y="1014" width="16" height="16" rx="3"/><text class="l" x="730" y="1027">Column budget per query</text>
+        <line class="w thick" x1="400" y1="1084" x2="440" y2="1084"/><text class="l" x="448" y="1088">state or content</text>
+        <line class="w d" x1="706" y1="1084" x2="746" y2="1084"/><text class="l" x="754" y="1088">external input (oracle)</text>
+      </svg>

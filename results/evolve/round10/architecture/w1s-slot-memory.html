@@ -1,0 +1,230 @@
+<title>W1s Slot Memory</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one tall architecture figure, input at the bottom and output at the top, then the read equations and a stage table. */
+:root {
+  --bg: #f6f7f9; --surface: #ffffff; --fg: #1a2130; --muted: #566074; --rule: #d9dee7;
+  --c-model: #e6e9ef; --c-ec: #d6eedf; --c-gate: #fbe2c8; --c-store: #faefbf; --c-ca1: #e5dbf6;
+  --ok: #2f7a4f; --open: #8a6d1a;
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161d; --surface: #1a2029; --fg: #e6eaf1; --muted: #a1abbb; --rule: #2c3542;
+    --c-model: #2b323d; --c-ec: #1f3b2e; --c-gate: #4b3321; --c-store: #463d18; --c-ca1: #382c52;
+    --ok: #6fc291; --open: #d6b65a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161d; --surface: #1a2029; --fg: #e6eaf1; --muted: #a1abbb; --rule: #2c3542;
+  --c-model: #2b323d; --c-ec: #1f3b2e; --c-gate: #4b3321; --c-store: #463d18; --c-ca1: #382c52;
+  --ok: #6fc291; --open: #d6b65a; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.55; }
+.page { max-width: 940px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px; }
+h1 { font-family: var(--display); font-weight: 600; font-size: 1.8rem; line-height: 1.15; margin: 6px 0 8px; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 1.15rem; margin: 0 0 10px; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+.lede { color: var(--muted); }
+.status { font-family: var(--mono); font-size: 0.8rem; color: var(--open); letter-spacing: 0.02em; }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; }
+.scroll { overflow-x: auto; padding: 12px; }
+.scroll svg { display: block; width: 100%; min-width: 660px; height: auto; color: var(--fg); font-family: var(--body); }
+figcaption { border-top: 1px solid var(--rule); padding: 12px 16px; color: var(--muted); font-size: 0.92rem; }
+/* figure marks */
+.blk { stroke: currentColor; stroke-width: 1.4; }
+.model { fill: var(--c-model); } .ec { fill: var(--c-ec); } .gate { fill: var(--c-gate); }
+.store { fill: var(--c-store); } .ca1 { fill: var(--c-ca1); } .hole { fill: var(--surface); }
+.grp { fill: none; stroke: currentColor; stroke-width: 1.1; stroke-dasharray: 3 4; }
+.w { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.thick { stroke-width: 2.4; }
+.d { stroke-dasharray: 6 5; }
+.dot { fill: currentColor; }
+.t { font-size: 16px; font-weight: 500; text-anchor: middle; fill: var(--fg); }
+.s { font-size: 12px; text-anchor: middle; fill: var(--muted); }
+.l { font-size: 13px; fill: var(--muted); }
+.lm { text-anchor: middle; } .le { text-anchor: end; }
+pre.eq { margin: 0; padding: 14px 16px; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px;
+  font-family: var(--mono); font-size: 0.86rem; line-height: 1.6; overflow-x: auto; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 0.92rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--rule); }
+th { font-weight: 600; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+td:first-child { font-weight: 600; white-space: nowrap; }
+.tag { font-family: var(--mono); font-size: 0.78rem; white-space: nowrap; }
+.tag.ok { color: var(--ok); } .tag.open { color: var(--open); }
+.lineage { font-size: 0.9rem; color: var(--muted); max-width: none; }
+.lineage a { color: inherit; }
+.chg { stroke: var(--chg); stroke-width: 2.6; }
+.num { font-family: var(--mono); font-size: 0.85rem; }
+ul.notes { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; max-width: 72ch; }
+</style>
+
+<div class="page">
+  <header>
+    <p class="status">ROUND 10 · ORIGIN OF THIS ARCHITECTURE · TRAINED ON 5 SEEDS, ONE SEED SHORT OF THE DEC2 BAR</p>
+    <h1>W1s: an episodic-slot memory beside a frozen model</h1>
+    <p class="lede">Read from the bottom up. The frozen model is the left column; every attention layer sees only its own 64-token block and a sink token. The side memory reads the state leaving block 21, opens a 24-token window at each peak of a learned gate, keeps the 16 strongest windows in slots of their own, and at each token selects a slot by key, finds the matching stored token and replays what came after it back into the residual stream. This is I1, the minimal arm that won round 10. Parts inside dashed boxes, and the variants named in the box labels, were used only by other arms.</p>
+    <p class="lineage">Lineage: <a href="../../round9/architecture/w1-side-memory.html">rounds 1–9</a> (W1 to W1j: one superposed delta-rule store, the line this replaces) → <strong>round 10</strong> (this page, the design as first built and the arm that won) → <a href="../../round11/architecture/w1s-slot-memory.html">round 11</a> (one change at a time on I1, and a tap sweep). Plan: NOTEBOOK "Round 10 plan: W1s" (3 Nov 2026; the plan file itself stayed in the GPU session). Code: <code>experiments/evolve/w1s_slots.py</code> (<code>W1sSide</code>, <code>SlotLoop</code>), <code>taps.py</code> (<code>TapLM</code>), the injection stage in <code>w1_gdn.py</code> (<code>GDNLoop.forward</code>), the clock in <code>limbic_llm/temporal_loop.py</code> (<code>TimeChannel</code>). Register: P49–P58, W13, DEC6, DEC7, B18; review RV4.</p>
+  </header>
+
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 950 1170" role="img" aria-label="Architecture: a frozen Qwen3-1.7B stack on the left with block attention. The block-21 output passes through a clock into per-token codes, a point gate, onsets and 24-token windows, which go into a store of 16 slots. A slot is selected by key, the current token is aligned to a stored token, and the value after it is replayed through a CA1 injection back into the residual stream above block 21. Dashed boxes mark a block-3 key tap and a reinstatement path used only by other arms.">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+        </defs>
+
+        <!-- frozen model stack -->
+        <text class="l lm" x="160" y="1158">token t</text>
+        <line class="w" x1="160" y1="1140" x2="160" y2="1100" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="1052" width="220" height="46" rx="8"/><text class="t" x="160" y="1081">Embedding</text>
+        <line class="w" x1="160" y1="1052" x2="160" y2="1008" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="960" width="220" height="46" rx="8"/><text class="t" x="160" y="989">Blocks 0–3</text>
+        <line class="w" x1="160" y1="960" x2="160" y2="880" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="832" width="220" height="46" rx="8"/><text class="t" x="160" y="861">Blocks 4–20</text>
+        <line class="w" x1="160" y1="832" x2="160" y2="778" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="730" width="220" height="46" rx="8"/><text class="t" x="160" y="759">Block 21 (main tap)</text>
+        <line class="w" x1="160" y1="730" x2="160" y2="669"/>
+        <circle class="blk hole" cx="160" cy="660" r="9"/>
+        <line class="w" x1="154" y1="660" x2="166" y2="660"/><line class="w" x1="160" y1="654" x2="160" y2="666"/>
+        <line class="w" x1="160" y1="651" x2="160" y2="248" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="200" width="220" height="46" rx="8"/><text class="t" x="160" y="229">Blocks 22–27</text>
+        <line class="w" x1="160" y1="200" x2="160" y2="158" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="110" width="220" height="46" rx="8"/><text class="t" x="160" y="139">LM head</text>
+        <line class="w" x1="160" y1="110" x2="160" y2="80" marker-end="url(#ah)"/>
+        <text class="l lm" x="160" y="66">next-token logits</text>
+        <text class="l lm" x="24" y="640" transform="rotate(-90 24 640)">every attention layer: 64-token blocks + sink</text>
+
+        <!-- taps -->
+        <circle class="dot" cx="160" cy="708" r="4"/>
+        <polyline class="w thick" points="160,708 445,708 445,682" marker-end="url(#ah)"/>
+        <text class="l" x="176" y="700">h_t, block-21 output (2048-d)</text>
+        <circle class="dot" cx="160" cy="940" r="4"/>
+        <polyline class="w" points="160,940 600,940 600,588 573,588" marker-end="url(#ah)"/>
+        <text class="l" x="176" y="932">block-3 state: lexical key (arms C, I1K; tap 0 in R, Ro, RI)</text>
+
+        <!-- entorhinal input: clock and per-token codes -->
+        <rect class="blk ec" x="320" y="628" width="250" height="50" rx="8"/>
+        <text class="t" x="445" y="650">Clock (TimeChannel)</text><text class="s" x="445" y="668">timer traces added to h, from zero</text>
+        <line class="w thick" x1="445" y1="628" x2="445" y2="600" marker-end="url(#ah)"/>
+        <rect class="blk ec" x="320" y="546" width="250" height="52" rx="8"/>
+        <text class="t" x="445" y="568">Per-token codes</text><text class="s" x="445" y="587">x 2048-d · key y 128 · value v 32</text>
+        <!-- query and code to the read -->
+        <polyline class="w" points="570,560 915,560 915,179 892,179" marker-end="url(#ah)"/>
+        <circle class="dot" cx="915" cy="271" r="3.5"/>
+        <line class="w" x1="915" y1="271" x2="892" y2="271" marker-end="url(#ah)"/>
+        <text class="l lm" x="932" y="400" transform="rotate(90 932 400)">query q_t (key y, last 8 tokens) and code x_t</text>
+
+        <!-- dentate: gate, onsets, windows -->
+        <line class="w" x1="445" y1="546" x2="445" y2="506" marker-end="url(#ah)"/>
+        <rect class="blk gate" x="320" y="454" width="250" height="50" rx="8"/>
+        <text class="t" x="445" y="476">Write gate</text><text class="s" x="445" y="494">I1 point · C hysteresis, centred</text>
+        <line class="w" x1="445" y1="454" x2="445" y2="414" marker-end="url(#ah)"/>
+        <rect class="blk gate" x="320" y="362" width="250" height="50" rx="8"/>
+        <text class="t" x="445" y="384">Onset and window</text><text class="s" x="445" y="402">local peak ±8 · 24 entries</text>
+        <line class="w thick" x1="570" y1="390" x2="653" y2="390" marker-end="url(#ah)"/>
+        <text class="l lm" x="611" y="380">at s + 23</text>
+
+        <!-- CA3: slot store and selection -->
+        <path class="blk store" d="M655,352 v66 a110,12 0 0 0 220,0 v-66 z"/>
+        <ellipse class="blk store" cx="765" cy="352" rx="110" ry="12"/>
+        <text class="t" x="765" y="389">Slot store</text><text class="s" x="765" y="407">16 strongest windows, in order</text>
+        <line class="w" x1="765" y1="340" x2="765" y2="298" marker-end="url(#ah)"/>
+        <rect class="blk store" x="640" y="246" width="250" height="50" rx="8"/>
+        <text class="t" x="765" y="268">Select a slot</text><text class="s" x="765" y="286">log p + β·cos(q, K) − ω·age, or null</text>
+        <line class="w thick" x1="765" y1="246" x2="765" y2="206" marker-end="url(#ah)"/>
+
+        <!-- CA1: alignment, replay, injection -->
+        <rect class="blk ca1" x="640" y="154" width="250" height="50" rx="8"/>
+        <text class="t" x="765" y="176">Align and replay</text><text class="s" x="765" y="194">match x_t to stored x_j, read v_j+1</text>
+        <line class="w thick" x1="640" y1="179" x2="572" y2="179" marker-end="url(#ah)"/>
+        <text class="l lm" x="606" y="170">r_t</text>
+        <rect class="blk ca1" x="320" y="154" width="250" height="50" rx="8"/>
+        <text class="t" x="445" y="176">CA1 injection</text><text class="s" x="445" y="194">W_b r, orthogonal to h, ≤ 0.9σ(g)‖h‖</text>
+        <polyline class="w thick" points="320,179 300,179 300,660 171,660" marker-end="url(#ah)"/>
+        <text class="l" x="186" y="652">injection</text>
+
+        <!-- reinstatement (other arms) -->
+        <rect class="grp" x="314" y="814" width="262" height="78" rx="10"/>
+        <rect class="blk ca1" x="326" y="826" width="238" height="54" rx="8"/>
+        <text class="t" x="445" y="849">Reinstatement</text><text class="s" x="445" y="868">slots as columns in layers ≥ 4</text>
+        <line class="w thick" x1="326" y1="855" x2="272" y2="855" marker-end="url(#ah)"/>
+        <text class="l lm" x="445" y="910">arms R, Ro, RI only</text>
+
+        <!-- legend -->
+        <rect class="blk model" x="330" y="972" width="16" height="16" rx="3"/><text class="l" x="354" y="985">Frozen model</text>
+        <rect class="blk ec" x="330" y="998" width="16" height="16" rx="3"/><text class="l" x="354" y="1011">Entorhinal input: clock, codes</text>
+        <rect class="blk gate" x="330" y="1024" width="16" height="16" rx="3"/><text class="l" x="354" y="1037">Dentate: gate, onsets, windows</text>
+        <rect class="grp" x="330" y="1050" width="16" height="16" rx="3"/><text class="l" x="354" y="1063">used only by some arms</text>
+        <rect class="blk store" x="650" y="972" width="16" height="16" rx="3"/><text class="l" x="674" y="985">CA3: slot store, selection</text>
+        <rect class="blk ca1" x="650" y="998" width="16" height="16" rx="3"/><text class="l" x="674" y="1011">CA1: replay and injection</text>
+        <circle class="blk hole" cx="658" cy="1032" r="8"/><line class="w" x1="653" y1="1032" x2="663" y2="1032"/><line class="w" x1="658" y1="1027" x2="658" y2="1037"/><text class="l" x="674" y="1037">added to the residual</text>
+        <line class="w thick" x1="330" y1="1096" x2="370" y2="1096"/><text class="l" x="378" y="1100">state or content</text>
+        <line class="w d" x1="650" y1="1096" x2="690" y2="1096"/><text class="l" x="698" y="1100">gate or learning signal</text>
+      </svg>
+    </div>
+    <figcaption>The clock adds learned timer traces to h before anything else, so the state that continues up the stack is the clocked h plus the injection. From the clocked state each token gets a 2048-d alignment code x (LayerNormed h), a 128-d learned key y and a 32-d value v. A strict local peak of the gate strength p opens a window of 24 entries; once complete (at s + 23) it competes for one of 16 slots by p. At every token the read picks a slot by key match, gate prior and an age penalty, aligns the current code with the slot's stored codes, and returns the value stored one token later; that read is injected into the residual stream above block 21. <strong>Other round-10 arms</strong> added a block-3 lexical key, a hysteresis gate with causal centring and a 6-entry pre-record (the combination C), a superposed store instead of slots, or reinstatement of the slots into attention from layer 4 (R, Ro, RI) instead of the injection.</figcaption>
+  </figure>
+
+  <section>
+    <h2>The read, per token (I1)</h2>
+<pre class="eq">gate     p_t = σ(e^a · w_g·x_t / sd_t + b)       x_t = LN(h_t); sd_t = causal running SD of w_g·x
+onset    s is an onset  ⇔  p_s > p_u for every other u in [s−8, s+8]
+window   entries s … s+23; transitions (x_j, v_j+1); key K_s = mean(y_s … y_s+7); readable at t = s+23
+store    the 16 readable windows with the largest p_s, one slot each
+select   ℓ_t,k = log p_k + β_L · cos(q_t, K_k) − ω · (t − s_k)      q_t = mean(y_t−7 … y_t)
+         a_t = softmax(ℓ_t,1..16 , ℓ_null)                      β_L from 10, ω from 0.002, ℓ_null from 3.0
+align    α_t,k,j ∝ exp(β_a · ĉos(x_t, x_j))                    ĉos centred on the held slots' mean key; β_a from 30
+replay   r_t = Σ_k a_t,k Σ_j α_t,k,j v_j+1   (32-d)            o_t = W_b r_t   (2048-d)
+inject   e_t = o_t − (o_t·ĥ_t) ĥ_t
+         h_t ← h_t + 0.9 · σ(g) · tanh(‖o_t‖/λ) · ‖h_t‖ · e_t/‖e_t‖ ,   inj_0 = 0</pre>
+  </section>
+
+  <section>
+    <h2>What round 10 set up</h2>
+    <ul class="notes">
+      <li><strong>One module, every arm an ablation.</strong> <code>w1s_slots.py</code> holds the gate (point, hysteresis, Schmitt, oracle), windows with an optional pre-record, slots or a superposed delta-rule store, lexical / learned keys from taps 3 and 21, the offset-aligned read, and additive or reinstatement output. Stage A trained the full combination C, nine leave-one-out arms around it (A1–A9), isolation arms I1–I3, an everything-off arm B0, and reinstatement R with its oracle-gate ceiling Ro.</li>
+      <li><strong>I1 is the minimum:</strong> slots and the offset read only; point gate, no centring, no pre-record, a learned key at tap 21 (<code>--w1s-taps '' --w1s-gate point --no-w1s-centre --w1s-pre 0 --w1s-key learned</code>, everything else at the defaults shown in the figure).</li>
+      <li><strong>Why slots.</strong> The merit tests put rounds 7–9's barrier in superposition: within a fact the digits overwrote each other, and between facts the keys collided. A slot per window and a read by offset remove both by construction (merit-test figures corrected in B18).</li>
+      <li><strong>Size.</strong> State about 0.91M floats (3.6 MB) at full occupancy, whatever the length; about 0.45M trainable parameters (figures from <code>analytic_state</code>, as recorded in round 11).</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Stage by stage: setting, test and result in round 10</h2>
+    <p class="lineage">Test: Qwen3-1.7B-Base frozen (bf16; side module float32), all layers windowed to 64-token blocks plus a sink, tap at block 21. Training: 6,000 steps, batch 8, 512 tokens of WikiText filler, 20 training names, curriculum of 1, 2, then 3 codes. Stage A cells (n = 384 each): natural 512 × 3 codes / random 512 × 3 / natural 2048 × 5 / random 2048 × 5, exact match of the 4-digit code. Windowed 0.00 and full attention 0.98–1.00 in every Stage-A evaluation.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Stage</th><th>Setting in I1</th><th>Evidence before the round</th><th>Round-10 test</th><th>Round-10 result</th></tr></thead>
+        <tbody>
+          <tr><td>Clock</td><td>TimeChannel inherited from W1, its map to h zero-initialised.</td><td>—</td><td>None in round 10.</td><td>— (round 11 found it nearly unused)</td></tr>
+          <tr><td>Write gate</td><td>Point gate on the block-21 code, drive divided by its causal running SD, no centring; start density 0.12.</td><td><span class="tag open">mixed</span> hysteresis toy; with centring every gate learns (B18)</td><td>C (hysteresis + causal centring) against A2 (C without centring) and A1 (C with a point gate, still centred).</td><td><span class="tag ok">centring harmful</span> C <span class="num">0.09–0.93</span>, 0 of 2 learned; on random filler the fact is retained in only 0–22% of sequences. A2 <span class="num">0.78–0.99</span>. A1 <span class="num">0.02–0.17</span>. I1 retains the fact in 95–100% everywhere (P50, P52)</td></tr>
+          <tr><td>Window</td><td>24 entries from the onset, no pre-record; suppression radius 8.</td><td>Reinstatement needed a 4–8-token pre-record to hold the name</td><td>A3 (C without the pre-record).</td><td><span class="tag open">confounded</span> <span class="num">0.19–0.37</span>, inside C's centring (P52)</td></tr>
+          <tr><td>Slot store</td><td>16 slots, kept by gate strength (δ = 0).</td><td><span class="tag ok">measured</span> slots 0.91–0.98 by oracle-onset retrieval, 0.78–0.89 by a causal read; superposed 0.17–0.34 (B18)</td><td>Superposed store: A4 (in C), I2 (gate only), I3 (keys only), B0 (everything off). 8 slots: A9.</td><td><span class="tag ok">slots necessary</span> A4 <span class="num">0.12–0.40</span>, I2 <span class="num">0.14–0.46</span>, I3 <span class="num">0.09–0.27</span>, B0 <span class="num">0.00</span>. A9 <span class="num">0.65–0.90</span> (P52)</td></tr>
+          <tr><td>Keys</td><td>Learned key W_k LN(h²¹) → 128-d, pooled over 8 entries; query pooled over the last 8 tokens.</td><td><span class="tag ok">measured</span> a block-3 pooled window key selects without fitting</td><td>C's lexical + learned keys from taps 3 and 21; A5 (learned only), A6 (lexical only), A7 (tap 21 only), all in C. Stage B: I1K (I1 + lexical keys from tap 3), held-out names.</td><td><span class="tag open">fails on new names</span> A5–A7 <span class="num">0.12–0.34</span> (centring-confounded). I1 held-out names <span class="num">0.58–0.74</span>: the fact is kept but the key picks the wrong slot (P55). I1K 1 of 5; its seed 3 generalises (<span class="num">0.88</span>), seeds 0–2 collapse (P57)</td></tr>
+          <tr><td>Select</td><td>Softmax over held slots and a null; gate prior log p, key match, learned linear age penalty ω.</td><td><span class="tag open">untested</span></td><td>Stage B at 2,048 tokens × 5 codes; ω against the failing seed.</td><td><span class="tag open">open</span> seed 4 loses its oldest facts (<span class="num">0.35 / 0.46 / 0.57</span> for the three oldest ranks). ω does not explain which seed fails (P58; overturned at evaluation time in round 11, P59)</td></tr>
+          <tr><td>Align and replay</td><td>Centred-cosine match of x_t to the slot's stored codes, value of the next entry returned.</td><td><span class="tag ok">measured</span> offset index: 1.00 with an oracle key</td><td>A8 (C without alignment).</td><td><span class="tag ok">necessary</span> digit 1 <span class="num">0.87–0.97</span> but exact <span class="num">0.42–0.72</span>: alignment carries digits 2–4 (P52)</td></tr>
+          <tr><td>Output</td><td>Additive: o = W_b r through W1's CA1 injection at block 21.</td><td><span class="tag ok">measured</span> rank-10 map 1.00 with oracle recall</td><td>Stage 0 with an oracle gate; reinstatement into attention from layer 4: R (learned gate), Ro (oracle gate), RI (I1's gate, Stage B).</td><td><span class="tag ok">additive kept</span> oracle-gate additive <span class="num">0.96 / 0.95</span> (P49). Ro <span class="num">0.84–0.94</span>, R <span class="num">0.20–0.66</span> (P53); RI 0 of 5, grid means <span class="num">0.16–0.63</span> (P57)</td></tr>
+          <tr><td>Whole recipe</td><td>I1</td><td>Rounds 7–9: 1–3 of 5 seeds (P36, P40, P46–P48)</td><td>Stage A on seeds 1–2; Stage B on seeds 0–4 over the 18-cell DEC2 grid, jitter, held-out names, updates.</td><td><span class="tag ok">nearly meets DEC2</span> Stage A <span class="num">0.86–0.98</span> (P51). Stage B grid means <span class="num">0.93 / 0.93 / 0.95 / 0.96 / 0.83</span>; 3 of 5 learned by the strict digit-1 bar, seed 1 at 0.94 (P54). Jitter <span class="num">0.88–0.99</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Reading these results</h2>
+    <ul class="notes">
+      <li>Results: <code>results/evolve/round10/</code> (Stage A training runs <code>r10_*</code> and evaluations <code>e10_*</code>; <code>stage0/</code>; <code>stageB/</code>). Register P49–P58.</li>
+      <li>Stage A used seeds 1 and 2 only, the two seeds no earlier recipe had solved; Stage B added seeds 0, 3 and 4 for I1 and three comparison arms.</li>
+      <li>The leave-one-out reading is confounded: every A arm kept C's harmful centring, so only slots, alignment and capacity are tested cleanly (P52). RV4.E1 later asked for I1 itself with a superposed store and without alignment; round 11 ran both (P69).</li>
+      <li>The update task as posed has no full-attention ceiling: full attention prefers the old code (P56).</li>
+      <li>The task retrieves a templated fact inserted into filler. Daniel has since ruled that out as a test of the architecture (DEC21, 15 Nov 2026).</li>
+    </ul>
+  </section>
+</div>

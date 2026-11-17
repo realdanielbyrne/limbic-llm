@@ -1,0 +1,243 @@
+<title>W1 Side Memory: Round 6b</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one tall architecture figure, input at the bottom and output at the top, then the update rule and a stage table. */
+:root {
+  --bg: #f6f7f9; --surface: #ffffff; --fg: #1a2130; --muted: #566074; --rule: #d9dee7;
+  --c-model: #e6e9ef; --c-ec: #d6eedf; --c-gate: #fbe2c8; --c-store: #faefbf; --c-ca1: #e5dbf6;
+  --ok: #2f7a4f; --open: #8a6d1a; --chg: #c2410c;
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161d; --surface: #1a2029; --fg: #e6eaf1; --muted: #a1abbb; --rule: #2c3542;
+    --c-model: #2b323d; --c-ec: #1f3b2e; --c-gate: #4b3321; --c-store: #463d18; --c-ca1: #382c52;
+    --ok: #6fc291; --open: #d6b65a; --chg: #fb923c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161d; --surface: #1a2029; --fg: #e6eaf1; --muted: #a1abbb; --rule: #2c3542;
+  --c-model: #2b323d; --c-ec: #1f3b2e; --c-gate: #4b3321; --c-store: #463d18; --c-ca1: #382c52;
+  --ok: #6fc291; --open: #d6b65a; --chg: #fb923c; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.55; }
+.page { max-width: 940px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px; }
+h1 { font-family: var(--display); font-weight: 600; font-size: 1.8rem; line-height: 1.15; margin: 6px 0 8px; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 1.15rem; margin: 0 0 10px; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+.lede { color: var(--muted); }
+.status { font-family: var(--mono); font-size: 0.8rem; color: var(--open); letter-spacing: 0.02em; }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; }
+.scroll { overflow-x: auto; padding: 12px; }
+.scroll svg { display: block; width: 100%; min-width: 660px; height: auto; color: var(--fg); font-family: var(--body); }
+figcaption { border-top: 1px solid var(--rule); padding: 12px 16px; color: var(--muted); font-size: 0.92rem; }
+/* figure marks */
+.blk { stroke: currentColor; stroke-width: 1.4; }
+.model { fill: var(--c-model); } .ec { fill: var(--c-ec); } .gate { fill: var(--c-gate); }
+.store { fill: var(--c-store); } .ca1 { fill: var(--c-ca1); } .hole { fill: var(--surface); }
+.grp { fill: none; stroke: currentColor; stroke-width: 1.1; stroke-dasharray: 3 4; }
+.w { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.thick { stroke-width: 2.4; }
+.d { stroke-dasharray: 6 5; }
+.dot { fill: currentColor; }
+.t { font-size: 16px; font-weight: 500; text-anchor: middle; fill: var(--fg); }
+.s { font-size: 12px; text-anchor: middle; fill: var(--muted); }
+.l { font-size: 13px; fill: var(--muted); }
+.lm { text-anchor: middle; } .le { text-anchor: end; }
+pre.eq { margin: 0; padding: 14px 16px; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px;
+  font-family: var(--mono); font-size: 0.86rem; line-height: 1.6; overflow-x: auto; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 0.92rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--rule); }
+th { font-weight: 600; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+td:first-child { font-weight: 600; white-space: nowrap; }
+.tag { font-family: var(--mono); font-size: 0.78rem; white-space: nowrap; }
+.tag.ok { color: var(--ok); } .tag.open { color: var(--open); }
+.lineage { font-size: 0.9rem; color: var(--muted); max-width: none; }
+.lineage a { color: inherit; }
+.chg { stroke: var(--chg); stroke-width: 2.6; }
+.num { font-family: var(--mono); font-size: 0.85rem; }
+ul.notes { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; max-width: 72ch; }
+</style>
+
+<div class="page">
+  <header>
+    <p class="status">ROUND 6B · COPIED FORWARD FROM ROUND 6A · TRAINING FILLER, A LONGER REFRACTORY AND A WRITE BUDGET ON THE EVENTS</p>
+    <h1>W1 side memory, as tested in round 6b (W1i trained on natural filler, with a write budget)</h1>
+    <p class="lede">Read from the bottom up. The frozen model is the left column, with every attention layer limited to 64-token blocks. The side memory taps block 21, files each value under the previous position's address, reads with the current address, and adds what it recalls back into the same block's output through a clamped CA1 control. Round 6b retrained W1i on natural-text filler and changed how its event detector rations writes. Boxes with a heavy coloured outline are the ones round 6b changed.</p>
+    <p class="lineage">Lineage: <a href="../../round1/architecture/w1-side-memory.html">round 1</a> (origin) → <a href="../../round2/architecture/w1-side-memory.html">round 2</a> → <a href="../../round3/architecture/w1-side-memory.html">round 3</a> → <a href="../../round4/architecture/w1-side-memory.html">round 4</a> → <a href="../../round5/architecture/w1-side-memory.html">round 5</a> → <a href="../../round6/architecture/w1-side-memory.html">round 6a</a> → <strong>round 6b</strong> (this page) → <a href="../../round7/architecture/w1-side-memory.html">round 7</a> (is the best recipe reliable?). Plan: “Proposed round 6b” in the round-6a entry of <code>research/NOTEBOOK.md</code>, with Daniel's mid-round request for a write budget. Code: <code>experiments/evolve/w1i_events.py</code> (<code>--w1i-refractory</code>, <code>--w1i-budget</code>, <code>--w1i-budget-window</code>), <code>run.py --needle-mix</code>, <code>eval_by_query.py --random-filler</code>. Register: P33–P35.</p>
+  </header>
+
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 950 1100" role="img" aria-label="Architecture: W1i with its event detector changed in arms (refractory 0.95, or a write budget of 2 per 64 tokens) and trained on natural, mixed or random filler."><defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+        </defs>
+
+        <!-- frozen model stack -->
+        <text class="l lm" x="160" y="1080">token t</text>
+        <line class="w" x1="160" y1="1062" x2="160" y2="1010" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="962" width="220" height="46" rx="8"/><text class="t" x="160" y="991">Embedding</text>
+        <line class="w" x1="160" y1="962" x2="160" y2="900" marker-end="url(#ah)"/>
+        <rect class="grp" x="38" y="410" width="244" height="500" rx="10"/>
+        <text class="l lm" x="24" y="660" transform="rotate(-90 24 660)">frozen Qwen3-1.7B-Base, every layer windowed to 64-token blocks</text>
+        <rect class="blk model" x="50" y="852" width="220" height="46" rx="8"/><text class="t" x="160" y="881">Blocks below the tap</text>
+        <line class="w" x1="160" y1="852" x2="160" y2="800" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="752" width="220" height="46" rx="8"/><text class="t" x="160" y="772">Tapped block</text><text class="s" x="160" y="790">block 21</text>
+        <line class="w" x1="160" y1="752" x2="160" y2="698" marker-end="url(#ah)"/>
+        <circle class="blk hole" cx="160" cy="684" r="12"/><line class="w" x1="153" y1="684" x2="167" y2="684"/><line class="w" x1="160" y1="677" x2="160" y2="691"/>
+        <line class="w" x1="160" y1="672" x2="160" y2="470" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="422" width="220" height="46" rx="8"/><text class="t" x="160" y="451">Blocks above the tap</text>
+        <line class="w" x1="160" y1="422" x2="160" y2="200" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="152" width="220" height="46" rx="8"/><text class="t" x="160" y="181">LM head</text>
+        <line class="w" x1="160" y1="152" x2="160" y2="120" marker-end="url(#ah)"/>
+        <text class="l lm" x="160" y="108">next-token logits</text>
+        <!-- tap, direct path and injection -->
+        <circle class="dot" cx="160" cy="724" r="4"/>
+        <polyline class="w thick" points="160,724 440,724 440,702" marker-end="url(#ah)"/>
+        <text class="l" x="176" y="716">hₜ at the tap</text>
+        <circle class="dot" cx="330" cy="724" r="3.5"/>
+        <polyline class="w" points="330,724 330,230 358,230" marker-end="url(#ah)"/>
+        <text class="l lm" x="319" y="470" transform="rotate(-90 319 470)">hₜ direct to CA1</text>
+        <polyline class="w thick" points="360,206 300,206 300,684 174,684" marker-end="url(#ah)"/>
+        <text class="l lm" x="291" y="470" transform="rotate(-90 291 470)">injection, at the tap</text>
+        <rect class="grp" x="346" y="176" width="590" height="560" rx="10"/>
+        <text class="l" x="350" y="168">W1i side memory: float32, trained while the model stays frozen</text>
+        <!-- clock -->
+        <rect class="blk ec" x="360" y="650" width="160" height="50" rx="8"/><text class="t" x="440" y="672">Clock</text><text class="s" x="440" y="690">21 features, τ 4–256</text>
+        <line class="w" x1="440" y1="650" x2="440" y2="600" marker-end="url(#ah)"/>
+        <circle class="dot" cx="440" cy="626" r="3.5"/>
+        <polyline class="w" points="440,626 620,626 620,600" marker-end="url(#ah)"/>
+        <text class="l lm" x="530" y="618">xₜ = LN(hₜ + clock)</text>
+        <!-- chain store S: address, successor shift, values -->
+        <rect class="blk gate" x="360" y="552" width="160" height="46" rx="8"/><text class="t" x="440" y="572">Address aₜ</text><text class="s" x="440" y="590">dense, successor-bound</text>
+        <line class="w" x1="410" y1="552" x2="410" y2="524" marker-end="url(#ah)"/>
+        <rect class="blk gate" x="384" y="498" width="52" height="24" rx="6"/><text class="t" x="410" y="515" style="font-size:13px">aₜ₋₁</text>
+        <line class="w" x1="410" y1="498" x2="410" y2="481" marker-end="url(#ah)"/>
+        <line class="w" x1="470" y1="552" x2="470" y2="481" marker-end="url(#ah)"/>
+        <text class="l" x="478" y="530">aₜ</text>
+        <path class="blk store" d="M360,400 v66 a80,12 0 0 0 160,0 v-66 z"/><ellipse class="blk store" cx="440" cy="400" rx="80" ry="12"/><text class="t" x="440" y="432" style="font-size:15px">Chain store S</text><text class="s" x="440" y="450">5 heads · 64 × 64</text>
+        <rect class="blk store" x="550" y="552" width="140" height="46" rx="8"/><text class="t" x="620" y="572">Value vₜ</text><text class="s" x="620" y="590">gates α, β</text>
+        <text class="l" x="628" y="500">vₜ</text>
+        <polyline class="w" points="620,552 620,433"/>
+        <circle class="dot" cx="620" cy="433" r="3.5"/>
+        <line class="w" x1="620" y1="433" x2="522" y2="433" marker-end="url(#ah)"/>
+        <line class="w" x1="620" y1="433" x2="728" y2="433" marker-end="url(#ah)"/>
+        <circle class="dot" cx="620" cy="626" r="3.5"/>
+        <polyline class="w" points="620,626 810,626 810,600" marker-end="url(#ah)"/>
+        <polyline class="w thick" points="440,388 440,300 606,300" marker-end="url(#ah)"/>
+        <text class="l" x="448" y="350">Sₜ aₜ</text>
+        <circle class="blk hole" cx="620" cy="300" r="14"/><line class="w" x1="613" y1="300" x2="627" y2="300"/><line class="w" x1="620" y1="293" x2="620" y2="307"/>
+        <line class="w thick" x1="620" y1="286" x2="620" y2="244" marker-end="url(#ah)"/>
+        <text class="l" x="628" y="270">oₜ</text>
+        <!-- goal column: event-gated goal field G (rounds 4-9) -->
+        <rect class="blk ec" x="730" y="552" width="160" height="46" rx="8"/><text class="t" x="810" y="572">Context cₜ</text><text class="s" x="810" y="590">drifting; τ 2, 4, 8</text>
+        <line class="w" x1="780" y1="552" x2="780" y2="524" marker-end="url(#ah)"/>
+        <rect class="blk gate" x="754" y="498" width="52" height="24" rx="6"/><text class="t" x="780" y="515" style="font-size:13px">cₜ₋₁</text>
+        <line class="w" x1="780" y1="498" x2="780" y2="481" marker-end="url(#ah)"/>
+        <line class="w" x1="840" y1="552" x2="840" y2="481" marker-end="url(#ah)"/>
+        <path class="blk store" d="M730,400 v66 a80,12 0 0 0 160,0 v-66 z"/><ellipse class="blk store" cx="810" cy="400" rx="80" ry="12"/><text class="t" x="810" y="432" style="font-size:15px">Goal field G</text><text class="s" x="810" y="450">no decay; event writes</text>
+        <text class="l" x="848" y="540">read</text>
+        <line class="w thick" x1="810" y1="388" x2="810" y2="360" marker-end="url(#ah)"/>
+        <circle class="blk hole" cx="810" cy="346" r="12"/><line class="w" x1="802" y1="338" x2="818" y2="354"/><line class="w" x1="802" y1="354" x2="818" y2="338"/>
+        <polyline class="w thick" points="810,334 810,300 634,300" marker-end="url(#ah)"/>
+        <text class="l" x="828" y="350">σ(g)</text>
+        <!-- event detector -->
+        <circle class="dot" cx="705" cy="626" r="3.5"/>
+        <polyline class="w" points="705,626 705,675 728,675" marker-end="url(#ah)"/>
+        <rect class="blk gate chg" x="730" y="650" width="160" height="50" rx="8"/><text class="t" x="810" y="672">Event εₜ</text><text class="s" x="810" y="690">λ 0.7 or 0.95; budget</text>
+        <polyline class="w d" points="890,675 914,675 914,433 892,433" marker-end="url(#ah)"/>
+        <text class="l lm" x="926" y="560" transform="rotate(90 926 560)">write strength εₜ</text>
+        <!-- CA1 control -->
+        <rect class="blk ca1" x="360" y="192" width="540" height="50" rx="8"/><text class="t" x="630" y="214">CA1 control: inject only what hₜ lacks</text><text class="s" x="630" y="232">‖inj‖ = g‖h‖, g ≤ 0.9 σ(gain), saturating</text>
+        <!-- task input: what the side memory was trained or evaluated on -->
+        <rect class="blk hole chg" x="196" y="1030" width="196" height="64" rx="8"/><text class="t" x="294" y="1050">Training filler</text><text class="s" x="294" y="1068">natural, 50/50 mix or random</text><text class="s" x="294" y="1084">eval: WikiText test + random</text>
+        <polyline class="w d" points="196,1040 168,1040" marker-end="url(#ah)"/>
+        <!-- legend -->
+        <rect class="blk model" x="400" y="946" width="16" height="16" rx="3"/>
+        <text class="l" x="424" y="959">Frozen model</text>
+        <rect class="blk ec" x="400" y="972" width="16" height="16" rx="3"/>
+        <text class="l" x="424" y="985">Clock and drifting context</text>
+        <rect class="blk gate" x="400" y="998" width="16" height="16" rx="3"/>
+        <text class="l" x="424" y="1011">Addresses, delays, event gate</text>
+        <line class="w thick" x1="400" y1="1032" x2="440" y2="1032"/>
+        <text class="l" x="448" y="1037">state or content</text>
+        <line class="w d" x1="400" y1="1058" x2="440" y2="1058"/>
+        <text class="l" x="448" y="1063">event write strength</text>
+        <rect class="blk store" x="690" y="946" width="16" height="16" rx="3"/>
+        <text class="l" x="714" y="959">Delta-rule stores and values</text>
+        <rect class="blk ca1" x="690" y="972" width="16" height="16" rx="3"/>
+        <text class="l" x="714" y="985">CA1 injection control</text>
+        <circle class="blk hole" cx="698" cy="1006" r="8"/><line class="w" x1="691" y1="1006" x2="705" y2="1006"/><line class="w" x1="698" y1="999" x2="698" y2="1013"/>
+        <text class="l" x="714" y="1011">added together</text>
+        <circle class="blk hole" cx="698" cy="1032" r="8"/><line class="w" x1="693" y1="1027" x2="703" y2="1037"/><line class="w" x1="693" y1="1037" x2="703" y2="1027"/>
+        <text class="l" x="714" y="1037">learned read weight σ(g)</text>
+        <rect class="blk hole chg" x="690" y="1050" width="16" height="16" rx="3"/>
+        <text class="l" x="714" y="1063">changed in round 6b</text>
+      </svg>
+    </div>
+    <figcaption>The clock, the chain store S, the goal field G and CA1 control are round 4's W1i (3,373,149 parameters; the budget and refractory add none). <strong>Round 6b</strong> changed two things (outlined). The <strong>training filler</strong>: WikiText-103 train text (a 5M-character slice) in place of random tokens, or a 50/50 mix (<code>--needle-mix 0.5</code>); every model is evaluated on held-out WikiText-103 test filler and on random filler. The <strong>event detector's rationing</strong>: a longer refractory trace (λ 0.95 against 0.7) in one arm, and in two arms a write budget that scales each write by clamp(1 − uₜ/B, 0, 1), where uₜ counts the attempted events in the previous 64 tokens (B = 2). All runs: 3 pairs, scattered, tap 21, 6,000 steps.</figcaption>
+  </figure>
+
+  <section>
+    <h2>Chain store and event-gated goal field, per head, with the round-6b budget</h2>
+<pre class="eq">x_t   = LayerNorm(h_t + clock_t)
+a_t   = norm(W_a x_t)                     S: v_t filed under a_{t-1}, read with a_t      (W1's chain, 5 heads)
+b_t   = W_c x_t                           key features, not normalised: magnitude = learned salience
+c_t   = norm( sum_{s&lt;=t} rho_h^{t-s} b_s )   drifting context (TCM); rho_h learned, tau 2, 4, 8 cycled over 5 heads
+e_t   = sigmoid(w_e . x_t + b_e)          event detector, one per head; b_e = -2 (e ~ 0.12 everywhere at init)
+r_t   = sum_{s&lt;=t} lam^{t-s} (1 - lam) e_s   recent-event trace, lam = 0.7, or 0.95 in one arm
+eps_t = e_t (1 - r_{t-1})                 refractory: no re-write right after an event
+G_t   = alpha_t G_{t-1} (I - eps_t c_{t-1} c_{t-1}^T) + eps_t v_t c_{t-1}^T    alpha bias -9: no decay at init
+o_t   = W_o [ RMSNorm(S_t a_t + sigmoid(g) G_t c_t) * silu(W_g x_t) ]          G read with c_t, written with c_{t-1}
+CA1 control and injection as in round 1
+
+Round-6b arm: write budget on the events (--w1i-budget B --w1i-budget-window W; no new parameters)
+u_t   = sum_{t-W &lt;= s &lt; t} e_s          attempted events in the previous W tokens
+eps_t = eps_t * clamp(1 - u_t / B, 0, 1)    B = 2, W = 64; at init e ~ 0.12 per token, ~8 per 64 &gt; B</pre>
+  </section>
+
+  <section>
+    <h2>What round 6b changed</h2>
+    <ul class="notes">
+      <li><strong>Training filler (outlined input):</strong> natural text (WikiText-103 train, 5M characters) for four runs, a 50/50 natural/random mix for one, random tokens for one budget control.</li>
+      <li><strong>Event detector, refractory (arm):</strong> λ = 0.95, a longer recent-event trace, so a head cannot re-write for longer after an event.</li>
+      <li><strong>Event detector, write budget (arms):</strong> each write scaled by clamp(1 − uₜ/B, 0, 1), B = 2 events per 64 tokens. It is structural, causal and fixed-size; a loss penalty would have needed a change to <code>pretrained_loop.py</code>.</li>
+      <li><strong>Evaluation:</strong> every trained model on held-out natural (WikiText-103 test) and random filler, 384 sequences each, with windowed and full controls.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Stage by stage: change, test and result in round 6b</h2>
+    <p class="lineage">Test: the scattered needle task, 3 codes, seq 512, 384 sequences per filler. Figures are digit 1 / exact on natural, then random, filler; ε is the mean write strength overall / at the facts' first digits on natural filler.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Stage</th><th>Round-6a result</th><th>Round-6b change</th><th>Round-6b test</th><th>Round-6b result</th></tr></thead>
+        <tbody>
+          <tr><td>Training filler: natural</td><td>Random-trained s0: natural exact 0.086</td><td>WikiText train filler, seed 0</td><td>Natural / random</td><td><span class="tag ok">fixed</span> <span class="num">0.995 / 0.930</span>; <span class="num">0.969 / 0.891</span>. ε <span class="num">0.120 / 0.251</span> (P33)</td></tr>
+          <tr><td>Event detector: refractory 0.95</td><td>λ 0.7</td><td>λ 0.95, natural, seed 0</td><td>Natural / random</td><td><span class="tag ok">best W1i so far</span> <span class="num">0.995 / 0.940</span>; <span class="num">0.990 / 0.906</span>. ε <span class="num">0.146 / 0.325</span> (P33)</td></tr>
+          <tr><td>Training filler: seed 1</td><td>—</td><td>Natural, seed 1</td><td>Natural / random</td><td><span class="tag open">no late drop</span> <span class="num">0.445 / 0.333</span>; <span class="num">0.451 / 0.357</span>; final training loss <span class="num">0.233</span> (P34)</td></tr>
+          <tr><td>Training filler: mix</td><td>—</td><td>50/50 natural/random, seed 0</td><td>Natural / random</td><td><span class="tag open">no late drop</span> <span class="num">0.451 / 0.352</span>; <span class="num">0.435 / 0.365</span>; ε <span class="num">0.082 / 0.093</span> (P34)</td></tr>
+          <tr><td>Event detector: budget, natural</td><td>No budget</td><td>B = 2 per 64, natural, seed 0</td><td>Natural / random</td><td><span class="tag open">detector dies</span> <span class="num">0.456 / 0.344</span>; <span class="num">0.424 / 0.328</span>; ε <span class="num">0.002 / 0.001</span> (P35, refuted as built)</td></tr>
+          <tr><td>Event detector: budget, random</td><td>—</td><td>B = 2 per 64, random filler, seed 0</td><td>Natural / random</td><td><span class="tag open">detector dies</span> <span class="num">0.156 / 0.047</span>; <span class="num">0.422 / 0.344</span>; ε <span class="num">0.002 / 0.001</span>, so the budget, not the filler, causes it (P35)</td></tr>
+          <tr><td>Chain store, goal field, clock, CA1 control</td><td>—</td><td>None</td><td>—</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Reading these results</h2>
+    <ul class="notes">
+      <li>Results: <code>results/evolve/round6b/r6b_*.json</code> (training, with <code>.log</code>) and <code>e6b_r6b_*_{natural,random}.json</code> (evaluations; their logs in <code>eval/</code>). Register P33–P35. Qwen3-1.7B-Base (bf16) with float32 side channels, every layer windowed to 64-token blocks, scattered layout (<code>--needle-scatter 8</code>), seq 512, batch 8, tap 21, lr 1e-3, 3 pairs unless stated. 6,000 steps.</li>
+      <li>Training on natural text fixes the filler problem <em>when selection is learned</em>: 2 of 4 natural-type runs learned it (both seed 0). Learnability, not robustness, is the bottleneck.</li>
+      <li>The budget counts attempted events. At initialisation the detector fires at about 0.12 per token (about 8 per 64, against B = 2), so every write is starved from step 0 and the gradient switches the detector off. A budget has to start above the initial firing density, or the detector has to start sparse (tested in round 7).</li>
+      <li>Training and evaluation text files lived in a session scratchpad on geof (recorded in each JSON's <code>args.text_file</code>); they are not in the repo. The <code>.pt</code> checkpoints are not committed.</li>
+    </ul>
+  </section>
+</div>
