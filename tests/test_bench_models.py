@@ -53,7 +53,10 @@ def test_benchmark_table_is_standard():
     assert RL.assert_outside_repo(Path("/mnt/data/limbic-llm/round15_bench/samples")).is_absolute()
 
 
-def test_sandbox_command_cuts_network():
+def test_sandbox_command_cuts_network(tmp_path, monkeypatch):
+    # sandbox_cmd creates the samples and tmp folders; on geof they live under /mnt/data, elsewhere use tmp_path
+    monkeypatch.setattr(RL, "SAMPLES_ROOT", tmp_path / "samples")
+    monkeypatch.setattr(RL, "TMP_ROOT", tmp_path / "tmp")
     cmd = RL.sandbox_cmd(["--entry", "q3", "--bench", "mbpp_plus"])
     s = " ".join(cmd)
     assert ("--unshare-net" in cmd) or ("unshare" in cmd and "-rn" in cmd)
