@@ -1,0 +1,12 @@
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 13716.68it/s]
+`pretrained` model kwarg is not of type `str`. Many other model arguments may be ignored. Please do not launch via accelerate or use `parallelize=True` if passing an existing model this way.
+Passed an already-initialized model through `pretrained`, assuming single-process call to evaluate() or custom distributed integration
+[q35/gsm8k] task gsm8k, batch 32, chat True, chat args {'enable_thinking': False}, limit 20, attachment None, loaded in 3s
+Using the latest cached version of the dataset since openai/gsm8k couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'main' at /home/realdanielbyrne/.cache/huggingface/datasets/openai___gsm8k/main/0.0.0/740312add88f781978c0658806c59bc2815b9866 (last modified on Tue Nov 10 00:47:05 2026).
+  0%|          | 0/20 [00:00<?, ?it/s]100%|██████████| 20/20 [00:00<00:00, 410.30it/s]
+Running generate_until requests:   0%|          | 0/20 [00:00<?, ?it/s][transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+Running generate_until requests:   5%|▌         | 1/20 [00:06<01:57,  6.16s/it]Running generate_until requests: 100%|██████████| 20/20 [00:06<00:00,  3.25it/s]
+[q35/gsm8k] 20 items in 10s (0.49 s/item), peak 6.4 GiB; {'sample_len': 20, 'exact_match,strict-match': np.float64(0.45), 'exact_match_stderr,strict-match': 0.11413288653790232, 'exact_match,flexible-extract': np.float64(0.55), 'exact_match_stderr,flexible-extract': 0.11413288653790232}
+saved /home/realdanielbyrne/limbic-llm/results/evolve/round15/smoke/q35/gsm8k.json and .meta.json; samples in /mnt/data/limbic-llm/round15_bench/samples/smoke/q35

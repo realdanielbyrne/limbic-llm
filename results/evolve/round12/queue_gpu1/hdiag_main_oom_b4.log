@@ -1,0 +1,20 @@
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 14510.50it/s]
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[main] Qwen/Qwen3.5-2B-Base: 24 blocks, GDN layers [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14, 16, 17, 18, 20, 21, 22], L = 12, 290151 text tokens, device cuda:0
+
+[run] census
+Traceback (most recent call last):
+  File "/home/realdanielbyrne/limbic-llm/experiments/ca2/hybrid_diag.py", line 1590, in <module>
+    main()
+    ~~~~^^
+  File "/home/realdanielbyrne/limbic-llm/experiments/ca2/hybrid_diag.py", line 1569, in main
+    block = fn(E, "impulse_cmp") if d == "impulse_cmp" else fn(E)
+                                                            ~~^^^
+  File "/home/realdanielbyrne/limbic-llm/experiments/ca2/hybrid_diag.py", line 633, in d_census
+    out = outcomes(E.model, res.hf, next_targets(ids))
+  File "/home/realdanielbyrne/limbic-llm/.venv/lib/python3.13/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+  File "/home/realdanielbyrne/limbic-llm/experiments/ca2/hybrid_diag.py", line 386, in outcomes
+    out["rank"][:, s:e] = torch.where(ok, (lp > lt[..., None]).sum(-1).float(), nan).cpu()
+                                          ~~~~~~~~~~~~~~~~~~~~~~~~^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 1024.00 MiB. GPU 0 has a total capacity of 31.36 GiB of which 917.62 MiB is free. Including non-PyTorch memory, this process has 30.44 GiB memory in use. Of the allocated memory 27.53 GiB is allocated by PyTorch, and 2.32 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)

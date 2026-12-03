@@ -1,0 +1,211 @@
+<title>CA2 Side Channel: Round 15</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one tall architecture figure, input at the bottom and output at the top, then the injection equations and a stage table. */
+:root {
+  --bg: #f6f7f9; --surface: #ffffff; --fg: #1a2130; --muted: #566074; --rule: #d9dee7;
+  --c-model: #e6e9ef; --c-ec: #d6eedf; --c-gate: #fbe2c8; --c-store: #faefbf; --c-ca1: #e5dbf6;
+  --ok: #2f7a4f; --open: #8a6d1a;
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161d; --surface: #1a2029; --fg: #e6eaf1; --muted: #a1abbb; --rule: #2c3542;
+    --c-model: #2b323d; --c-ec: #1f3b2e; --c-gate: #4b3321; --c-store: #463d18; --c-ca1: #382c52;
+    --ok: #6fc291; --open: #d6b65a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161d; --surface: #1a2029; --fg: #e6eaf1; --muted: #a1abbb; --rule: #2c3542;
+  --c-model: #2b323d; --c-ec: #1f3b2e; --c-gate: #4b3321; --c-store: #463d18; --c-ca1: #382c52;
+  --ok: #6fc291; --open: #d6b65a; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.55; }
+.page { max-width: 940px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px; }
+h1 { font-family: var(--display); font-weight: 600; font-size: 1.8rem; line-height: 1.15; margin: 6px 0 8px; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 1.15rem; margin: 0 0 10px; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+.lede { color: var(--muted); }
+.status { font-family: var(--mono); font-size: 0.8rem; color: var(--open); letter-spacing: 0.02em; }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; }
+.scroll { overflow-x: auto; padding: 12px; }
+.scroll svg { display: block; width: 100%; min-width: 660px; height: auto; color: var(--fg); font-family: var(--body); }
+figcaption { border-top: 1px solid var(--rule); padding: 12px 16px; color: var(--muted); font-size: 0.92rem; }
+/* figure marks */
+.blk { stroke: currentColor; stroke-width: 1.4; }
+.model { fill: var(--c-model); } .ec { fill: var(--c-ec); } .gate { fill: var(--c-gate); }
+.store { fill: var(--c-store); } .ca1 { fill: var(--c-ca1); } .hole { fill: var(--surface); }
+.grp { fill: none; stroke: currentColor; stroke-width: 1.1; stroke-dasharray: 3 4; }
+.w { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.thick { stroke-width: 2.4; }
+.d { stroke-dasharray: 6 5; }
+.dot { fill: currentColor; }
+.t { font-size: 16px; font-weight: 500; text-anchor: middle; fill: var(--fg); }
+.s { font-size: 12px; text-anchor: middle; fill: var(--muted); }
+.l { font-size: 13px; fill: var(--muted); }
+.lm { text-anchor: middle; } .le { text-anchor: end; }
+pre.eq { margin: 0; padding: 14px 16px; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px;
+  font-family: var(--mono); font-size: 0.86rem; line-height: 1.6; overflow-x: auto; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 0.92rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--rule); }
+th { font-weight: 600; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+td:first-child { font-weight: 600; white-space: nowrap; }
+.tag { font-family: var(--mono); font-size: 0.78rem; white-space: nowrap; }
+.tag.ok { color: var(--ok); } .tag.open { color: var(--open); }
+.lineage { font-size: 0.9rem; color: var(--muted); max-width: none; }
+.lineage a { color: inherit; }
+.chg { stroke: var(--chg); stroke-width: 2.6; }
+.num { font-family: var(--mono); font-size: 0.85rem; }
+ul.notes { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; max-width: 72ch; }
+</style>
+
+<div class="page">
+  <header>
+    <p class="status">ROUND 15 · COPIED FORWARD FROM ROUND 12 · STANDARD BENCHMARKS, NO CHANGE TO THE MECHANISM</p>
+    <h1>CA2 side channel on standard benchmarks (round 15)</h1>
+    <p class="lede">Read from the bottom up. The frozen model is the left column. The side channel reads one block's output, keeps a fast and a slow running average of it, and adds a scaled direction built from them back to the residual stream before the next block. Nothing is trained.</p>
+    <p class="lineage">Lineage: <a href="../../round12/architecture/ca2-side-channel.html">round 12</a> (origin) → <strong>round 15</strong> (this page: the same mechanism, packaged as a Hugging Face model and run on standard benchmarks). Plan: <code>research/plans/round15_benchmark_prompt.md</code>. Code: <code>experiments/bench/ca2_attach.py</code> (wraps <code>experiments/ca2/controller.py</code>), <code>models.py</code>, <code>run_lmeval.py</code>, <code>run_bfcl.py</code>, <code>summarise.py</code>. Register: P104, DEC21, W22.</p>
+  </header>
+
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 950 1130" role="img" aria-label="Architecture: a frozen hybrid model stack on the left, its repeating unit of three Gated DeltaNet layers and one attention layer at the bottom; one block's output feeds a gist bank of fast and slow running averages on the right, which gives a direction; a gain scales it and the result is added to the residual stream before the next block. Variant arms: other directions, branch gains on the hybrid unit, and a lagged state fed from a deep block to an early one.">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+        </defs>
+
+        <!-- frozen model stack -->
+        <text class="l lm" x="160" y="1108">token t</text>
+        <line class="w" x1="160" y1="1090" x2="160" y2="1048" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="1000" width="220" height="46" rx="8"/><text class="t" x="160" y="1029">Embedding</text>
+        <line class="w" x1="160" y1="1000" x2="160" y2="954" marker-end="url(#ah)"/>
+        <rect class="grp" x="38" y="822" width="244" height="142" rx="10"/>
+        <text class="l" x="176" y="806">hybrid unit × 6: three GDN layers, one attention</text>
+        <rect class="blk model" x="50" y="900" width="220" height="52" rx="8"/>
+        <text class="t" x="160" y="922">Gated DeltaNet × 3</text><text class="s" x="160" y="940">also windowed in the "all" arms</text>
+        <line class="w" x1="160" y1="900" x2="160" y2="890" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="836" width="220" height="52" rx="8"/>
+        <text class="t" x="160" y="858">Attention</text><text class="s" x="160" y="876">windowed to 64 or 256 in some arms</text>
+        <line class="w" x1="160" y1="836" x2="160" y2="738" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="690" width="220" height="46" rx="8"/><text class="t" x="160" y="719">Block L (tap)</text>
+        <line class="w" x1="160" y1="690" x2="160" y2="414" marker-end="url(#ah)"/>
+        <circle class="blk hole" cx="160" cy="400" r="12"/>
+        <line class="w" x1="152" y1="400" x2="168" y2="400"/><line class="w" x1="160" y1="392" x2="160" y2="408"/>
+        <text class="l" x="182" y="384">input to block L + 1</text>
+        <line class="w" x1="160" y1="388" x2="160" y2="298" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="250" width="220" height="46" rx="8"/><text class="t" x="160" y="279">Blocks L + 1 to end</text>
+        <line class="w" x1="160" y1="250" x2="160" y2="198" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="150" width="220" height="46" rx="8"/><text class="t" x="160" y="179">LM head</text>
+        <line class="w" x1="160" y1="150" x2="160" y2="118" marker-end="url(#ah)"/>
+        <text class="l lm" x="160" y="106">next-token logits</text>
+
+        <!-- tap -->
+        <circle class="dot" cx="160" cy="660" r="4"/>
+        <polyline class="w thick" points="160,660 460,660 460,614" marker-end="url(#ah)"/>
+        <text class="l" x="176" y="680">h_t, block L output (L = 12 hybrid, 14 Qwen3)</text>
+
+        <!-- entorhinal context: gist bank and direction -->
+        <rect class="blk ec" x="360" y="560" width="200" height="52" rx="8"/>
+        <text class="t" x="460" y="582">Gist bank</text><text class="s" x="460" y="600">averages, β 0.9 fast · 0.995 slow</text>
+        <line class="w thick" x1="460" y1="560" x2="460" y2="522" marker-end="url(#ah)"/>
+        <rect class="blk ec" x="360" y="468" width="200" height="52" rx="8"/>
+        <text class="t" x="460" y="490">Direction d̂_t</text><text class="s" x="460" y="508">gist: fast − slow, unit norm</text>
+        <line class="w thick" x1="460" y1="468" x2="460" y2="427" marker-end="url(#ah)"/>
+
+        <!-- direction arms -->
+        <rect class="grp" x="600" y="455" width="310" height="80" rx="10"/>
+        <text class="l" x="612" y="476">Arms that replace the gist:</text>
+        <text class="l" x="612" y="498">anti-gist · slow mean · self · random × 3</text>
+        <text class="l" x="612" y="520">foreign · window-gist · think / conclude</text>
+        <polyline class="w d" points="600,495 562,495" marker-end="url(#ah)"/>
+
+        <!-- CA2 control: gain and injection -->
+        <rect class="blk ca1" x="360" y="375" width="200" height="52" rx="8"/>
+        <text class="t" x="460" y="397">Δh = g ‖h‖ d̂</text><text class="s" x="460" y="415">float32, added at block L output</text>
+        <line class="w thick" x1="360" y1="400" x2="174" y2="400" marker-end="url(#ah)"/>
+        <rect class="blk ca1" x="640" y="375" width="240" height="52" rx="8"/>
+        <text class="t" x="760" y="397">Gain g_t</text><text class="s" x="760" y="415">fixed 0–2 · elapsed law (P101)</text>
+        <polyline class="w d" points="640,401 562,401" marker-end="url(#ah)"/>
+        <text class="l lm" x="601" y="392">gain</text>
+        <!-- agreement source: traced in every arm, drove no reported arm -->
+        <polyline class="w d" points="560,586 930,586 930,401 882,401" marker-end="url(#ah)"/>
+        <text class="l lm" x="745" y="578">agreement a_t, traced in every arm</text>
+
+        <!-- variant: branch gains on the hybrid unit (P94) -->
+        <rect class="blk gate" x="380" y="868" width="220" height="52" rx="8"/>
+        <text class="t" x="490" y="890">Branch gains</text><text class="s" x="490" y="908">attention × 0.75 · GDN × 1.25–1.5</text>
+        <polyline class="w d" points="380,894 320,894 320,862 272,862" marker-end="url(#ah)"/>
+        <polyline class="w d" points="320,894 320,926 272,926" marker-end="url(#ah)"/>
+
+        <!-- variant: lagged cross-layer injection (P95) -->
+        <polyline class="w d" points="50,273 20,273 20,862 48,862" marker-end="url(#ah)"/>
+        <text class="l lm" x="34" y="560" transform="rotate(-90 34 560)">lagged state, block 19 → 3 (P95)</text>
+
+        <!-- legend -->
+        <rect class="blk model" x="400" y="988" width="16" height="16" rx="3"/><text class="l" x="424" y="1001">Frozen model</text>
+        <rect class="blk ec" x="400" y="1014" width="16" height="16" rx="3"/><text class="l" x="424" y="1027">Entorhinal context: gist bank and direction</text>
+        <rect class="blk gate" x="400" y="1040" width="16" height="16" rx="3"/><text class="l" x="424" y="1053">Branch gains (hybrid only)</text>
+        <rect class="blk ca1" x="706" y="988" width="16" height="16" rx="3"/><text class="l" x="730" y="1001">CA2 control: gain, injection</text>
+        <circle class="blk hole" cx="714" cy="1022" r="8"/><line class="w" x1="709" y1="1022" x2="719" y2="1022"/><line class="w" x1="714" y1="1017" x2="714" y2="1027"/><text class="l" x="730" y="1027">residual addition</text>
+        <rect class="grp" x="706" y="1040" width="16" height="16" rx="3"/><text class="l" x="730" y="1053">variant arms</text>
+        <line class="w thick" x1="400" y1="1084" x2="440" y2="1084"/><text class="l" x="448" y="1088">state or content</text>
+        <line class="w d" x1="706" y1="1084" x2="746" y2="1084"/><text class="l" x="754" y="1088">gain or variant path</text>
+      </svg>
+    </div>
+    <figcaption>Drawn for the Qwen3.5-2B hybrid (24 blocks; attention at 3, 7, 11, 15, 19, 23; the rest Gated DeltaNet). On Qwen3-1.7B every block is attention and there are no branch gains. One block's output feeds a bank of two bias-corrected running averages; their normalised difference is the gist direction. A gain scales it by the state's own norm, and the sum goes into the next block. The dashed paths are arms run in place of, or beside, the main path: other directions, static gains on the hybrid's branches, and the state of an earlier token sent from a deep block to an early one. The agreement signal was traced in every arm; no reported arm used it to set the gain.</figcaption>
+  </figure>
+
+  <section>
+    <h2>Injection, per token</h2>
+<pre class="eq">A_i(t)  = Σ_{u≤t} β_i^{t−u} x_u / Σ_{u≤t} β_i^{t−u}     β_fast = 0.9, β_slow = 0.995; sink not counted
+d̂_t     = (A_fast(t) − A_slow(t)) / ‖A_fast(t) − A_slow(t)‖      the gist (other arms: −gist, A_slow, h_t, random, ...)
+h_t    ← h_t + g_t ‖h_t‖ d̂_t                                    at block L's output, from text position 32 on
+g_t     = g                                                      Stage 0: a fixed grid 0, 0.025, ..., 2
+g_t     = g_min + (g_max − g_min) · clip(k_t / N, 0, 1)          P101: elapsed law, k_t reasoning tokens so far
+a_t     = cos(h_t − A_slow(t−1), A_fast(t−1) − A_slow(t−1))     agreement source, traced only
+branch: u_t ← (1 + g) u_t on a GDN or attention branch output    P94, static g</pre>
+  </section>
+
+  <section>
+    <h2>What round 15 changed</h2>
+    <ul class="notes">
+      <li><strong>Nothing in the mechanism.</strong> One configuration, round 12's stage-1 design: the agreement source, gist direction, reinforce polarity, smoothed gain from 0 to 0.2 (leak 0.9), read at block 14 and injected at 15 on Qwen3-1.7B, read at 12 and injected at 13 on Qwen3.5-2B, steering from the last prompt token. This exact arm had not been run in round 12 (<code>results/evolve/round15/q3_r12/r12_settings.json</code>).</li>
+      <li><strong>Packaging.</strong> The controller attaches at load time and the model is then evaluated as any Hugging Face model by the standard harnesses (lm-eval 0.4.13, bfcl-eval 2026.3.23). Each row of a batch is steered from its own last real token; state lives within one call.</li>
+      <li><strong>Models:</strong> the chat models Qwen3-1.7B and Qwen3.5-2B, thinking switched off, the same settings for base and modified.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Round-15 result: standard benchmarks, modified against base</h2>
+    <p class="lineage">Primary metric per benchmark (MMLU acc 5-shot; GSM8K exact match, flexible extract; MATH-500 math_verify; IFEval prompt-level strict; HumanEval+ and MBPP+ pass@1; BFCL single-turn accuracy). Differences are on the same items, with a 95% paired bootstrap interval and the answers lost / gained.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Benchmark</th><th>Qwen3-1.7B</th><th>+ CA2</th><th>Difference</th><th>Qwen3.5-2B</th><th>+ CA2</th><th>Difference</th></tr></thead>
+        <tbody>
+          <tr><td>MMLU</td><td class="num">0.603</td><td class="num">0.602</td><td class="num">-0.001 [-0.002, +0.001]; −57 / +48</td><td class="num">0.572</td><td class="num">0.573</td><td class="num">+0.000 [-0.001, +0.002]; −89 / +96</td></tr>
+          <tr><td>GSM8K</td><td class="num">0.703</td><td class="num">0.711</td><td class="num">+0.008 [-0.009, +0.026]; −66 / +77</td><td class="num">0.622</td><td class="num">0.630</td><td class="num">+0.008 [-0.010, +0.027]; −76 / +87</td></tr>
+          <tr><td>MATH-500</td><td class="num">0.254</td><td class="num">0.244</td><td class="num">-0.010 [-0.036, +0.014]; −23 / +18</td><td class="num">0.148</td><td class="num">0.142</td><td class="num">-0.006 [-0.030, +0.018]; −20 / +17</td></tr>
+          <tr><td>IFEval</td><td class="num">0.677</td><td class="num">0.667</td><td class="num">-0.009 [-0.033, +0.015]; −25 / +20</td><td class="num">0.660</td><td class="num">0.664</td><td class="num">+0.004 [-0.028, +0.035]; −37 / +39</td></tr>
+          <tr><td>HumanEval+</td><td class="num">0.610</td><td class="num">0.604</td><td class="num">-0.006 [-0.037, +0.024]; −4 / +3</td><td class="num">0.463</td><td class="num">0.488</td><td class="num">+0.024 [-0.024, +0.073]; −6 / +10</td></tr>
+          <tr><td>MBPP+</td><td class="num">0.553</td><td class="num">0.545</td><td class="num">-0.008 [-0.034, +0.019]; −14 / +11</td><td class="num">0.392</td><td class="num">0.370</td><td class="num">-0.021 [-0.042, +0.000]; −12 / +4</td></tr>
+          <tr><td>BFCL</td><td class="num">0.666</td><td class="num">0.661</td><td class="num">-0.006 [-0.013, +0.001]; −93 / +72</td><td class="num">0.610</td><td class="num">0.620</td><td class="num">+0.010 [+0.004, +0.018]; −67 / +105</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Reading these results</h2>
+    <ul class="notes">
+      <li>The side channel changes no benchmark score by more than 2.5 points on either model. One interval excludes zero: BFCL on Qwen3.5-2B, +0.010 [+0.004, +0.018].</li>
+      <li>It does change individual answers: tens to hundreds flip in each direction on every benchmark, in about equal numbers.</li>
+      <li>Results: <code>results/evolve/round15/</code> (register P104). One greedy run per entry; no control arm was run (DEC21).</li>
+    </ul>
+  </section>
+</div>

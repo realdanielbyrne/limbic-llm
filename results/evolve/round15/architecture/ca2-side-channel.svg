@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 950 1130" role="img" aria-label="Architecture: a frozen hybrid model stack on the left, its repeating unit of three Gated DeltaNet layers and one attention layer at the bottom; one block's output feeds a gist bank of fast and slow running averages on the right, which gives a direction; a gain scales it and the result is added to the residual stream before the next block. Variant arms: other directions, branch gains on the hybrid unit, and a lagged state fed from a deep block to an early one.">
+        <style>
+svg{color:#1a2130;font-family:Inter,Helvetica,Arial,sans-serif;background:#fff}
+.blk{stroke:currentColor;stroke-width:1.4}.model{fill:#e6e9ef}.ec{fill:#d6eedf}.gate{fill:#fbe2c8}.store{fill:#faefbf}.ca1{fill:#e5dbf6}.hole{fill:#fff}
+.grp{fill:none;stroke:currentColor;stroke-width:1.1;stroke-dasharray:3 4}.w{fill:none;stroke:currentColor;stroke-width:1.5}.thick{stroke-width:2.4}.d{stroke-dasharray:6 5}.dot{fill:currentColor}
+.t{font-size:16px;font-weight:500;text-anchor:middle;fill:#1a2130}.s{font-size:12px;text-anchor:middle;fill:#566074}.l{font-size:13px;fill:#566074}.lm{text-anchor:middle}.le{text-anchor:end}
+</style>
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+        </defs>
+
+        <!-- frozen model stack -->
+        <text class="l lm" x="160" y="1108">token t</text>
+        <line class="w" x1="160" y1="1090" x2="160" y2="1048" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="1000" width="220" height="46" rx="8"/><text class="t" x="160" y="1029">Embedding</text>
+        <line class="w" x1="160" y1="1000" x2="160" y2="954" marker-end="url(#ah)"/>
+        <rect class="grp" x="38" y="822" width="244" height="142" rx="10"/>
+        <text class="l" x="176" y="806">hybrid unit × 6: three GDN layers, one attention</text>
+        <rect class="blk model" x="50" y="900" width="220" height="52" rx="8"/>
+        <text class="t" x="160" y="922">Gated DeltaNet × 3</text><text class="s" x="160" y="940">also windowed in the "all" arms</text>
+        <line class="w" x1="160" y1="900" x2="160" y2="890" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="836" width="220" height="52" rx="8"/>
+        <text class="t" x="160" y="858">Attention</text><text class="s" x="160" y="876">windowed to 64 or 256 in some arms</text>
+        <line class="w" x1="160" y1="836" x2="160" y2="738" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="690" width="220" height="46" rx="8"/><text class="t" x="160" y="719">Block L (tap)</text>
+        <line class="w" x1="160" y1="690" x2="160" y2="414" marker-end="url(#ah)"/>
+        <circle class="blk hole" cx="160" cy="400" r="12"/>
+        <line class="w" x1="152" y1="400" x2="168" y2="400"/><line class="w" x1="160" y1="392" x2="160" y2="408"/>
+        <text class="l" x="182" y="384">input to block L + 1</text>
+        <line class="w" x1="160" y1="388" x2="160" y2="298" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="250" width="220" height="46" rx="8"/><text class="t" x="160" y="279">Blocks L + 1 to end</text>
+        <line class="w" x1="160" y1="250" x2="160" y2="198" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="150" width="220" height="46" rx="8"/><text class="t" x="160" y="179">LM head</text>
+        <line class="w" x1="160" y1="150" x2="160" y2="118" marker-end="url(#ah)"/>
+        <text class="l lm" x="160" y="106">next-token logits</text>
+
+        <!-- tap -->
+        <circle class="dot" cx="160" cy="660" r="4"/>
+        <polyline class="w thick" points="160,660 460,660 460,614" marker-end="url(#ah)"/>
+        <text class="l" x="176" y="680">h_t, block L output (L = 12 hybrid, 14 Qwen3)</text>
+
+        <!-- entorhinal context: gist bank and direction -->
+        <rect class="blk ec" x="360" y="560" width="200" height="52" rx="8"/>
+        <text class="t" x="460" y="582">Gist bank</text><text class="s" x="460" y="600">averages, β 0.9 fast · 0.995 slow</text>
+        <line class="w thick" x1="460" y1="560" x2="460" y2="522" marker-end="url(#ah)"/>
+        <rect class="blk ec" x="360" y="468" width="200" height="52" rx="8"/>
+        <text class="t" x="460" y="490">Direction d̂_t</text><text class="s" x="460" y="508">gist: fast − slow, unit norm</text>
+        <line class="w thick" x1="460" y1="468" x2="460" y2="427" marker-end="url(#ah)"/>
+
+        <!-- direction arms -->
+        <rect class="grp" x="600" y="455" width="310" height="80" rx="10"/>
+        <text class="l" x="612" y="476">Arms that replace the gist:</text>
+        <text class="l" x="612" y="498">anti-gist · slow mean · self · random × 3</text>
+        <text class="l" x="612" y="520">foreign · window-gist · think / conclude</text>
+        <polyline class="w d" points="600,495 562,495" marker-end="url(#ah)"/>
+
+        <!-- CA2 control: gain and injection -->
+        <rect class="blk ca1" x="360" y="375" width="200" height="52" rx="8"/>
+        <text class="t" x="460" y="397">Δh = g ‖h‖ d̂</text><text class="s" x="460" y="415">float32, added at block L output</text>
+        <line class="w thick" x1="360" y1="400" x2="174" y2="400" marker-end="url(#ah)"/>
+        <rect class="blk ca1" x="640" y="375" width="240" height="52" rx="8"/>
+        <text class="t" x="760" y="397">Gain g_t</text><text class="s" x="760" y="415">fixed 0–2 · elapsed law (P101)</text>
+        <polyline class="w d" points="640,401 562,401" marker-end="url(#ah)"/>
+        <text class="l lm" x="601" y="392">gain</text>
+        <!-- agreement source: traced in every arm, drove no reported arm -->
+        <polyline class="w d" points="560,586 930,586 930,401 882,401" marker-end="url(#ah)"/>
+        <text class="l lm" x="745" y="578">agreement a_t, traced in every arm</text>
+
+        <!-- variant: branch gains on the hybrid unit (P94) -->
+        <rect class="blk gate" x="380" y="868" width="220" height="52" rx="8"/>
+        <text class="t" x="490" y="890">Branch gains</text><text class="s" x="490" y="908">attention × 0.75 · GDN × 1.25–1.5</text>
+        <polyline class="w d" points="380,894 320,894 320,862 272,862" marker-end="url(#ah)"/>
+        <polyline class="w d" points="320,894 320,926 272,926" marker-end="url(#ah)"/>
+
+        <!-- variant: lagged cross-layer injection (P95) -->
+        <polyline class="w d" points="50,273 20,273 20,862 48,862" marker-end="url(#ah)"/>
+        <text class="l lm" x="34" y="560" transform="rotate(-90 34 560)">lagged state, block 19 → 3 (P95)</text>
+
+        <!-- legend -->
+        <rect class="blk model" x="400" y="988" width="16" height="16" rx="3"/><text class="l" x="424" y="1001">Frozen model</text>
+        <rect class="blk ec" x="400" y="1014" width="16" height="16" rx="3"/><text class="l" x="424" y="1027">Entorhinal context: gist bank and direction</text>
+        <rect class="blk gate" x="400" y="1040" width="16" height="16" rx="3"/><text class="l" x="424" y="1053">Branch gains (hybrid only)</text>
+        <rect class="blk ca1" x="706" y="988" width="16" height="16" rx="3"/><text class="l" x="730" y="1001">CA2 control: gain, injection</text>
+        <circle class="blk hole" cx="714" cy="1022" r="8"/><line class="w" x1="709" y1="1022" x2="719" y2="1022"/><line class="w" x1="714" y1="1017" x2="714" y2="1027"/><text class="l" x="730" y="1027">residual addition</text>
+        <rect class="grp" x="706" y="1040" width="16" height="16" rx="3"/><text class="l" x="730" y="1053">variant arms</text>
+        <line class="w thick" x1="400" y1="1084" x2="440" y2="1084"/><text class="l" x="448" y="1088">state or content</text>
+        <line class="w d" x1="706" y1="1084" x2="746" y2="1084"/><text class="l" x="754" y="1088">gain or variant path</text>
+      </svg>

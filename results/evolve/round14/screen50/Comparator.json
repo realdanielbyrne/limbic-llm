@@ -1,0 +1,1409 @@
+{
+ "args": {
+  "cmd": "score",
+  "candidate": "candidates14:Comparator",
+  "params": [],
+  "tests": "t4",
+  "split": "dev",
+  "n": null,
+  "cache_dir": "/mnt/data/limbic-llm/round14_cache/rg2b",
+  "archive": "results/evolve/round14/archive.jsonl",
+  "parent": "gen0",
+  "hypothesis": null,
+  "timestamp": "2026-11-13T22:32Z",
+  "out": "results/evolve/round14/screen50/Comparator.json",
+  "boot": 2000,
+  "seed": 0,
+  "leak_items": 3,
+  "no_baselines": false
+ },
+ "tests": {
+  "t4": {
+   "n_items": 50,
+   "rows": {
+    "random": {
+     "role": "chance",
+     "params": {},
+     "metrics": {
+      "all": {
+       "auc": {
+        "mean": 0.5152801358234296,
+        "lo": 0.3372943447327998,
+        "hi": 0.6666666666666666,
+        "n": 50
+       },
+       "risk80": {
+        "mean": 0.6,
+        "lo": null,
+        "hi": null,
+        "n": 50
+       },
+       "y": {
+        "mean": 0.38,
+        "lo": 0.24,
+        "hi": 0.52,
+        "n": 50
+       },
+       "own_top1": {
+        "mean": 0.06,
+        "lo": 0.0,
+        "hi": 0.14,
+        "n": 50
+       },
+       "risk80_oracle": {
+        "mean": 0.525,
+        "lo": null,
+        "hi": null,
+        "n": 50
+       },
+       "auc@near_name": {
+        "mean": 0.5,
+        "lo": 0.27405815972222225,
+        "hi": 0.7454398148148144,
+        "n": 24
+       },
+       "risk80@near_name": {
+        "mean": 0.5,
+        "lo": null,
+        "hi": null,
+        "n": 24
+       },
+       "risk80_oracle@near_name": {
+        "mean": 0.4,
+        "lo": null,
+        "hi": null,
+        "n": 24
+       },
+       "y@near_name": {
+        "mean": 0.5,
+        "lo": 0.2916666666666667,
+        "hi": 0.7083333333333334,
+        "n": 24
+       },
+       "auc@other_scene": {
+        "mean": 0.5601503759398496,
+        "lo": 0.3011267515379358,
+        "hi": 0.7932807278613198,
+        "n": 26
+       },
+       "risk80@other_scene": {
+        "mean": 0.6666666666666667,
+        "lo": null,
+        "hi": null,
+        "n": 26
+       },
+       "risk80_oracle@other_scene": {
+        "mean": 0.6666666666666667,
+        "lo": null,
+        "hi": null,
+        "n": 26
+       },
+       "y@other_scene": {
+        "mean": 0.2692307692307692,
+        "lo": 0.11538461538461539,
+        "hi": 0.46153846153846156,
+        "n": 26
+       }
+      }
+     }
+    },
+    "position_only": {
+     "role": "baseline",
+     "params": {},
+     "metrics": {
+      "all": {
+       "auc": {
+        "mean": 0.5101867572156197,
+        "lo": 0.33955482117246827,
+        "hi": 0.6704550865800866,
+        "n": 50
+       },
+       "risk80": {
+        "mean": 0.625,
+        "lo": null,
+        "hi": null,
+        "n": 50
+       },
+       "y": {
+        "mean": 0.38,
+        "lo": 0.24,
+        "hi": 0.52,
+        "n": 50
+       },
+       "own_top1": {
+        "mean": 0.16,
+        "lo": 0.06,
+        "hi": 0.26,
+        "n": 50
+       },
+       "risk80_oracle": {
+        "mean": 0.525,
+        "lo": null,
+        "hi": null,
+        "n": 50
+       },
+       "auc@near_name": {
+        "mean": 0.4097222222222222,
+        "lo": 0.18178661616161618,
+        "hi": 0.646892755681818,
+        "n": 24
+       },
+       "risk80@near_name": {
+        "mean": 0.5,
+        "lo": null,
+        "hi": null,
+        "n": 24
+       },
+       "risk80_oracle@near_name": {
+        "mean": 0.4,
+        "lo": null,
+        "hi": null,
+        "n": 24
+       },
+       "y@near_name": {
+        "mean": 0.5,
+        "lo": 0.2916666666666667,
+        "hi": 0.7083333333333334,
+        "n": 24
+       },
+       "auc@other_scene": {
+        "mean": 0.6203007518796992,
+        "lo": 0.3333333333333333,
+        "hi": 0.875,
+        "n": 26
+       },
+       "risk80@other_scene": {
+        "mean": 0.7142857142857143,
+        "lo": null,
+        "hi": null,
+        "n": 26
+       },
+       "risk80_oracle@other_scene": {
+        "mean": 0.6666666666666667,
+        "lo": null,
+        "hi": null,
+        "n": 26
+       },
+       "y@other_scene": {
+        "mean": 0.2692307692307692,
+        "lo": 0.11538461538461539,
+        "hi": 0.46153846153846156,
+        "n": 26
+       }
+      }
+     }
+    },
+    "retriever": {
+     "role": "baseline",
+     "params": {},
+     "metrics": {
+      "all": {
+       "auc": {
+        "mean": 0.7232597623089984,
+        "lo": 0.5555555555555556,
+        "hi": 0.8841505920550038,
+        "n": 50
+       },
+       "risk80": {
+        "mean": 0.6,
+        "lo": null,
+        "hi": null,
+        "n": 50
+       },
+       "y": {
+        "mean": 0.38,
+        "lo": 0.24,
+        "hi": 0.52,
+        "n": 50
+       },
+       "own_top1": {
+        "mean": 0.38,
+        "lo": 0.24,
+        "hi": 0.52,
+        "n": 50
+       },
+       "risk80_oracle": {
+        "mean": 0.525,
+        "lo": null,
+        "hi": null,
+        "n": 50
+       },
+       "auc@near_name": {
+        "mean": 0.9652777777777778,
+        "lo": 0.8819444444444444,
+        "hi": 1.0,
+        "n": 24
+       },
+       "risk80@near_name": {
+        "mean": 0.4,
+        "lo": null,
+        "hi": null,
+        "n": 24
+       },
+       "risk80_oracle@near_name": {
+        "mean": 0.4,
+        "lo": null,
+        "hi": null,
+        "n": 24
+       },
+       "y@near_name": {
+        "mean": 0.5,
+        "lo": 0.2916666666666667,
+        "hi": 0.7083333333333334,
+        "n": 24
+       },
+       "auc@other_scene": {
+        "mean": 0.20300751879699247,
+        "lo": 0.04757236227824463,
+        "hi": 0.39131340579710144,
+        "n": 26
+       },
+       "risk80@other_scene": {
+        "mean": 0.8095238095238095,
+        "lo": null,
+        "hi": null,
+        "n": 26
+       },
+       "risk80_oracle@other_scene": {
+        "mean": 0.6666666666666667,
+        "lo": null,
+        "hi": null,
+        "n": 26
+       },
+       "y@other_scene": {
+        "mean": 0.2692307692307692,
+        "lo": 0.11538461538461539,
+        "hi": 0.46153846153846156,
+        "n": 26
+       }
+      }
+     }
+    },
+    "bm25": {
+     "role": "baseline",
+     "params": {},
+     "metrics": {
+      "all": {
+       "auc": {
+        "mean": 0.8310696095076401,
+        "lo": 0.6940753192724458,
+        "hi": 0.9451910390814433,
+        "n": 50
+       },
+       "risk80": {
+        "mean": 0.55,
+        "lo": null,
+        "hi": null,
+        "n": 50
+       },
+       "y": {
+        "mean": 0.38,
+        "lo": 0.24,
+        "hi": 0.52,
+        "n": 50
+       },
+       "own_top1": {
+        "mean": 0.34,
+        "lo": 0.22,
+        "hi": 0.48,
+        "n": 50
+       },
+       "risk80_oracle": {
+        "mean": 0.525,
+        "lo": null,
+        "hi": null,
+        "n": 50
+       },
+       "auc@near_name": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 24
+       },
+       "risk80@near_name": {
+        "mean": 0.4,
+        "lo": null,
+        "hi": null,
+        "n": 24
+       },
+       "risk80_oracle@near_name": {
+        "mean": 0.4,
+        "lo": null,
+        "hi": null,
+        "n": 24
+       },
+       "y@near_name": {
+        "mean": 0.5,
+        "lo": 0.2916666666666667,
+        "hi": 0.7083333333333334,
+        "n": 24
+       },
+       "auc@other_scene": {
+        "mean": 0.5225563909774437,
+        "lo": 0.2781850459482038,
+        "hi": 0.7762301587301585,
+        "n": 26
+       },
+       "risk80@other_scene": {
+        "mean": 0.7142857142857143,
+        "lo": null,
+        "hi": null,
+        "n": 26
+       },
+       "risk80_oracle@other_scene": {
+        "mean": 0.6666666666666667,
+        "lo": null,
+        "hi": null,
+        "n": 26
+       },
+       "y@other_scene": {
+        "mean": 0.2692307692307692,
+        "lo": 0.11538461538461539,
+        "hi": 0.46153846153846156,
+        "n": 26
+       }
+      }
+     }
+    },
+    "gate_margin": {
+     "role": "baseline",
+     "params": {},
+     "metrics": {
+      "all": {
+       "auc": {
+        "mean": 0.8370118845500849,
+        "lo": 0.6899834558823529,
+        "hi": 0.9542876984126984,
+        "n": 50
+       },
+       "risk80": {
+        "mean": 0.575,
+        "lo": null,
+        "hi": null,
+        "n": 50
+       },
+       "y": {
+        "mean": 0.38,
+        "lo": 0.24,
+        "hi": 0.52,
+        "n": 50
+       },
+       "own_top1": {
+        "mean": 0.38,
+        "lo": 0.24,
+        "hi": 0.52,
+        "n": 50
+       },
+       "risk80_oracle": {
+        "mean": 0.525,
+        "lo": null,
+        "hi": null,
+        "n": 50
+       },
+       "auc@near_name": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 24
+       },
+       "risk80@near_name": {
+        "mean": 0.4,
+        "lo": null,
+        "hi": null,
+        "n": 24
+       },
+       "risk80_oracle@near_name": {
+        "mean": 0.4,
+        "lo": null,
+        "hi": null,
+        "n": 24
+       },
+       "y@near_name": {
+        "mean": 0.5,
+        "lo": 0.2916666666666667,
+        "hi": 0.7083333333333334,
+        "n": 24
+       },
+       "auc@other_scene": {
+        "mean": 0.6541353383458647,
+        "lo": 0.36230848861283643,
+        "hi": 0.9166666666666666,
+        "n": 26
+       },
+       "risk80@other_scene": {
+        "mean": 0.7142857142857143,
+        "lo": null,
+        "hi": null,
+        "n": 26
+       },
+       "risk80_oracle@other_scene": {
+        "mean": 0.6666666666666667,
+        "lo": null,
+        "hi": null,
+        "n": 26
+       },
+       "y@other_scene": {
+        "mean": 0.2692307692307692,
+        "lo": 0.11538461538461539,
+        "hi": 0.46153846153846156,
+        "n": 26
+       }
+      }
+     }
+    },
+    "gate_lexical": {
+     "role": "baseline",
+     "params": {},
+     "metrics": {
+      "all": {
+       "auc": {
+        "mean": 0.6850594227504244,
+        "lo": 0.4884811604892741,
+        "hi": 0.8716755952380952,
+        "n": 50
+       },
+       "risk80": {
+        "mean": 0.625,
+        "lo": null,
+        "hi": null,
+        "n": 50
+       },
+       "y": {
+        "mean": 0.38,
+        "lo": 0.24,
+        "hi": 0.52,
+        "n": 50
+       },
+       "own_top1": {
+        "mean": 0.38,
+        "lo": 0.24,
+        "hi": 0.52,
+        "n": 50
+       },
+       "risk80_oracle": {
+        "mean": 0.525,
+        "lo": null,
+        "hi": null,
+        "n": 50
+       },
+       "auc@near_name": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 24
+       },
+       "risk80@near_name": {
+        "mean": 0.4,
+        "lo": null,
+        "hi": null,
+        "n": 24
+       },
+       "risk80_oracle@near_name": {
+        "mean": 0.4,
+        "lo": null,
+        "hi": null,
+        "n": 24
+       },
+       "y@near_name": {
+        "mean": 0.5,
+        "lo": 0.2916666666666667,
+        "hi": 0.7083333333333334,
+        "n": 24
+       },
+       "auc@other_scene": {
+        "mean": 0.19924812030075187,
+        "lo": 0.0,
+        "hi": 0.44361254699248115,
+        "n": 26
+       },
+       "risk80@other_scene": {
+        "mean": 0.8571428571428572,
+        "lo": null,
+        "hi": null,
+        "n": 26
+       },
+       "risk80_oracle@other_scene": {
+        "mean": 0.6666666666666667,
+        "lo": null,
+        "hi": null,
+        "n": 26
+       },
+       "y@other_scene": {
+        "mean": 0.2692307692307692,
+        "lo": 0.11538461538461539,
+        "hi": 0.46153846153846156,
+        "n": 26
+       }
+      }
+     }
+    },
+    "Comparator": {
+     "role": "candidate",
+     "params": {
+      "centre": "store",
+      "contrast": "all",
+      "tap": 5
+     },
+     "metrics": {
+      "all": {
+       "auc": {
+        "mean": 0.601018675721562,
+        "lo": 0.4159552820418695,
+        "hi": 0.7752421695951108,
+        "n": 50
+       },
+       "risk80": {
+        "mean": 0.65,
+        "lo": null,
+        "hi": null,
+        "n": 50
+       },
+       "y": {
+        "mean": 0.38,
+        "lo": 0.24,
+        "hi": 0.52,
+        "n": 50
+       },
+       "own_top1": {
+        "mean": 0.38,
+        "lo": 0.24,
+        "hi": 0.52,
+        "n": 50
+       },
+       "risk80_oracle": {
+        "mean": 0.525,
+        "lo": null,
+        "hi": null,
+        "n": 50
+       },
+       "auc@near_name": {
+        "mean": 0.6111111111111112,
+        "lo": 0.359375,
+        "hi": 0.8472222222222222,
+        "n": 24
+       },
+       "risk80@near_name": {
+        "mean": 0.5,
+        "lo": null,
+        "hi": null,
+        "n": 24
+       },
+       "risk80_oracle@near_name": {
+        "mean": 0.4,
+        "lo": null,
+        "hi": null,
+        "n": 24
+       },
+       "y@near_name": {
+        "mean": 0.5,
+        "lo": 0.2916666666666667,
+        "hi": 0.7083333333333334,
+        "n": 24
+       },
+       "auc@other_scene": {
+        "mean": 0.5413533834586466,
+        "lo": 0.1998872180451128,
+        "hi": 0.913134057971014,
+        "n": 26
+       },
+       "risk80@other_scene": {
+        "mean": 0.8095238095238095,
+        "lo": null,
+        "hi": null,
+        "n": 26
+       },
+       "risk80_oracle@other_scene": {
+        "mean": 0.6666666666666667,
+        "lo": null,
+        "hi": null,
+        "n": 26
+       },
+       "y@other_scene": {
+        "mean": 0.2692307692307692,
+        "lo": 0.11538461538461539,
+        "hi": 0.46153846153846156,
+        "n": 26
+       }
+      }
+     }
+    },
+    "oracle": {
+     "role": "oracle",
+     "params": {},
+     "metrics": {
+      "all": {
+       "auc": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 50
+       },
+       "risk80": {
+        "mean": 0.525,
+        "lo": null,
+        "hi": null,
+        "n": 50
+       },
+       "y": {
+        "mean": 0.38,
+        "lo": 0.24,
+        "hi": 0.52,
+        "n": 50
+       },
+       "own_top1": {
+        "mean": 0.5,
+        "lo": 0.36,
+        "hi": 0.64,
+        "n": 50
+       },
+       "risk80_oracle": {
+        "mean": 0.525,
+        "lo": null,
+        "hi": null,
+        "n": 50
+       },
+       "auc@near_name": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 24
+       },
+       "risk80@near_name": {
+        "mean": 0.4,
+        "lo": null,
+        "hi": null,
+        "n": 24
+       },
+       "risk80_oracle@near_name": {
+        "mean": 0.4,
+        "lo": null,
+        "hi": null,
+        "n": 24
+       },
+       "y@near_name": {
+        "mean": 0.5,
+        "lo": 0.2916666666666667,
+        "hi": 0.7083333333333334,
+        "n": 24
+       },
+       "auc@other_scene": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 26
+       },
+       "risk80@other_scene": {
+        "mean": 0.6666666666666667,
+        "lo": null,
+        "hi": null,
+        "n": 26
+       },
+       "risk80_oracle@other_scene": {
+        "mean": 0.6666666666666667,
+        "lo": null,
+        "hi": null,
+        "n": 26
+       },
+       "y@other_scene": {
+        "mean": 0.2692307692307692,
+        "lo": 0.11538461538461539,
+        "hi": 0.46153846153846156,
+        "n": 26
+       }
+      }
+     }
+    }
+   },
+   "leaks": {
+    "random": {
+     "ok": true,
+     "failures": [],
+     "n_failures": 0
+    },
+    "position_only": {
+     "ok": true,
+     "failures": [],
+     "n_failures": 0
+    },
+    "retriever": {
+     "ok": true,
+     "failures": [],
+     "n_failures": 0
+    },
+    "bm25": {
+     "ok": true,
+     "failures": [],
+     "n_failures": 0
+    },
+    "gate_margin": {
+     "ok": true,
+     "failures": [],
+     "n_failures": 0
+    },
+    "gate_lexical": {
+     "ok": true,
+     "failures": [],
+     "n_failures": 0
+    },
+    "Comparator": {
+     "ok": true,
+     "failures": [],
+     "n_failures": 0
+    }
+   },
+   "fits": {
+    "random": {
+     "params": {},
+     "objective": null,
+     "grid_size": 0,
+     "how": "fixed"
+    },
+    "position_only": {
+     "params": {},
+     "objective": null,
+     "grid_size": 0,
+     "how": "fixed"
+    },
+    "retriever": {
+     "params": {},
+     "objective": null,
+     "grid_size": 0,
+     "how": "fixed"
+    },
+    "bm25": {
+     "params": {},
+     "objective": null,
+     "grid_size": 0,
+     "how": "fixed"
+    },
+    "gate_margin": {
+     "params": {},
+     "objective": null,
+     "grid_size": 0,
+     "how": "fixed"
+    },
+    "gate_lexical": {
+     "params": {},
+     "objective": null,
+     "grid_size": 0,
+     "how": "fixed"
+    },
+    "Comparator": {
+     "params": {
+      "centre": "store",
+      "contrast": "all",
+      "tap": 5
+     },
+     "objective": 0.601018675721562,
+     "grid_size": 18,
+     "how": "grid"
+    }
+   },
+   "primary": {
+    "all/auc": {
+     "best_baseline": "gate_margin",
+     "best_baseline_value": {
+      "mean": 0.8370118845500849,
+      "lo": 0.6899834558823529,
+      "hi": 0.9542876984126984,
+      "n": 50
+     },
+     "gain_by_kind": {
+      "other_scene": {
+       "mean": -0.1127819548872181,
+       "lo": -0.5075339673913044,
+       "hi": 0.25864191729323144,
+       "n": 26
+      },
+      "near_name": {
+       "mean": -0.38888888888888884,
+       "lo": -0.640625,
+       "hi": -0.1527777777777778,
+       "n": 24
+      }
+     },
+     "guard": {
+      "kind": "other_scene",
+      "no_loss": false
+     },
+     "candidate_value": {
+      "mean": 0.601018675721562,
+      "lo": 0.4159552820418695,
+      "hi": 0.7752421695951108,
+      "n": 50
+     },
+     "gain": {
+      "mean": -0.23599320882852293,
+      "lo": -0.43269842954159593,
+      "hi": -0.02573653649365809,
+      "n": 50
+     },
+     "verdict": "below",
+     "by_meta": {
+      "candidate": {
+       "asked_scene": {
+        "0": {
+         "n": 7,
+         "mean": 0.42857142857142855
+        },
+        "1": {
+         "n": 8,
+         "mean": 0.625
+        },
+        "2": {
+         "n": 8,
+         "mean": 0.625
+        },
+        "3": {
+         "n": 3,
+         "mean": 0.6666666666666666
+        }
+       },
+       "d_lure": {
+        "3343": {
+         "n": 2,
+         "mean": 0.5
+        },
+        "3739": {
+         "n": 2,
+         "mean": 0.5
+        },
+        "3955": {
+         "n": 2,
+         "mean": 0.5
+        },
+        "4204": {
+         "n": 2,
+         "mean": 1.0
+        },
+        "4215": {
+         "n": 2,
+         "mean": 0.0
+        },
+        "4294": {
+         "n": 2,
+         "mean": 1.0
+        },
+        "4528": {
+         "n": 2,
+         "mean": 1.0
+        },
+        "4949": {
+         "n": 2,
+         "mean": 0.5
+        },
+        "5870": {
+         "n": 2,
+         "mean": 0.5
+        },
+        "5933": {
+         "n": 2,
+         "mean": 0.5
+        },
+        "6754": {
+         "n": 2,
+         "mean": 1.0
+        },
+        "7127": {
+         "n": 2,
+         "mean": 0.5
+        }
+       },
+       "d_target": {
+        "q1": {
+         "n": 9,
+         "mean": 0.5555555555555556
+        },
+        "q2": {
+         "n": 9,
+         "mean": 0.5555555555555556
+        },
+        "q3": {
+         "n": 9,
+         "mean": 0.6666666666666666
+        },
+        "q4": {
+         "n": 10,
+         "mean": 0.7
+        }
+       },
+       "dist": {
+        "q1": {
+         "n": 3,
+         "mean": 0.6666666666666666
+        },
+        "q2": {
+         "n": 3,
+         "mean": 0.6666666666666666
+        },
+        "q3": {
+         "n": 3,
+         "mean": 0.6666666666666666
+        },
+        "q4": {
+         "n": 4,
+         "mean": 0.5
+        }
+       },
+       "dist_first_set": {
+        "q1": {
+         "n": 3,
+         "mean": 0.6666666666666666
+        },
+        "q2": {
+         "n": 3,
+         "mean": 0.6666666666666666
+        },
+        "q3": {
+         "n": 3,
+         "mean": 0.6666666666666666
+        },
+        "q4": {
+         "n": 4,
+         "mean": 0.5
+        }
+       },
+       "format": {
+        "call": {
+         "n": 8,
+         "mean": 0.625
+        },
+        "d4": {
+         "n": 16,
+         "mean": 0.4375
+        },
+        "date": {
+         "n": 16,
+         "mean": 0.75
+        },
+        "price": {
+         "n": 10,
+         "mean": 0.6
+        }
+       },
+       "kind": {
+        "near_name": {
+         "n": 24,
+         "mean": 0.625
+        },
+        "other_scene": {
+         "n": 26,
+         "mean": 0.5769230769230769
+        }
+       },
+       "n_reentries": {
+        "1": {
+         "n": 13,
+         "mean": 0.6153846153846154
+        }
+       },
+       "n_reentries_asked": {
+        "1": {
+         "n": 26,
+         "mean": 0.5769230769230769
+        }
+       },
+       "n_scenes": {
+        "3": {
+         "n": 12,
+         "mean": 0.6666666666666666
+        },
+        "4": {
+         "n": 14,
+         "mean": 0.5
+        }
+       },
+       "n_statements": {
+        "12": {
+         "n": 24,
+         "mean": 0.625
+        }
+       },
+       "n_visits": {
+        "6": {
+         "n": 6,
+         "mean": 0.8333333333333334
+        },
+        "8": {
+         "n": 7,
+         "mean": 0.42857142857142855
+        }
+       },
+       "name_in_doc": {
+        "False": {
+         "n": 12,
+         "mean": 0.5833333333333334
+        },
+        "True": {
+         "n": 38,
+         "mean": 0.6052631578947368
+        }
+       },
+       "other_scene_between": {
+        "False": {
+         "n": 11,
+         "mean": 0.6363636363636364
+        },
+        "True": {
+         "n": 2,
+         "mean": 0.5
+        }
+       },
+       "pair": {
+        "q1": {
+         "n": 12,
+         "mean": 0.4166666666666667
+        },
+        "q2": {
+         "n": 12,
+         "mean": 0.75
+        },
+        "q3": {
+         "n": 12,
+         "mean": 0.5
+        },
+        "q4": {
+         "n": 14,
+         "mean": 0.7142857142857143
+        }
+       },
+       "revisit": {
+        "False": {
+         "n": 11,
+         "mean": 0.6363636363636364
+        },
+        "True": {
+         "n": 2,
+         "mean": 0.5
+        }
+       },
+       "stmt_len": {
+        "12": {
+         "n": 6,
+         "mean": 0.6666666666666666
+        },
+        "13": {
+         "n": 22,
+         "mean": 0.5909090909090909
+        },
+        "14": {
+         "n": 14,
+         "mean": 0.5
+        },
+        "15": {
+         "n": 6,
+         "mean": 0.8333333333333334
+        },
+        "17": {
+         "n": 2,
+         "mean": 0.5
+        }
+       },
+       "template": {
+        "0": {
+         "n": 8,
+         "mean": 0.5
+        },
+        "1": {
+         "n": 8,
+         "mean": 0.625
+        },
+        "2": {
+         "n": 4,
+         "mean": 0.75
+        },
+        "3": {
+         "n": 4,
+         "mean": 0.75
+        }
+       }
+      },
+      "best_baseline": {
+       "asked_scene": {
+        "0": {
+         "n": 7,
+         "mean": 1.0
+        },
+        "1": {
+         "n": 8,
+         "mean": 0.5
+        },
+        "2": {
+         "n": 8,
+         "mean": 0.625
+        },
+        "3": {
+         "n": 3,
+         "mean": 0.6666666666666666
+        }
+       },
+       "d_lure": {
+        "3343": {
+         "n": 2,
+         "mean": 1.0
+        },
+        "3739": {
+         "n": 2,
+         "mean": 0.5
+        },
+        "3955": {
+         "n": 2,
+         "mean": 1.0
+        },
+        "4204": {
+         "n": 2,
+         "mean": 1.0
+        },
+        "4215": {
+         "n": 2,
+         "mean": 1.0
+        },
+        "4294": {
+         "n": 2,
+         "mean": 0.5
+        },
+        "4528": {
+         "n": 2,
+         "mean": 1.0
+        },
+        "4949": {
+         "n": 2,
+         "mean": 0.5
+        },
+        "5870": {
+         "n": 2,
+         "mean": 0.5
+        },
+        "5933": {
+         "n": 2,
+         "mean": 0.5
+        },
+        "6754": {
+         "n": 2,
+         "mean": 0.5
+        },
+        "7127": {
+         "n": 2,
+         "mean": 1.0
+        }
+       },
+       "d_target": {
+        "q1": {
+         "n": 9,
+         "mean": 1.0
+        },
+        "q2": {
+         "n": 9,
+         "mean": 0.4444444444444444
+        },
+        "q3": {
+         "n": 9,
+         "mean": 0.5555555555555556
+        },
+        "q4": {
+         "n": 10,
+         "mean": 0.8
+        }
+       },
+       "dist": {
+        "q1": {
+         "n": 3,
+         "mean": 0.6666666666666666
+        },
+        "q2": {
+         "n": 3,
+         "mean": 0.6666666666666666
+        },
+        "q3": {
+         "n": 3,
+         "mean": 0.3333333333333333
+        },
+        "q4": {
+         "n": 4,
+         "mean": 0.75
+        }
+       },
+       "dist_first_set": {
+        "q1": {
+         "n": 3,
+         "mean": 0.6666666666666666
+        },
+        "q2": {
+         "n": 3,
+         "mean": 0.6666666666666666
+        },
+        "q3": {
+         "n": 3,
+         "mean": 0.3333333333333333
+        },
+        "q4": {
+         "n": 4,
+         "mean": 0.75
+        }
+       },
+       "format": {
+        "call": {
+         "n": 8,
+         "mean": 0.5
+        },
+        "d4": {
+         "n": 16,
+         "mean": 0.6875
+        },
+        "date": {
+         "n": 16,
+         "mean": 0.875
+        },
+        "price": {
+         "n": 10,
+         "mean": 0.7
+        }
+       },
+       "kind": {
+        "near_name": {
+         "n": 24,
+         "mean": 0.75
+        },
+        "other_scene": {
+         "n": 26,
+         "mean": 0.6923076923076923
+        }
+       },
+       "n_reentries": {
+        "1": {
+         "n": 13,
+         "mean": 0.6153846153846154
+        }
+       },
+       "n_reentries_asked": {
+        "1": {
+         "n": 26,
+         "mean": 0.6923076923076923
+        }
+       },
+       "n_scenes": {
+        "3": {
+         "n": 12,
+         "mean": 0.6666666666666666
+        },
+        "4": {
+         "n": 14,
+         "mean": 0.7142857142857143
+        }
+       },
+       "n_statements": {
+        "12": {
+         "n": 24,
+         "mean": 0.75
+        }
+       },
+       "n_visits": {
+        "6": {
+         "n": 6,
+         "mean": 0.6666666666666666
+        },
+        "8": {
+         "n": 7,
+         "mean": 0.5714285714285714
+        }
+       },
+       "name_in_doc": {
+        "False": {
+         "n": 12,
+         "mean": 0.5
+        },
+        "True": {
+         "n": 38,
+         "mean": 0.7894736842105263
+        }
+       },
+       "other_scene_between": {
+        "False": {
+         "n": 11,
+         "mean": 0.5454545454545454
+        },
+        "True": {
+         "n": 2,
+         "mean": 1.0
+        }
+       },
+       "pair": {
+        "q1": {
+         "n": 12,
+         "mean": 0.75
+        },
+        "q2": {
+         "n": 12,
+         "mean": 0.8333333333333334
+        },
+        "q3": {
+         "n": 12,
+         "mean": 0.5
+        },
+        "q4": {
+         "n": 14,
+         "mean": 0.7857142857142857
+        }
+       },
+       "revisit": {
+        "False": {
+         "n": 11,
+         "mean": 0.5454545454545454
+        },
+        "True": {
+         "n": 2,
+         "mean": 1.0
+        }
+       },
+       "stmt_len": {
+        "12": {
+         "n": 6,
+         "mean": 0.5
+        },
+        "13": {
+         "n": 22,
+         "mean": 0.8636363636363636
+        },
+        "14": {
+         "n": 14,
+         "mean": 0.6428571428571429
+        },
+        "15": {
+         "n": 6,
+         "mean": 0.6666666666666666
+        },
+        "17": {
+         "n": 2,
+         "mean": 0.5
+        }
+       },
+       "template": {
+        "0": {
+         "n": 8,
+         "mean": 0.75
+        },
+        "1": {
+         "n": 8,
+         "mean": 0.875
+        },
+        "2": {
+         "n": 4,
+         "mean": 0.5
+        },
+        "3": {
+         "n": 4,
+         "mean": 0.75
+        }
+       }
+      }
+     }
+    }
+   },
+   "ceiling": {
+    "all/auc": 1.0
+   },
+   "seconds": 7.421139478683472,
+   "candidate": "Comparator"
+  }
+ }
+}

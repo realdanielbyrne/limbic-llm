@@ -1,0 +1,254 @@
+<title>W1 Side Memory: Round 8</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one tall architecture figure, input at the bottom and output at the top, then the update rule and a stage table. */
+:root {
+  --bg: #f6f7f9; --surface: #ffffff; --fg: #1a2130; --muted: #566074; --rule: #d9dee7;
+  --c-model: #e6e9ef; --c-ec: #d6eedf; --c-gate: #fbe2c8; --c-store: #faefbf; --c-ca1: #e5dbf6;
+  --ok: #2f7a4f; --open: #8a6d1a; --chg: #c2410c;
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161d; --surface: #1a2029; --fg: #e6eaf1; --muted: #a1abbb; --rule: #2c3542;
+    --c-model: #2b323d; --c-ec: #1f3b2e; --c-gate: #4b3321; --c-store: #463d18; --c-ca1: #382c52;
+    --ok: #6fc291; --open: #d6b65a; --chg: #fb923c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161d; --surface: #1a2029; --fg: #e6eaf1; --muted: #a1abbb; --rule: #2c3542;
+  --c-model: #2b323d; --c-ec: #1f3b2e; --c-gate: #4b3321; --c-store: #463d18; --c-ca1: #382c52;
+  --ok: #6fc291; --open: #d6b65a; --chg: #fb923c; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.55; }
+.page { max-width: 940px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px; }
+h1 { font-family: var(--display); font-weight: 600; font-size: 1.8rem; line-height: 1.15; margin: 6px 0 8px; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 1.15rem; margin: 0 0 10px; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+.lede { color: var(--muted); }
+.status { font-family: var(--mono); font-size: 0.8rem; color: var(--open); letter-spacing: 0.02em; }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; }
+.scroll { overflow-x: auto; padding: 12px; }
+.scroll svg { display: block; width: 100%; min-width: 660px; height: auto; color: var(--fg); font-family: var(--body); }
+figcaption { border-top: 1px solid var(--rule); padding: 12px 16px; color: var(--muted); font-size: 0.92rem; }
+/* figure marks */
+.blk { stroke: currentColor; stroke-width: 1.4; }
+.model { fill: var(--c-model); } .ec { fill: var(--c-ec); } .gate { fill: var(--c-gate); }
+.store { fill: var(--c-store); } .ca1 { fill: var(--c-ca1); } .hole { fill: var(--surface); }
+.grp { fill: none; stroke: currentColor; stroke-width: 1.1; stroke-dasharray: 3 4; }
+.w { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.thick { stroke-width: 2.4; }
+.d { stroke-dasharray: 6 5; }
+.dot { fill: currentColor; }
+.t { font-size: 16px; font-weight: 500; text-anchor: middle; fill: var(--fg); }
+.s { font-size: 12px; text-anchor: middle; fill: var(--muted); }
+.l { font-size: 13px; fill: var(--muted); }
+.lm { text-anchor: middle; } .le { text-anchor: end; }
+pre.eq { margin: 0; padding: 14px 16px; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px;
+  font-family: var(--mono); font-size: 0.86rem; line-height: 1.6; overflow-x: auto; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 0.92rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--rule); }
+th { font-weight: 600; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+td:first-child { font-weight: 600; white-space: nowrap; }
+.tag { font-family: var(--mono); font-size: 0.78rem; white-space: nowrap; }
+.tag.ok { color: var(--ok); } .tag.open { color: var(--open); }
+.lineage { font-size: 0.9rem; color: var(--muted); max-width: none; }
+.lineage a { color: inherit; }
+.chg { stroke: var(--chg); stroke-width: 2.6; }
+.num { font-family: var(--mono); font-size: 0.85rem; }
+ul.notes { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; max-width: 72ch; }
+</style>
+
+<div class="page">
+  <header>
+    <p class="status">ROUND 8 · COPIED FORWARD FROM ROUND 7 · W1j: A CA1 COMPARATOR ON THE EVENT LOGIT; A PAIR CURRICULUM; THE TRACK CLOSES UNDER DEC2</p>
+    <h1>W1 side memory, as tested in round 8 (W1j's CA1 comparator, and a pair curriculum)</h1>
+    <p class="lede">Read from the bottom up. The frozen model is the left column, with every attention layer limited to 64-token blocks. The side memory taps block 21, files each value under the previous position's address, reads with the current address, and adds what it recalls back into the same block's output through a clamped CA1 control. Round 8 attacked the seed barrier two ways: a built-in CA1 comparator that feeds the chain store's prediction error into the event gate (W1j), and a curriculum on the number of stored codes. Boxes with a heavy coloured outline are the ones round 8 added or changed.</p>
+    <p class="lineage">Lineage: <a href="../../round1/architecture/w1-side-memory.html">round 1</a> (origin) → <a href="../../round2/architecture/w1-side-memory.html">round 2</a> → <a href="../../round3/architecture/w1-side-memory.html">round 3</a> → <a href="../../round4/architecture/w1-side-memory.html">round 4</a> → <a href="../../round5/architecture/w1-side-memory.html">round 5</a> → <a href="../../round6/architecture/w1-side-memory.html">round 6a</a> → <a href="../../round6b/architecture/w1-side-memory.html">round 6b</a> → <a href="../../round7/architecture/w1-side-memory.html">round 7</a> → <strong>round 8</strong> (this page) → <a href="../../round9/architecture/w1-side-memory.html">round 9</a> (curriculum schedules, DEC3). Plan: “Proposed round 8” in the round-7 entry of <code>research/NOTEBOOK.md</code> (backlog W10, the curriculum); Daniel: “build W1j and run round 8 with all three arms”. Code: <code>experiments/evolve/w1j_ca1.py</code> (<code>W1jSide</code>, <code>--w1j-kappa</code>, <code>--w1j-baseline</code>), <code>run.py --needle-curriculum</code>; diagnostics <code>diag_novelty.py</code>, <code>diag_surprise.py</code>, <code>diag_declarative.py</code>, <code>diag_varlen.py</code>. Register: P39–P45; DEC2 (stop rule applied); B17.</p>
+  </header>
+
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 950 1100" role="img" aria-label="Architecture: W1i with a CA1 comparator (W1j) whose novelty, the chain store's relative prediction error against its recent baseline, is added to the event detector's logit; and a 1, 2, 3-code training curriculum."><defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+        </defs>
+
+        <!-- frozen model stack -->
+        <text class="l lm" x="160" y="1080">token t</text>
+        <line class="w" x1="160" y1="1062" x2="160" y2="1010" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="962" width="220" height="46" rx="8"/><text class="t" x="160" y="991">Embedding</text>
+        <line class="w" x1="160" y1="962" x2="160" y2="900" marker-end="url(#ah)"/>
+        <rect class="grp" x="38" y="410" width="244" height="500" rx="10"/>
+        <text class="l lm" x="24" y="660" transform="rotate(-90 24 660)">frozen Qwen3-1.7B-Base, every layer windowed to 64-token blocks</text>
+        <rect class="blk model" x="50" y="852" width="220" height="46" rx="8"/><text class="t" x="160" y="881">Blocks below the tap</text>
+        <line class="w" x1="160" y1="852" x2="160" y2="800" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="752" width="220" height="46" rx="8"/><text class="t" x="160" y="772">Tapped block</text><text class="s" x="160" y="790">block 21</text>
+        <line class="w" x1="160" y1="752" x2="160" y2="698" marker-end="url(#ah)"/>
+        <circle class="blk hole" cx="160" cy="684" r="12"/><line class="w" x1="153" y1="684" x2="167" y2="684"/><line class="w" x1="160" y1="677" x2="160" y2="691"/>
+        <line class="w" x1="160" y1="672" x2="160" y2="470" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="422" width="220" height="46" rx="8"/><text class="t" x="160" y="451">Blocks above the tap</text>
+        <line class="w" x1="160" y1="422" x2="160" y2="200" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="152" width="220" height="46" rx="8"/><text class="t" x="160" y="181">LM head</text>
+        <line class="w" x1="160" y1="152" x2="160" y2="120" marker-end="url(#ah)"/>
+        <text class="l lm" x="160" y="108">next-token logits</text>
+        <!-- tap, direct path and injection -->
+        <circle class="dot" cx="160" cy="724" r="4"/>
+        <polyline class="w thick" points="160,724 440,724 440,702" marker-end="url(#ah)"/>
+        <text class="l" x="176" y="716">hₜ at the tap</text>
+        <circle class="dot" cx="330" cy="724" r="3.5"/>
+        <polyline class="w" points="330,724 330,230 358,230" marker-end="url(#ah)"/>
+        <text class="l lm" x="319" y="470" transform="rotate(-90 319 470)">hₜ direct to CA1</text>
+        <polyline class="w thick" points="360,206 300,206 300,684 174,684" marker-end="url(#ah)"/>
+        <text class="l lm" x="291" y="470" transform="rotate(-90 291 470)">injection, at the tap</text>
+        <rect class="grp" x="346" y="176" width="590" height="560" rx="10"/>
+        <text class="l" x="350" y="168">W1i side memory: float32, trained while the model stays frozen</text>
+        <!-- clock -->
+        <rect class="blk ec" x="360" y="650" width="160" height="50" rx="8"/><text class="t" x="440" y="672">Clock</text><text class="s" x="440" y="690">21 features, τ 4–256</text>
+        <line class="w" x1="440" y1="650" x2="440" y2="600" marker-end="url(#ah)"/>
+        <circle class="dot" cx="440" cy="626" r="3.5"/>
+        <polyline class="w" points="440,626 620,626 620,600" marker-end="url(#ah)"/>
+        <text class="l lm" x="487" y="618">xₜ</text>
+        <!-- chain store S: address, successor shift, values -->
+        <rect class="blk gate" x="360" y="552" width="160" height="46" rx="8"/><text class="t" x="440" y="572">Address aₜ</text><text class="s" x="440" y="590">dense, successor-bound</text>
+        <line class="w" x1="410" y1="552" x2="410" y2="524" marker-end="url(#ah)"/>
+        <rect class="blk gate" x="384" y="498" width="52" height="24" rx="6"/><text class="t" x="410" y="515" style="font-size:13px">aₜ₋₁</text>
+        <line class="w" x1="410" y1="498" x2="410" y2="481" marker-end="url(#ah)"/>
+        <line class="w" x1="470" y1="552" x2="470" y2="481" marker-end="url(#ah)"/>
+        <text class="l" x="478" y="530">aₜ</text>
+        <path class="blk store" d="M360,400 v66 a80,12 0 0 0 160,0 v-66 z"/><ellipse class="blk store" cx="440" cy="400" rx="80" ry="12"/><text class="t" x="440" y="432" style="font-size:15px">Chain store S</text><text class="s" x="440" y="450">5 heads · 64 × 64</text>
+        <rect class="blk store" x="550" y="552" width="140" height="46" rx="8"/><text class="t" x="620" y="572">Value vₜ</text><text class="s" x="620" y="590">gates α, β</text>
+        <text class="l" x="628" y="500">vₜ</text>
+        <polyline class="w" points="620,552 620,433"/>
+        <circle class="dot" cx="620" cy="433" r="3.5"/>
+        <line class="w" x1="620" y1="433" x2="522" y2="433" marker-end="url(#ah)"/>
+        <line class="w" x1="620" y1="433" x2="728" y2="433" marker-end="url(#ah)"/>
+        <circle class="dot" cx="620" cy="626" r="3.5"/>
+        <polyline class="w" points="620,626 810,626 810,600" marker-end="url(#ah)"/>
+        <polyline class="w thick" points="440,388 440,300 606,300" marker-end="url(#ah)"/>
+        <text class="l" x="448" y="350">Sₜ aₜ</text>
+        <circle class="blk hole" cx="620" cy="300" r="14"/><line class="w" x1="613" y1="300" x2="627" y2="300"/><line class="w" x1="620" y1="293" x2="620" y2="307"/>
+        <line class="w thick" x1="620" y1="286" x2="620" y2="244" marker-end="url(#ah)"/>
+        <text class="l" x="628" y="270">oₜ</text>
+        <!-- goal column: event-gated goal field G (rounds 4-9) -->
+        <rect class="blk ec" x="730" y="552" width="160" height="46" rx="8"/><text class="t" x="810" y="572">Context cₜ</text><text class="s" x="810" y="590">drifting; τ 2, 4, 8</text>
+        <line class="w" x1="780" y1="552" x2="780" y2="524" marker-end="url(#ah)"/>
+        <rect class="blk gate" x="754" y="498" width="52" height="24" rx="6"/><text class="t" x="780" y="515" style="font-size:13px">cₜ₋₁</text>
+        <line class="w" x1="780" y1="498" x2="780" y2="481" marker-end="url(#ah)"/>
+        <line class="w" x1="840" y1="552" x2="840" y2="481" marker-end="url(#ah)"/>
+        <path class="blk store" d="M730,400 v66 a80,12 0 0 0 160,0 v-66 z"/><ellipse class="blk store" cx="810" cy="400" rx="80" ry="12"/><text class="t" x="810" y="432" style="font-size:15px">Goal field G</text><text class="s" x="810" y="450">no decay; event writes</text>
+        <text class="l" x="848" y="540">read</text>
+        <line class="w thick" x1="810" y1="388" x2="810" y2="360" marker-end="url(#ah)"/>
+        <circle class="blk hole" cx="810" cy="346" r="12"/><line class="w" x1="802" y1="338" x2="818" y2="354"/><line class="w" x1="802" y1="354" x2="818" y2="338"/>
+        <polyline class="w thick" points="810,334 810,300 634,300" marker-end="url(#ah)"/>
+        <text class="l" x="828" y="350">σ(g)</text>
+        <!-- event detector -->
+        <circle class="dot" cx="705" cy="626" r="3.5"/>
+        <polyline class="w" points="705,626 705,675 728,675" marker-end="url(#ah)"/>
+        <rect class="blk gate chg" x="730" y="650" width="160" height="50" rx="8"/><text class="t" x="810" y="672">Event εₜ</text><text class="s" x="810" y="690">σ(w·x + κn), λ 0.95</text>
+        <polyline class="w d" points="890,675 914,675 914,433 892,433" marker-end="url(#ah)"/>
+        <text class="l lm" x="926" y="560" transform="rotate(90 926 560)">write strength εₜ</text>
+        <!-- CA1 control -->
+        <rect class="blk ca1" x="360" y="192" width="540" height="50" rx="8"/><text class="t" x="630" y="214">CA1 control: inject only what hₜ lacks</text><text class="s" x="630" y="232">‖inj‖ = g‖h‖, g ≤ 0.9 σ(gain), saturating</text>
+        <!-- task input: what the side memory was trained or evaluated on -->
+        <rect class="blk hole chg" x="196" y="1030" width="196" height="64" rx="8"/><text class="t" x="294" y="1050">Pair curriculum</text><text class="s" x="294" y="1068">1 → 2 → 3 codes (1,500 each)</text><text class="s" x="294" y="1084">eval: 3 codes, both fillers</text>
+        <polyline class="w d" points="196,1040 168,1040" marker-end="url(#ah)"/>
+        <!-- W1j: CA1 comparator, the chain store's prediction error as novelty on the event logit -->
+        <rect class="blk ca1 chg" x="545" y="650" width="150" height="50" rx="8"/><text class="t" x="620" y="672">CA1 comparator</text><text class="s" x="620" y="690">novelty nₜ · κ = 4</text>
+        <polyline class="w d" points="505,476 505,540 536,540 536,668 543,668" marker-end="url(#ah)"/>
+        <line class="w d" x1="695" y1="690" x2="728" y2="690" marker-end="url(#ah)"/>
+        <!-- legend -->
+        <rect class="blk model" x="400" y="946" width="16" height="16" rx="3"/>
+        <text class="l" x="424" y="959">Frozen model</text>
+        <rect class="blk ec" x="400" y="972" width="16" height="16" rx="3"/>
+        <text class="l" x="424" y="985">Clock and drifting context</text>
+        <rect class="blk gate" x="400" y="998" width="16" height="16" rx="3"/>
+        <text class="l" x="424" y="1011">Addresses, delays, event gate</text>
+        <line class="w thick" x1="400" y1="1032" x2="440" y2="1032"/>
+        <text class="l" x="448" y="1037">state or content</text>
+        <line class="w d" x1="400" y1="1058" x2="440" y2="1058"/>
+        <text class="l" x="448" y="1063">event write strength</text>
+        <rect class="blk store" x="690" y="946" width="16" height="16" rx="3"/>
+        <text class="l" x="714" y="959">Delta-rule stores and values</text>
+        <rect class="blk ca1" x="690" y="972" width="16" height="16" rx="3"/>
+        <text class="l" x="714" y="985">CA1 control, comparator</text>
+        <circle class="blk hole" cx="698" cy="1006" r="8"/><line class="w" x1="691" y1="1006" x2="705" y2="1006"/><line class="w" x1="698" y1="999" x2="698" y2="1013"/>
+        <text class="l" x="714" y="1011">added together</text>
+        <circle class="blk hole" cx="698" cy="1032" r="8"/><line class="w" x1="693" y1="1027" x2="703" y2="1037"/><line class="w" x1="693" y1="1037" x2="703" y2="1027"/>
+        <text class="l" x="714" y="1037">learned read weight σ(g)</text>
+        <rect class="blk hole chg" x="690" y="1050" width="16" height="16" rx="3"/>
+        <text class="l" x="714" y="1063">changed in round 8</text>
+      </svg>
+    </div>
+    <figcaption>Round 7's recipe (natural filler, refractory λ 0.95, 6,000 steps, tap 21) is the base. <strong>W1j</strong> adds a <strong>CA1 comparator</strong> (outlined, purple): the chain store S's own delta-rule prediction error for the incoming value, ‖vₜ − αₜSₜ₋₁aₜ₋₁‖², made scale-free, taken against its recent running mean and detached, is the novelty nₜ. It is added to the event detector's logit with a learned per-head gain κ that starts at 4 (dashed, into the <strong>event detector</strong>, also outlined). The <strong>pair curriculum</strong> (outlined input) trains on 1 code for 1,500 steps, 2 for 1,500, then 3; evaluation always uses 3. Arms: W1j, the curriculum on W1i, and both, 5 seeds each. The arrow from S to the comparator is a simplification: the error comes from S's own update at aₜ₋₁ (<code>_run</code>'s error output).</figcaption>
+  </figure>
+
+  <section>
+    <h2>Chain store, goal field and the W1j comparator, per head</h2>
+<pre class="eq">x_t   = LayerNorm(h_t + clock_t)
+a_t   = norm(W_a x_t)                     S: v_t filed under a_{t-1}, read with a_t      (W1's chain, 5 heads)
+b_t   = W_c x_t                           key features, not normalised: magnitude = learned salience
+c_t   = norm( sum_{s&lt;=t} rho_h^{t-s} b_s )   drifting context (TCM); rho_h learned, tau 2, 4, 8 cycled over 5 heads
+e_t   = sigmoid(w_e . x_t + b_e)          event detector, one per head; b_e = -2 (e ~ 0.12 everywhere at init)
+r_t   = sum_{s&lt;=t} lam^{t-s} (1 - lam) e_s   recent-event trace, lam = 0.95
+eps_t = e_t (1 - r_{t-1})                 refractory: no re-write right after an event
+G_t   = alpha_t G_{t-1} (I - eps_t c_{t-1} c_{t-1}^T) + eps_t v_t c_{t-1}^T    alpha bias -9: no decay at init
+o_t   = W_o [ RMSNorm(S_t a_t + sigmoid(g) G_t c_t) * silu(W_g x_t) ]          G read with c_t, written with c_{t-1}
+CA1 control and injection as in round 1
+
+Round-8 W1j (experiments/evolve/w1j_ca1.py; 3,373,154 parameters: W1i plus kappa, one per head)
+err_t = || v_t - alpha_t S_{t-1} a_{t-1} ||^2      the chain store's own prediction error (EC against CA3)
+rel_t = err_t / (||v_t||^2 + 1e-6)                 scale-free
+m_t   = 0.9 m_{t-1} + 0.1 rel_t                    recent baseline (running mean)
+n_t   = rel_t - m_{t-1}                            novelty, detached (no gradient into S through it)
+e_t   = sigmoid(w_e . x_t + b_e + kappa_h n_t)     kappa_h learned, initial 4
+
+Round-8 curriculum (run.py --needle-curriculum 1:1500,2:1500; training only)
+steps 0-1499: 1 code    steps 1500-2999: 2 codes    steps 3000-5999: 3 codes    evaluation always 3 codes</pre>
+  </section>
+
+  <section>
+    <h2>What round 8 changed</h2>
+    <ul class="notes">
+      <li><strong>CA1 comparator (new, W1j):</strong> the chain store's relative prediction error against its recent baseline, detached, added to the event logit with a learned gain κ (start 4). The idea is CA1 comparing EC input with CA3's prediction, with the mismatch driving encoding (Lisman &amp; Grace 2005; Hasselmo 2006).</li>
+      <li><strong>Event detector:</strong> its logit is w·xₜ + b + κnₜ in the W1j arms; unchanged in the curriculum arm.</li>
+      <li><strong>Training input (curriculum):</strong> 1 code, then 2, then 3, so the event and goal parts can learn on an easy version before selection is needed.</li>
+      <li><strong>Diagnostics, no training:</strong> why W1j failed (P42), whether any novelty marks the facts (P43), and whether the frozen LLM's representation of a declarative statement does (P44, P45).</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Stage by stage: change, test and result in round 8</h2>
+    <p class="lineage">Test: the scattered needle task, 3 codes, seq 512, 384 sequences per filler; a seed “learned selection” at digit 1 ≥ 0.95 at every rank on both fillers. Figures are digit 1 / exact on natural, then random, filler unless stated.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Stage</th><th>Round-7 result</th><th>Round-8 change</th><th>Round-8 test</th><th>Round-8 result</th></tr></thead>
+        <tbody>
+          <tr><td>CA1 comparator (W1j)</td><td>— (no comparator)</td><td>Novelty into the event logit, κ 4, seeds 0–4</td><td>Natural / random</td><td><span class="tag open">0 of 5</span> digit 1 <span class="num">0.411–0.438</span> / exact <span class="num">0.302–0.352</span>; <span class="num">0.427–0.458</span> / <span class="num">0.323–0.357</span>; seed 0, which learns without it, failed (P39, refuted)</td></tr>
+          <tr><td>Training input: curriculum</td><td>Recipe 1 of 5 (P36)</td><td>1 → 2 → 3 codes, W1i, seeds 0–4</td><td>Natural / random</td><td><span class="tag open">3 of 5</span> seeds 0, 3, 4: exact <span class="num">0.839 / 0.844 / 0.826</span> natural, <span class="num">0.852 / 0.844 / 0.833</span> random; digit 1 ≥ <span class="num">0.957</span> at every rank. Seeds 1, 2: <span class="num">0.401–0.453</span> (P40, partly)</td></tr>
+          <tr><td>Comparator + curriculum</td><td>—</td><td>Both, seeds 0–4</td><td>Natural / random</td><td><span class="tag open">1 of 5</span> seed 4: <span class="num">1.000 / 0.826</span>; <span class="num">0.995 / 0.833</span> (P41, refuted)</td></tr>
+          <tr><td>Comparator at initialisation</td><td>—</td><td>None (diagnosis)</td><td><code>diag_novelty.py</code>, by token class</td><td><span class="tag open">anti-selective</span> relative error <span class="num">0.37–0.39</span> at first digits against <span class="num">0.51–0.53</span> in filler; AUC <span class="num">0.24</span> (natural). κ inert: <span class="num">3.72–3.99</span> after training in all 10 W1j runs. Passing runs share one head with ε ≥ 0.78 at first digits and ≤ 0.06 on filler (P42)</td></tr>
+          <tr><td>Any novelty as trigger</td><td>—</td><td>None (diagnosis)</td><td><code>diag_surprise.py</code></td><td><span class="tag open">none marks the facts</span> LM surprisal AUC <span class="num">0.48</span> natural, <span class="num">0.00</span> random; change in h <span class="num">0.25</span>; untrained store <span class="num">0.29 / 0.39</span> (P43)</td></tr>
+          <tr><td>Meaning as trigger</td><td>—</td><td>None (diagnosis; not a component)</td><td><code>diag_declarative.py</code>, <code>diag_varlen.py</code></td><td><span class="tag ok">present in h</span> one direction at block 21 fit on generic bindings: AUC <span class="num">1.00</span> first digits against filler on both fillers; holds for statements of 5–38 tokens (P44, P45). Rejected as a prior (DEC5)</td></tr>
+          <tr><td>Chain store, goal field, clock, CA1 control</td><td>—</td><td>None</td><td>—</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Reading these results</h2>
+    <ul class="notes">
+      <li>Results: <code>results/evolve/round8/r8_{w1j,cur,w1jcur}_s{0..4}.json</code> (training, with <code>.log</code>), <code>e8_*_{natural,random}.json</code> (evaluations; logs in <code>eval/</code>) and <code>diag_{novelty,surprise,declarative,varlen}.json</code> with <code>.log</code>. Register P39–P45. Qwen3-1.7B-Base (bf16) with float32 side channels, every layer windowed to 64-token blocks, scattered layout (<code>--needle-scatter 8</code>), seq 512, batch 8, tap 21, lr 1e-3, 3 pairs unless stated. 6,000 steps. Windowed 0.000 and full 1.000 in every evaluation.</li>
+      <li><strong>B17 (open):</strong> the ε values in the W1j evaluation files (<code>e8_r8_w1j*</code>) are W1i's detector alone, because <code>eval_by_query.py</code> omits κn; the accuracies are unaffected. The ε of the gate as run is in <code>diag_novelty.json</code>.</li>
+      <li>The notebook's first explanation of W1j's failure (novelty unselective, “a gain starting near 0 would be the next variant”) carries a correction: at initialisation the novelty is <em>lower</em> at the facts' first digits than in filler, κ never moves, and the signal becomes informative only after selection is learned (P42).</li>
+      <li>DEC2: rounds 7 (1 of 5) and 8 (3 of 5) both missed criterion 1, so the stop rule closed the track as “capable but not reliably learnable” (RESULTS.md §4.9). DEC3 reopened it for rounds 9–10 the same day.</li>
+      <li>Process note (<code>evolution_protocol.md</code>): one extra queue worker on a GPU already 95–97% busy gave no speed-up, and two evaluations had to be rerun. <code>diag_declarative.direction.pt</code> and the <code>.pt</code> checkpoints are not committed.</li>
+    </ul>
+  </section>
+</div>

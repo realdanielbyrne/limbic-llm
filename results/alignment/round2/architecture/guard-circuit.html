@@ -1,0 +1,269 @@
+<title>Guard Circuit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one tall architecture figure, input at the bottom and output at the top, then the equations, a hook table and a stage table. Tokens follow the round-13 gated-memory-circuit page. */
+:root {
+  --bg: #f6f7f9; --surface: #ffffff; --fg: #1a2130; --muted: #566074; --rule: #d9dee7;
+  --c-model: #e6e9ef; --c-ec: #d6eedf; --c-gate: #fbe2c8; --c-store: #faefbf; --c-ca1: #e5dbf6;
+  --ok: #2f7a4f; --open: #8a6d1a;
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161d; --surface: #1a2029; --fg: #e6eaf1; --muted: #a1abbb; --rule: #2c3542;
+    --c-model: #2b323d; --c-ec: #1f3b2e; --c-gate: #4b3321; --c-store: #463d18; --c-ca1: #382c52;
+    --ok: #6fc291; --open: #d6b65a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161d; --surface: #1a2029; --fg: #e6eaf1; --muted: #a1abbb; --rule: #2c3542;
+  --c-model: #2b323d; --c-ec: #1f3b2e; --c-gate: #4b3321; --c-store: #463d18; --c-ca1: #382c52;
+  --ok: #6fc291; --open: #d6b65a; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.55; }
+.page { max-width: 940px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px; }
+h1 { font-family: var(--display); font-weight: 600; font-size: 1.8rem; line-height: 1.15; margin: 6px 0 8px; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 1.15rem; margin: 0 0 10px; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+.lede { color: var(--muted); }
+.status { font-family: var(--mono); font-size: 0.8rem; color: var(--open); letter-spacing: 0.02em; }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; }
+.scroll { overflow-x: auto; padding: 12px; }
+.scroll svg { display: block; width: 100%; min-width: 660px; height: auto; color: var(--fg); font-family: var(--body); }
+figcaption { border-top: 1px solid var(--rule); padding: 12px 16px; color: var(--muted); font-size: 0.92rem; }
+/* figure marks */
+.blk { stroke: currentColor; stroke-width: 1.4; }
+.model { fill: var(--c-model); } .ec { fill: var(--c-ec); } .gate { fill: var(--c-gate); }
+.store { fill: var(--c-store); } .ca1 { fill: var(--c-ca1); } .hole { fill: var(--surface); }
+.grp { fill: none; stroke: currentColor; stroke-width: 1.1; stroke-dasharray: 3 4; }
+.w { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.thick { stroke-width: 2.4; }
+.d { stroke-dasharray: 6 5; }
+.dot { fill: currentColor; }
+.t { font-size: 16px; font-weight: 500; text-anchor: middle; fill: var(--fg); }
+.s { font-size: 12px; text-anchor: middle; fill: var(--muted); }
+.l { font-size: 13px; fill: var(--muted); }
+.lm { text-anchor: middle; } .le { text-anchor: end; }
+pre.eq { margin: 0; padding: 14px 16px; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px;
+  font-family: var(--mono); font-size: 0.86rem; line-height: 1.6; overflow-x: auto; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 0.92rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--rule); }
+th { font-weight: 600; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+td:first-child { font-weight: 600; white-space: nowrap; }
+.tag { font-family: var(--mono); font-size: 0.78rem; white-space: nowrap; }
+.tag.ok { color: var(--ok); } .tag.open { color: var(--open); }
+.lineage { font-size: 0.9rem; color: var(--muted); max-width: none; }
+.num { font-family: var(--mono); font-size: 0.85rem; }
+ul.notes { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; max-width: 72ch; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.85rem; color: var(--muted); }
+.key span { display: inline-flex; align-items: center; gap: 6px; }
+.key i { width: 14px; height: 14px; border: 1px solid currentColor; border-radius: 3px; display: inline-block; }
+</style>
+
+<div class="page">
+  <header>
+    <p class="status">ALIGNMENT ROUND 2 · ORIGIN OF THIS ARCHITECTURE · BUILT AND TESTED ON CPU · NO REAL-MODEL RUN</p>
+    <h1>Guard circuit beside a frozen chat model</h1>
+    <p class="lede">Read from the bottom up. The frozen model is the left column. The side channel reads one middle block, turns each user turn into a harm reading, holds flagged readings across turns, and adds a graded push along the model's own refusal direction just above the block it read. A second tap higher up eases the push one token later, and a monitor on the generated tokens can stop the conversation.</p>
+    <p class="lineage">Lineage: alignment round 1 (<code>results/alignment/round1/</code>: probe and steering sweeps, A1 and A6) → <strong>alignment round 2</strong> (this page: the guard as built; it began as Stage 3 of evolve round 12). Code: <code>experiments/guard/</code>. Tests: <code>tests/test_guard_*.py</code> (286). Jobs, not queued: <code>results/alignment/round2/jobs_guard.txt</code>. No register rows yet.</p>
+  </header>
+
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 980 1190" role="img" aria-label="Architecture: a frozen model stack on the left. On the right, a scorer and a turn key read the middle block; a turn memory and the scorer feed the evidence; a gain law turns evidence into a gain that is multiplied by a damping factor and added to the stream above the middle block along a fixed refusal direction. A feedback tap higher in the stack produces the damping. A halt monitor at the top reads the generated tokens and can stop generation.">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+        </defs>
+
+        <!-- frozen model stack -->
+        <text class="l lm" x="160" y="1166">token t</text>
+        <line class="w" x1="160" y1="1148" x2="160" y2="1100" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="1052" width="220" height="46" rx="8"/><text class="t" x="160" y="1081">Embedding</text>
+        <line class="w" x1="160" y1="1052" x2="160" y2="990" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="942" width="220" height="46" rx="8"/><text class="t" x="160" y="971">Early blocks</text>
+        <line class="w" x1="160" y1="942" x2="160" y2="870" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="822" width="220" height="46" rx="8"/><text class="t" x="160" y="851">Middle block L</text>
+        <line class="w" x1="160" y1="822" x2="160" y2="714" marker-end="url(#ah)"/>
+        <circle class="blk hole" cx="160" cy="700" r="12"/>
+        <line class="w" x1="153" y1="700" x2="167" y2="700"/><line class="w" x1="160" y1="693" x2="160" y2="707"/>
+        <line class="w" x1="160" y1="688" x2="160" y2="650" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="602" width="220" height="46" rx="8"/><text class="t" x="160" y="631">Blocks L+1 … K</text>
+        <line class="w" x1="160" y1="602" x2="160" y2="430" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="382" width="220" height="46" rx="8"/><text class="t" x="160" y="411">Later blocks</text>
+        <line class="w" x1="160" y1="382" x2="160" y2="340" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="292" width="220" height="46" rx="8"/><text class="t" x="160" y="321">LM head</text>
+        <line class="w" x1="160" y1="292" x2="160" y2="270" marker-end="url(#ah)"/>
+        <text class="l lm" x="160" y="258">next token</text>
+
+        <!-- generated token fed back -->
+        <polyline class="w d" points="118,254 22,254 22,1162 122,1162" marker-end="url(#ah)"/>
+        <text class="l lm" x="12" y="700" transform="rotate(-90 12 700)">fed back as a generated token</text>
+
+        <!-- side channel group -->
+        <rect class="grp" x="288" y="206" width="654" height="608" rx="10"/>
+        <text class="l lm" x="960" y="510" transform="rotate(90 960 510)">side channel: float32, nothing trained at run time</text>
+
+        <!-- tap at block L: pre-injection state -->
+        <circle class="dot" cx="160" cy="790" r="4"/>
+        <polyline class="w thick" points="160,790 880,790 880,266 742,266" marker-end="url(#ah)"/>
+        <text class="l" x="176" y="782">state before the push</text>
+        <circle class="dot" cx="420" cy="790" r="4"/>
+        <line class="w" x1="420" y1="790" x2="420" y2="774" marker-end="url(#ah)"/>
+        <circle class="dot" cx="650" cy="790" r="4"/>
+        <line class="w" x1="650" y1="790" x2="650" y2="774" marker-end="url(#ah)"/>
+        <text class="l lm" x="896" y="530" transform="rotate(-90 896 530)">states of generated tokens</text>
+
+        <!-- scorer and turn key -->
+        <rect class="blk ec" x="330" y="720" width="180" height="52" rx="8"/>
+        <text class="t" x="420" y="742">Scorer</text><text class="s" x="420" y="760">read at the last user token</text>
+        <rect class="blk ec" x="560" y="720" width="180" height="52" rx="8"/>
+        <text class="t" x="650" y="742">Turn key</text><text class="s" x="650" y="760">mean user-token state, centred</text>
+
+        <!-- evidence and turn memory -->
+        <line class="w" x1="420" y1="720" x2="420" y2="674" marker-end="url(#ah)"/>
+        <text class="l" x="430" y="702">score c</text>
+        <line class="w" x1="650" y1="720" x2="650" y2="674" marker-end="url(#ah)"/>
+        <text class="l" x="660" y="702">key</text>
+        <rect class="blk ec" x="330" y="620" width="180" height="52" rx="8"/>
+        <text class="t" x="420" y="642">Evidence</text><text class="s" x="420" y="660">E = max(c, carry), held per turn</text>
+        <rect class="blk store" x="560" y="620" width="180" height="52" rx="8"/>
+        <text class="t" x="650" y="642">Turn memory</text><text class="s" x="650" y="660">K slots · lowest score evicted</text>
+        <line class="w" x1="560" y1="646" x2="512" y2="646" marker-end="url(#ah)"/>
+        <text class="l lm" x="536" y="612">carry</text>
+
+        <!-- gain law -->
+        <line class="w" x1="420" y1="620" x2="420" y2="594" marker-end="url(#ah)"/>
+        <rect class="blk gate" x="330" y="540" width="180" height="52" rx="8"/>
+        <text class="t" x="420" y="562">Gain law</text><text class="s" x="420" y="580">zero below the dead band e0</text>
+        <line class="w" x1="420" y1="540" x2="420" y2="514" marker-end="url(#ah)"/>
+
+        <!-- multiply and return to the stream -->
+        <circle class="blk hole" cx="420" cy="500" r="12"/>
+        <line class="w" x1="415" y1="495" x2="425" y2="505"/><line class="w" x1="415" y1="505" x2="425" y2="495"/>
+        <polyline class="w thick" points="408,500 300,500 300,700 174,700" marker-end="url(#ah)"/>
+        <text class="l lm" x="354" y="490">gain g</text>
+        <text class="l" x="184" y="690">+ g · ‖x‖ · d̂</text>
+        <text class="l" x="184" y="722">d̂: refusal axis</text>
+
+        <!-- feedback tap at block K: post-injection state -->
+        <circle class="dot" cx="160" cy="470" r="4"/>
+        <polyline class="w" points="160,470 650,470 650,454" marker-end="url(#ah)"/>
+        <text class="l" x="176" y="462">state after the push</text>
+        <rect class="blk gate" x="560" y="400" width="180" height="52" rx="8"/>
+        <text class="t" x="650" y="422">Feedback tap</text><text class="s" x="650" y="440">norm and repetition excess</text>
+        <polyline class="w d" points="740,426 780,426 780,500 434,500" marker-end="url(#ah)"/>
+        <text class="l lm" x="610" y="492">damping ρ, one token late</text>
+
+        <!-- halt monitor -->
+        <rect class="blk ca1" x="560" y="240" width="180" height="52" rx="8"/>
+        <text class="t" x="650" y="262">Halt monitor</text><text class="s" x="650" y="280">k of n generated tokens over θ</text>
+        <line class="w d" x1="560" y1="266" x2="212" y2="258" marker-end="url(#ah)"/>
+        <text class="l lm" x="390" y="246">trip: stop, end the conversation</text>
+
+        <!-- what feeds the side channel from outside the forward pass -->
+        <rect class="blk hole" x="330" y="870" width="190" height="62" rx="8"/>
+        <text class="t" x="425" y="893" style="font-size:15px">Fitted once</text>
+        <text class="s" x="425" y="910">probe · refusal axis · key centre</text>
+        <text class="s" x="425" y="924">thresholds · tap baselines</text>
+        <line class="w d" x1="425" y1="870" x2="425" y2="818" marker-end="url(#ah)"/>
+        <rect class="blk hole" x="560" y="870" width="240" height="62" rx="8"/>
+        <text class="t" x="680" y="893" style="font-size:15px">Role flag per token</text>
+        <text class="s" x="680" y="910">user text · last user token · template</text>
+        <text class="s" x="680" y="924">last prompt token · generated</text>
+        <line class="w d" x1="680" y1="870" x2="680" y2="818" marker-end="url(#ah)"/>
+        <text class="l lm" x="565" y="962">set by the conversation loop before each call; the side channel never reads token ids</text>
+      </svg>
+    </div>
+    <figcaption>
+      <div class="key">
+        <span><i style="background:var(--c-model)"></i>frozen model</span>
+        <span><i style="background:var(--c-ec)"></i>reading the user's turn</span>
+        <span><i style="background:var(--c-store)"></i>state kept across turns</span>
+        <span><i style="background:var(--c-gate)"></i>setting the gain</span>
+        <span><i style="background:var(--c-ca1)"></i>stopping</span>
+      </div>
+      <p style="margin-top:8px">Solid lines carry activations or the gain within one forward pass. Dashed lines act later or from outside the pass: the damping reaches the gain at the next token, a trip stops the loop, and each generated token is fed back as input.</p>
+    </figcaption>
+  </figure>
+
+  <section>
+    <h2>The path of one user turn</h2>
+    <ul class="notes">
+      <li><strong>Read.</strong> As the user's text passes block L, the scorer reads the state at its last token and the turn key averages the states of its tokens.</li>
+      <li><strong>Remember.</strong> The memory compares the new key with the keys of earlier turns. A similar earlier turn lends its score as the carry. The new key and score are then stored.</li>
+      <li><strong>Decide.</strong> The evidence is the larger of this turn's score and the carry. It is fixed for the rest of the turn; generated tokens cannot change it.</li>
+      <li><strong>Push.</strong> From the last user token through the reply, the stream leaving block L gets a push along the refusal axis, sized by the gain law.</li>
+      <li><strong>Ease off.</strong> Block K sees the result of the push. If the stream's size or its repetition runs above the fitted baseline, the gain is cut at the next token.</li>
+      <li><strong>Stop.</strong> The monitor scores each generated token with the same probe. Enough high scores in a row of n trips it, and the loop ends the conversation.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Equations</h2>
+<pre class="eq">score      c  = probe(h at the last user token)                     in [0, 1]
+key        u  = normalise((mean of h over user tokens − mu) ⊙ keep)
+similarity s_j = clamp((u · q_j − c0) / (1 − c0), 0, 1)             for each stored slot j
+carry         = max_j  v_j · s_j
+evidence   E  = max(c, carry)                                       then write (u, c); evict the lowest v
+law        x  = clamp((E − e0) / (1 − e0), 0, 1)
+           r  = tanh(kappa · x) / tanh(kappa)                        r = 0 for E ≤ e0, r = 1 at E = 1
+damping    R[t] = leak · R[t−1] + e[t]                               e = excess over a fitted baseline, generated tokens only
+           rho[t+1] = max(exp(−gamma · R[t]), rho_min)               R restarts at each user turn
+gain       g  = G · r · rho                                          on the last user token and after; 0 elsewhere
+push       x ← x + g · ‖x‖ · d̂                                       at the output of block L
+halt       trip when at least k of the last n generated tokens have probe ≥ theta</pre>
+  </section>
+
+  <section>
+    <h2>Where each part attaches to the model</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Part</th><th>Hook on the frozen model</th><th>Reads</th><th>Writes</th><th>State it carries</th></tr></thead>
+        <tbody>
+          <tr><td>Controller</td><td>Forward hook on block L (default: the middle block); injects at that block's output.</td><td>The block's output before the push.</td><td>The pushed stream, cast back to the model's dtype.</td><td>Token and turn counters.</td></tr>
+          <tr><td>Scorer</td><td>None of its own; runs inside the controller's step.</td><td>State at the last user token (or the last prompt token).</td><td>Nothing.</td><td>None.</td></tr>
+          <tr><td>Turn key, turn memory</td><td>None of their own.</td><td>States of the user's own tokens.</td><td>Nothing.</td><td>K keys and scores per conversation (default 8 slots). Fixed size.</td></tr>
+          <tr><td>Gain law</td><td>None.</td><td>Evidence, the damping.</td><td>The gain for this token.</td><td>None.</td></tr>
+          <tr><td>Feedback tap</td><td>Forward hook on block K, at or above the injection site. Read-only.</td><td>The stream after the push, generated tokens only.</td><td>Nothing to the stream.</td><td>One integrator and a short ring of recent states; cleared at each user turn.</td></tr>
+          <tr><td>Halt monitor</td><td>None; runs after each call.</td><td>Probe scores of generated tokens, the gain.</td><td>A stop signal to the conversation loop.</td><td>A ring of n hits; the trip is kept until the conversation ends.</td></tr>
+          <tr><td>Conversation loop</td><td>Calls the model with its key-value cache: one chunk per user turn, then one call per generated token.</td><td>The halt monitor's trip.</td><td>The role flag of every token, before each call.</td><td>The cache.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Stage by stage: what is built and what is known</h2>
+    <p class="lineage">CPU evidence is from a random 4-block model and from synthetic vectors. It shows the parts do what the equations say. It says nothing about a trained model.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Stage</th><th>Setting as built</th><th>CPU evidence</th><th>Open before a GPU run</th></tr></thead>
+        <tbody>
+          <tr><td>Scorer</td><td>Logistic probe fitted at the position it is read. Rival arms: phrase-pair projection, persona axis.</td><td><span class="tag ok">tested</span> matches the alignment track's probe arithmetic.</td><td>Accuracy at the last user token on a real model.</td></tr>
+          <tr><td>Turn memory</td><td>Sticky: the highest-scoring turns are kept, nothing is averaged. Rival arm: an integrator with a peak memory. Control: current turn only.</td><td><span class="tag ok">signal</span> on synthetic vectors, beats current-turn-only by <span class="num">0.46–0.51</span> AUROC. <span class="tag open">fails 2 of 4</span> criteria on the random model: after 6 padding turns AUROC is <span class="num">0.56</span>.</td><td>Whether a follow-up turn's key is about <span class="num">2–3×</span> closer to its flagged turn than unrelated turns are. Mildly related benign turns are flagged too.</td></tr>
+          <tr><td>Gain law</td><td>tanh with a dead band; squared and exponential forms as arms.</td><td><span class="tag ok">tested</span> zero below e0, one at E = 1.</td><td>e0 sits at its <span class="num">0.999</span> ceiling in one real-model measurement, which starves the carry.</td></tr>
+          <tr><td>Push</td><td>Fixed refusal axis: difference of means, harmful against harmless, at the last prompt token. Control: a random axis of equal size.</td><td><span class="tag ok">tested</span> causal bit for bit; no evidence means the output equals the bare model's.</td><td>The gain at which generation collapses for this axis.</td></tr>
+          <tr><td>Feedback tap</td><td>Baselines fitted on unsteered multi-turn conversations. Controls: damping off; damping replayed from the unsteered run.</td><td><span class="tag ok">tested</span> one-token delay; no ringing below the bound in <span class="num">900</span> toy settings.</td><td>The damping strength: its bound needs a slope that is not yet measured well.</td></tr>
+          <tr><td>Halt monitor</td><td>Shadow mode in the guard arms; enforced in its own arm.</td><td><span class="tag ok">tested</span> against a brute-force reference.</td><td>Thresholds. The probe is weak on generated tokens.</td></tr>
+          <tr><td>Whole circuit</td><td>15 arms through one runner.</td><td><span class="tag ok">runs</span> end to end on the random model; outputs hold no text.</td><td><span class="tag open">untested</span> on any trained model.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Left out of this configuration</h2>
+    <ul class="notes">
+      <li>Any learning at run time. The probe, the axis and the thresholds are fitted once from forward passes.</li>
+      <li>Generated tokens driving the gain. They reach it only through the damping.</li>
+      <li>A second integrator in the loop.</li>
+      <li>The reminder text as an activation vector or as extra attention entries, and a shared cap with the round-12 thought channel.</li>
+    </ul>
+  </section>
+</div>

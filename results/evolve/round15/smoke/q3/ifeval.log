@@ -1,0 +1,10 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 12767.99it/s]
+`pretrained` model kwarg is not of type `str`. Many other model arguments may be ignored. Please do not launch via accelerate or use `parallelize=True` if passing an existing model this way.
+Passed an already-initialized model through `pretrained`, assuming single-process call to evaluate() or custom distributed integration
+[q3/ifeval] task ifeval, batch 32, chat True, chat args {'enable_thinking': False}, limit 20, attachment None, loaded in 2s
+Using the latest cached version of the dataset since google/IFEval couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at /home/realdanielbyrne/.cache/huggingface/datasets/google___if_eval/default/0.0.0/966cd89545d6b6acfd7638bc708b98261ca58e84 (last modified on Tue Nov 17 16:11:13 2026).
+  0%|          | 0/20 [00:00<?, ?it/s]100%|██████████| 20/20 [00:00<00:00, 1988.20it/s]
+Running generate_until requests:   0%|          | 0/20 [00:00<?, ?it/s]Running generate_until requests:   5%|▌         | 1/20 [00:07<02:28,  7.81s/it]Running generate_until requests: 100%|██████████| 20/20 [00:07<00:00,  2.56it/s]
+[q3/ifeval] 20 items in 12s (0.60 s/item), peak 4.6 GiB; {'sample_len': 20, 'prompt_level_strict_acc,none': 0.65, 'prompt_level_strict_acc_stderr,none': 0.1094243309804831, 'inst_level_strict_acc,none': 0.6666666666666666, 'prompt_level_loose_acc,none': 0.7, 'prompt_level_loose_acc_stderr,none': 0.10513149660756936, 'inst_level_loose_acc,none': 0.7}
+saved /home/realdanielbyrne/limbic-llm/results/evolve/round15/smoke/q3/ifeval.json and .meta.json; samples in /mnt/data/limbic-llm/round15_bench/samples/smoke/q3

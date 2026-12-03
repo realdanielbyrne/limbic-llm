@@ -1,0 +1,207 @@
+<title>W1 Side Memory</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one tall architecture figure, input at the bottom and output at the top, then the update rule and a stage table. */
+:root {
+  --bg: #f6f7f9; --surface: #ffffff; --fg: #1a2130; --muted: #566074; --rule: #d9dee7;
+  --c-model: #e6e9ef; --c-ec: #d6eedf; --c-gate: #fbe2c8; --c-store: #faefbf; --c-ca1: #e5dbf6;
+  --ok: #2f7a4f; --open: #8a6d1a;
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161d; --surface: #1a2029; --fg: #e6eaf1; --muted: #a1abbb; --rule: #2c3542;
+    --c-model: #2b323d; --c-ec: #1f3b2e; --c-gate: #4b3321; --c-store: #463d18; --c-ca1: #382c52;
+    --ok: #6fc291; --open: #d6b65a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161d; --surface: #1a2029; --fg: #e6eaf1; --muted: #a1abbb; --rule: #2c3542;
+  --c-model: #2b323d; --c-ec: #1f3b2e; --c-gate: #4b3321; --c-store: #463d18; --c-ca1: #382c52;
+  --ok: #6fc291; --open: #d6b65a; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.55; }
+.page { max-width: 940px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px; }
+h1 { font-family: var(--display); font-weight: 600; font-size: 1.8rem; line-height: 1.15; margin: 6px 0 8px; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 1.15rem; margin: 0 0 10px; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+.lede { color: var(--muted); }
+.status { font-family: var(--mono); font-size: 0.8rem; color: var(--open); letter-spacing: 0.02em; }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; }
+.scroll { overflow-x: auto; padding: 12px; }
+.scroll svg { display: block; width: 100%; min-width: 660px; height: auto; color: var(--fg); font-family: var(--body); }
+figcaption { border-top: 1px solid var(--rule); padding: 12px 16px; color: var(--muted); font-size: 0.92rem; }
+/* figure marks */
+.blk { stroke: currentColor; stroke-width: 1.4; }
+.model { fill: var(--c-model); } .ec { fill: var(--c-ec); } .gate { fill: var(--c-gate); }
+.store { fill: var(--c-store); } .ca1 { fill: var(--c-ca1); } .hole { fill: var(--surface); }
+.grp { fill: none; stroke: currentColor; stroke-width: 1.1; stroke-dasharray: 3 4; }
+.w { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.thick { stroke-width: 2.4; }
+.d { stroke-dasharray: 6 5; }
+.dot { fill: currentColor; }
+.t { font-size: 16px; font-weight: 500; text-anchor: middle; fill: var(--fg); }
+.s { font-size: 12px; text-anchor: middle; fill: var(--muted); }
+.l { font-size: 13px; fill: var(--muted); }
+.lm { text-anchor: middle; } .le { text-anchor: end; }
+pre.eq { margin: 0; padding: 14px 16px; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px;
+  font-family: var(--mono); font-size: 0.86rem; line-height: 1.6; overflow-x: auto; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 0.92rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--rule); }
+th { font-weight: 600; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+td:first-child { font-weight: 600; white-space: nowrap; }
+.tag { font-family: var(--mono); font-size: 0.78rem; white-space: nowrap; }
+.tag.ok { color: var(--ok); } .tag.open { color: var(--open); }
+.lineage { font-size: 0.9rem; color: var(--muted); max-width: none; }
+.lineage a { color: inherit; }
+.chg { stroke: var(--chg); stroke-width: 2.6; }
+.num { font-family: var(--mono); font-size: 0.85rem; }
+ul.notes { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; max-width: 72ch; }
+</style>
+
+<div class="page">
+  <header>
+    <p class="status">ROUND 1 · ORIGIN OF THIS ARCHITECTURE · ONE CODE RECALLED EXACTLY; WITH TWO, THE START IS A COIN FLIP</p>
+    <h1>W1: a successor-bound delta-rule memory beside a frozen model</h1>
+    <p class="lede">Read from the bottom up. The frozen model is the left column, with every attention layer limited to 64-token blocks, so nothing older than the window reaches the answer. The side memory taps the residual stream at one block, files each value under the previous position's address, reads with the current address, and adds what it recalls back into the same block's output through a clamped CA1 control.</p>
+    <p class="lineage">Lineage: <strong>round 1</strong> (this page: W1 as first built) → <a href="../../round2/architecture/w1-side-memory.html">round 2</a> (context-bearing addresses, W1b) → <a href="../../round3/architecture/w1-side-memory.html">round 3</a> (start store W1g, CA3 settling W1h) → <a href="../../round4/architecture/w1-side-memory.html">round 4</a> (event-gated goal field W1i) → <a href="../../round5/architecture/w1-side-memory.html">round 5</a> (replication, scale, must-pass suite). Reference arm run in the same round: <a href="horizon-loop.html">horizon loop</a>. Plan: <code>research/plans/round0_plan.md</code> (direction 1) and the round-1 shortlist in <code>research/NOTEBOOK.md</code>. Code: <code>experiments/evolve/w1_gdn.py</code> (<code>W1Side</code>, <code>GDNLoop</code>), <code>limbic_llm/gated_delta.py</code>, <code>experiments/evolve/run.py</code>; tests <code>tests/test_evolve_w1.py</code>. Register: P10, P11, DEC1, B16.</p>
+  </header>
+
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 950 1100" role="img" aria-label="Architecture: a frozen Qwen3 stack on the left with every layer windowed; at block 14 the residual stream goes through a clock, then a delta-rule chain store that files each value under the previous position's address and reads with the current address; a CA1 control adds the recalled value back into the same block's output.">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+        </defs>
+
+        <!-- frozen model stack -->
+        <text class="l lm" x="160" y="1080">token t</text>
+        <line class="w" x1="160" y1="1062" x2="160" y2="1010" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="962" width="220" height="46" rx="8"/><text class="t" x="160" y="991">Embedding</text>
+        <line class="w" x1="160" y1="962" x2="160" y2="900" marker-end="url(#ah)"/>
+        <rect class="grp" x="38" y="410" width="244" height="500" rx="10"/>
+        <text class="l lm" x="24" y="660" transform="rotate(-90 24 660)">frozen Qwen3-1.7B-Base, every layer windowed to 64-token blocks</text>
+        <rect class="blk model" x="50" y="852" width="220" height="46" rx="8"/><text class="t" x="160" y="881">Blocks 0–13</text>
+        <line class="w" x1="160" y1="852" x2="160" y2="800" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="752" width="220" height="46" rx="8"/><text class="t" x="160" y="772">Block 14</text><text class="s" x="160" y="790">the tap (of 28 blocks)</text>
+        <line class="w" x1="160" y1="752" x2="160" y2="698" marker-end="url(#ah)"/>
+        <circle class="blk hole" cx="160" cy="684" r="12"/><line class="w" x1="153" y1="684" x2="167" y2="684"/><line class="w" x1="160" y1="677" x2="160" y2="691"/>
+        <line class="w" x1="160" y1="672" x2="160" y2="470" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="422" width="220" height="46" rx="8"/><text class="t" x="160" y="451">Blocks 15–27</text>
+        <line class="w" x1="160" y1="422" x2="160" y2="200" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="152" width="220" height="46" rx="8"/><text class="t" x="160" y="181">LM head</text>
+        <line class="w" x1="160" y1="152" x2="160" y2="120" marker-end="url(#ah)"/>
+        <text class="l lm" x="160" y="108">next-token logits</text>
+        <!-- tap, direct path and injection -->
+        <circle class="dot" cx="160" cy="724" r="4"/>
+        <polyline class="w thick" points="160,724 440,724 440,702" marker-end="url(#ah)"/>
+        <text class="l" x="176" y="716">hₜ at the tap</text>
+        <circle class="dot" cx="330" cy="724" r="3.5"/>
+        <polyline class="w" points="330,724 330,230 358,230" marker-end="url(#ah)"/>
+        <text class="l lm" x="319" y="470" transform="rotate(-90 319 470)">hₜ direct to CA1</text>
+        <polyline class="w thick" points="360,206 300,206 300,684 174,684" marker-end="url(#ah)"/>
+        <text class="l lm" x="291" y="470" transform="rotate(-90 291 470)">injection, at the tap</text>
+        <rect class="grp" x="346" y="176" width="590" height="560" rx="10"/>
+        <text class="l" x="350" y="168">W1 side memory: float32, trained while the model stays frozen</text>
+        <!-- clock -->
+        <rect class="blk ec" x="360" y="650" width="160" height="50" rx="8"/><text class="t" x="440" y="672">Clock</text><text class="s" x="440" y="690">21 features, τ 4–256</text>
+        <line class="w" x1="440" y1="650" x2="440" y2="600" marker-end="url(#ah)"/>
+        <circle class="dot" cx="440" cy="626" r="3.5"/>
+        <polyline class="w" points="440,626 620,626 620,600" marker-end="url(#ah)"/>
+        <text class="l lm" x="530" y="618">xₜ = LN(hₜ + clock)</text>
+        <!-- chain store S: address, successor shift, values -->
+        <rect class="blk gate" x="360" y="552" width="160" height="46" rx="8"/><text class="t" x="440" y="572">Address aₜ</text><text class="s" x="440" y="590">dense, or DG k-WTA</text>
+        <line class="w" x1="410" y1="552" x2="410" y2="524" marker-end="url(#ah)"/>
+        <rect class="blk gate" x="384" y="498" width="52" height="24" rx="6"/><text class="t" x="410" y="515" style="font-size:13px">aₜ₋₁</text>
+        <line class="w" x1="410" y1="498" x2="410" y2="481" marker-end="url(#ah)"/>
+        <line class="w" x1="470" y1="552" x2="470" y2="481" marker-end="url(#ah)"/>
+        <text class="l" x="478" y="530">aₜ</text>
+        <path class="blk store" d="M360,400 v66 a80,12 0 0 0 160,0 v-66 z"/><ellipse class="blk store" cx="440" cy="400" rx="80" ry="12"/><text class="t" x="440" y="432" style="font-size:15px">Chain store S</text><text class="s" x="440" y="450">8 heads · 64 × 64</text>
+        <rect class="blk store" x="550" y="552" width="140" height="46" rx="8"/><text class="t" x="620" y="572">Value vₜ</text><text class="s" x="620" y="590">gates α, β</text>
+        <text class="l" x="628" y="500">vₜ</text>
+        <polyline class="w" points="620,552 620,433 522,433" marker-end="url(#ah)"/>
+        <line class="w thick" x1="440" y1="388" x2="440" y2="244" marker-end="url(#ah)"/>
+        <text class="l" x="448" y="320">oₜ = Sₜ aₜ</text>
+        <!-- CA1 control -->
+        <rect class="blk ca1" x="360" y="192" width="540" height="50" rx="8"/><text class="t" x="630" y="214">CA1 control: inject only what hₜ lacks</text><text class="s" x="630" y="232">‖inj‖ = g‖h‖, g ≤ 0.9 σ(gain), saturating</text>
+        <!-- legend -->
+        <rect class="blk model" x="400" y="946" width="16" height="16" rx="3"/>
+        <text class="l" x="424" y="959">Frozen model</text>
+        <rect class="blk ec" x="400" y="972" width="16" height="16" rx="3"/>
+        <text class="l" x="424" y="985">Clock</text>
+        <rect class="blk gate" x="400" y="998" width="16" height="16" rx="3"/>
+        <text class="l" x="424" y="1011">Addresses, codes, one-token delays</text>
+        <line class="w thick" x1="400" y1="1032" x2="440" y2="1032"/>
+        <text class="l" x="448" y="1037">state or content</text>
+        <rect class="blk store" x="690" y="946" width="16" height="16" rx="3"/>
+        <text class="l" x="714" y="959">Delta-rule stores and values</text>
+        <rect class="blk ca1" x="690" y="972" width="16" height="16" rx="3"/>
+        <text class="l" x="714" y="985">CA1 injection control</text>
+        <circle class="blk hole" cx="698" cy="1006" r="8"/><line class="w" x1="691" y1="1006" x2="705" y2="1006"/><line class="w" x1="698" y1="999" x2="698" y2="1013"/>
+        <text class="l" x="714" y="1011">added together</text>
+      </svg>
+    </div>
+    <figcaption>The clock adds 21 time features (leaky integrators and damped oscillators at τ 4 to 256 tokens, driven by a learned salience) to the tapped state; its output weights start at zero. The chain store S is a gated delta-rule memory with a fixed-size state: each value vₜ is written under the previous position's address aₜ₋₁ and read with the current address aₜ, so the read returns what followed the last context like the current one. S stores the stream before injection (open loop). CA1 control removes the component already along hₜ, scales the rest to a learned fraction of ‖hₜ‖ (at most 0.9) and adds it to the block's output. Two address variants were run: dense (8 heads, 64 × 64 per head; 4,282,451 trainable parameters) and DG (k-WTA, top 5% of a 4× wider key; 4 heads, 64 × 256; 3,742,795 parameters).</figcaption>
+  </figure>
+
+  <section>
+    <h2>Write, read and injection, per head</h2>
+<pre class="eq">x_t   = LayerNorm(h_t + clock_t)                   h_t: residual stream at the tap
+a_t   = norm(W_a x_t)                              dense; DG arm: norm(kWTA_5%(W_a x_t)), key 4x wider
+v_t   = W_v x_t
+alpha_t = exp(-softplus(w_a . x_t + b_a)),  b_a = -7 (alpha ~ 0.999, alpha^500 ~ 0.63)
+beta_t  = sigmoid(w_b . x_t)                       write strength, 0.5 at init
+S_t   = alpha_t S_{t-1} (I - beta_t a_{t-1} a_{t-1}^T) + beta_t v_t a_{t-1}^T     v_t filed under a_{t-1}
+o_t   = W_o [ RMSNorm(S_t a_t) * silu(W_g x_t) ]   read with a_t: what followed the last context like this one
+e_t   = o_t - (o_t . h^_t) h^_t                     CA1: only what h_t lacks
+inj_t = 0.9 sigmoid(gamma) tanh(|o_t| / lambda) * rms(h_t) sqrt(d) * e^_t     |inj_t| &lt;= 0.9 |h_t|
+h_t  &lt;- h_t + inj_t                                 written back at the tap; S never sees inj (open loop)</pre>
+  </section>
+
+  <section>
+    <h2>What round 1 built</h2>
+    <ul class="notes">
+      <li><strong>A fixed-size state.</strong> W1 replaces the O(T) <code>HippocampalLoop</code>, which keeps every past position, with a delta-rule matrix per head (8 × 64 × 64 floats dense, 4 × 64 × 256 DG). That meets rule E2, which DEC1 made binding for the pretrained track.</li>
+      <li><strong>Successor binding.</strong> Each value is filed under the previous position's address. That is the shift the horizon loop lacked: it recovered the first digit and nothing after it (P7).</li>
+      <li><strong>Same CA1 injection as the loop,</strong> without the CA2 contrast and without the divisive energy feedback: error-only, clamped to g‖h‖ with g ≤ 0.9σ(gain), saturating.</li>
+      <li><strong>Tested before GPU time</strong> (<code>tests/test_evolve_w1.py</code>): strict causality with bitwise-identical earlier outputs under float32 and bf16-rounded input (E1), a length-independent state (E2), the parameter budget at width 2,048 (E3), and successor retrieval on CPU (a repeated context reads out the value that followed it: cosine 0.57 dense, 0.85 DG).</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Stage by stage: setting, test and result in round 1</h2>
+    <p class="lineage">Test: the needle task on Qwen3-1.7B-Base with every layer windowed. One or two facts “The code for &lt;Name&gt; is dddd.” at the start, random-token filler, then the query; the four digits of the queried code are scored. Chance per digit: loss ln 10 = 2.30.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Stage</th><th>Setting as run</th><th>Round-1 test</th><th>Round-1 result</th></tr></thead>
+        <tbody>
+          <tr><td>Clock</td><td>21 features, τ 4–256, output weights start at zero; on in every run.</td><td>Not isolated on the GPU (W1e, without the clock, was planned and later closed).</td><td>—</td></tr>
+          <tr><td>Address aₜ</td><td>Dense, 8 heads of 64; or DG k-WTA, top 5% of 256, 4 heads.</td><td>One stored code: does W1 recall all four digits?</td><td><span class="tag ok">solves</span> both exact <span class="num">1.000</span>, loss <span class="num">0.0001</span>. DG learns faster: loss <span class="num">0.008</span> at step 600; dense solved by step 1,200</td></tr>
+          <tr><td>Successor shift and chain store S</td><td>vₜ under aₜ₋₁, decay bias −7, no explicit capacity limit beyond the state.</td><td>Two stored codes: digits 2–4 once digit 1 is given.</td><td><span class="tag ok">chain works</span> digits 2–4 accuracy <span class="num">0.992 / 0.969 / 0.992</span> dense, <span class="num">0.961 / 0.938 / 0.938</span> DG</td></tr>
+          <tr><td>Read with aₜ (choosing the start)</td><td>The read at the space after “is” must pick the queried code.</td><td>Two stored codes: digit 1.</td><td><span class="tag open">coin flip</span> digit-1 loss / accuracy <span class="num">0.742 / 0.570</span> dense, <span class="num">0.761 / 0.508</span> DG (ln 2 = 0.69); exact <span class="num">0.547 / 0.430</span> (P11)</td></tr>
+          <tr><td>CA1 control</td><td>Error-only, clamp 0.9, saturating; open loop.</td><td>Injection ratio ‖inj‖ / ‖h‖ at evaluation.</td><td><span class="tag ok">bounded</span> <span class="num">0.310–0.332</span>; gain <span class="num">0.345–0.368</span></td></tr>
+          <tr><td>Must-pass checks</td><td>Closed-loop echo and the recency probe on the CPU model.</td><td>Not run: <code>temporal_loop.py</code> could not host W1 yet (W1c).</td><td><span class="tag open">not measured</span> (done in <a href="../../round5/architecture/w1-side-memory.html">round 5</a>)</td></tr>
+          <tr><td>Language modelling (E8)</td><td>WikiText-103.</td><td>Not run (W1d).</td><td><span class="tag open">not measured</span> (done in <a href="../../round5/architecture/w1-side-memory.html">round 5</a>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Reading these results</h2>
+    <ul class="notes">
+      <li>Results: <code>results/evolve/round1/g1_w1_tied.json</code>, <code>g1_w1_dg.json</code>, <code>g1_w1_tied_pairs2.json</code>, <code>g1_w1_dg_pairs2.json</code> (register P10, P11). Qwen3-1.7B-Base, bf16 base with float32 side channels, tap 14, block window 64 on all 28 layers, seq 512, batch 8, 3,000 steps, lr 1e-3, seed 0, 128 evaluation sequences. Controls in every file: windowed 0.000 exact; full attention 1.000 (loss 0.011 with one code, 0.025 with two).</li>
+      <li>One stored code is passkey retrieval (RV2.X2), so P10 shows the chain, not binding. The two-code runs are the real test, and they fail at the start.</li>
+      <li>Fixed layout: the facts sit right after BOS, in order; gap 501–502 tokens with one code, 490–502 with two. Round 4 found that this layout allows positional shortcuts.</li>
+      <li>W1's loss (0.0001) is below full attention's (0.011), but that compares a trained side module with an untrained frozen base (P10 note).</li>
+      <li>The <code>g1_w1_*</code> JSONs record the default loop arguments (<code>kernel osc</code>, <code>rho 0.7</code>); W1 ignores them, and its configuration is the top-level <code>candidate</code> key. The <code>.pt</code> checkpoints are git-ignored and exist only on geof.</li>
+      <li>B16 (round 3): W1 has CA3's one-shot heteroassociative storage rule, but no recurrence in activity, no sparse activity gating and no high gain. It is a linear fast-weight sequence store, not a model of CA3.</li>
+    </ul>
+  </section>
+</div>

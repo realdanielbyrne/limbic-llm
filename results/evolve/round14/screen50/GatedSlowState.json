@@ -1,0 +1,868 @@
+{
+ "args": {
+  "cmd": "score",
+  "candidate": "candidates14:GatedSlowState",
+  "params": [],
+  "tests": "t3",
+  "split": "dev",
+  "n": null,
+  "cache_dir": "/mnt/data/limbic-llm/round14_cache/rg2b",
+  "archive": "results/evolve/round14/archive.jsonl",
+  "parent": "ContextTag",
+  "hypothesis": null,
+  "timestamp": "2026-11-13T22:39Z",
+  "out": "results/evolve/round14/screen50/GatedSlowState.json",
+  "boot": 2000,
+  "seed": 0,
+  "leak_items": 3,
+  "no_baselines": false
+ },
+ "tests": {
+  "t3": {
+   "n_items": 50,
+   "rows": {
+    "random": {
+     "role": "chance",
+     "params": {},
+     "metrics": {
+      "all": {
+       "top1": {
+        "mean": 0.22,
+        "lo": 0.12,
+        "hi": 0.34,
+        "n": 50
+       },
+       "disc": {
+        "mean": -0.1033333333333333,
+        "lo": -0.24999999999999997,
+        "hi": 0.08000000000000002,
+        "n": 50
+       }
+      }
+     }
+    },
+    "position_only": {
+     "role": "baseline",
+     "params": {},
+     "metrics": {
+      "all": {
+       "top1": {
+        "mean": 0.38,
+        "lo": 0.26,
+        "hi": 0.52,
+        "n": 50
+       },
+       "disc": {
+        "mean": 0.1366666666666667,
+        "lo": -0.03999999999999998,
+        "hi": 0.33,
+        "n": 50
+       }
+      }
+     }
+    },
+    "retriever": {
+     "role": "baseline",
+     "params": {},
+     "metrics": {
+      "all": {
+       "top1": {
+        "mean": 0.3,
+        "lo": 0.18,
+        "hi": 0.42,
+        "n": 50
+       },
+       "disc": {
+        "mean": 0.01000000000000004,
+        "lo": -0.16333333333333333,
+        "hi": 0.19333333333333333,
+        "n": 50
+       }
+      }
+     }
+    },
+    "window_retriever": {
+     "role": "baseline",
+     "params": {},
+     "metrics": {
+      "all": {
+       "top1": {
+        "mean": 0.24,
+        "lo": 0.14,
+        "hi": 0.36,
+        "n": 50
+       },
+       "disc": {
+        "mean": -0.0733333333333333,
+        "lo": -0.23,
+        "hi": 0.10000000000000002,
+        "n": 50
+       }
+      }
+     }
+    },
+    "scene_hop": {
+     "role": "baseline",
+     "params": {},
+     "metrics": {
+      "all": {
+       "top1": {
+        "mean": 0.56,
+        "lo": 0.42,
+        "hi": 0.7,
+        "n": 50
+       },
+       "disc": {
+        "mean": 0.3866666666666667,
+        "lo": 0.18666666666666668,
+        "hi": 0.5734166666666664,
+        "n": 50
+       }
+      }
+     }
+    },
+    "neighbours": {
+     "role": "baseline",
+     "params": {
+      "m": 1
+     },
+     "metrics": {
+      "all": {
+       "top1": {
+        "mean": 0.3,
+        "lo": 0.18,
+        "hi": 0.42,
+        "n": 50
+       },
+       "disc": {
+        "mean": 0.01000000000000004,
+        "lo": -0.16333333333333333,
+        "hi": 0.19333333333333333,
+        "n": 50
+       }
+      }
+     }
+    },
+    "bm25": {
+     "role": "baseline",
+     "params": {},
+     "metrics": {
+      "all": {
+       "top1": {
+        "mean": 0.24,
+        "lo": 0.12,
+        "hi": 0.36,
+        "n": 50
+       },
+       "disc": {
+        "mean": -0.08333333333333331,
+        "lo": -0.24,
+        "hi": 0.09000000000000004,
+        "n": 50
+       }
+      }
+     }
+    },
+    "lexical": {
+     "role": "baseline",
+     "params": {},
+     "metrics": {
+      "all": {
+       "top1": {
+        "mean": 0.26,
+        "lo": 0.14,
+        "hi": 0.38,
+        "n": 50
+       },
+       "disc": {
+        "mean": -0.05666666666666665,
+        "lo": -0.22008333333333333,
+        "hi": 0.12333333333333335,
+        "n": 50
+       }
+      }
+     }
+    },
+    "scene_tag": {
+     "role": "baseline",
+     "params": {
+      "mode": "gap",
+      "th": 0.5
+     },
+     "metrics": {
+      "all": {
+       "top1": {
+        "mean": 0.58,
+        "lo": 0.44,
+        "hi": 0.72,
+        "n": 50
+       },
+       "disc": {
+        "mean": 0.41333333333333333,
+        "lo": 0.21658333333333332,
+        "hi": 0.5967499999999996,
+        "n": 50
+       }
+      }
+     }
+    },
+    "scene_tag_oracle": {
+     "role": "reference",
+     "params": {},
+     "metrics": {
+      "all": {
+       "top1": {
+        "mean": 0.98,
+        "lo": 0.94,
+        "hi": 1.0,
+        "n": 50
+       },
+       "disc": {
+        "mean": 0.9733333333333334,
+        "lo": 0.92,
+        "hi": 1.0,
+        "n": 50
+       }
+      }
+     }
+    },
+    "scene_tag_surprisal": {
+     "role": "baseline",
+     "params": {
+      "mode": "quant",
+      "th": 0.8
+     },
+     "metrics": {
+      "all": {
+       "top1": {
+        "mean": 0.36,
+        "lo": 0.22,
+        "hi": 0.5,
+        "n": 50
+       },
+       "disc": {
+        "mean": 0.09333333333333335,
+        "lo": -0.09333333333333331,
+        "hi": 0.2900833333333329,
+        "n": 50
+       }
+      }
+     }
+    },
+    "scene_tag_rarity": {
+     "role": "baseline",
+     "params": {
+      "mode": "z",
+      "th": 0.8
+     },
+     "metrics": {
+      "all": {
+       "top1": {
+        "mean": 0.32,
+        "lo": 0.2,
+        "hi": 0.46,
+        "n": 50
+       },
+       "disc": {
+        "mean": 0.03666666666666669,
+        "lo": -0.14,
+        "hi": 0.22333333333333333,
+        "n": 50
+       }
+      }
+     }
+    },
+    "scene_tag_rglru": {
+     "role": "baseline",
+     "params": {
+      "mode": "z",
+      "th": 0.9
+     },
+     "metrics": {
+      "all": {
+       "top1": {
+        "mean": 0.62,
+        "lo": 0.48,
+        "hi": 0.7404999999999973,
+        "n": 50
+       },
+       "disc": {
+        "mean": 0.46666666666666673,
+        "lo": 0.2666666666666667,
+        "hi": 0.6467499999999996,
+        "n": 50
+       }
+      }
+     }
+    },
+    "GatedSlowState": {
+     "role": "candidate",
+     "params": {
+      "block": 20,
+      "cue": "qpool",
+      "tau": 16,
+      "tau_s": 4.0,
+      "th": 0.95
+     },
+     "metrics": {
+      "all": {
+       "top1": {
+        "mean": 0.46,
+        "lo": 0.32,
+        "hi": 0.6,
+        "n": 50
+       },
+       "disc": {
+        "mean": 0.24,
+        "lo": 0.043333333333333356,
+        "hi": 0.43333333333333335,
+        "n": 50
+       }
+      }
+     }
+    },
+    "oracle": {
+     "role": "oracle",
+     "params": {},
+     "metrics": {
+      "all": {
+       "top1": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 50
+       },
+       "disc": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 50
+       }
+      }
+     }
+    }
+   },
+   "leaks": {
+    "random": {
+     "ok": true,
+     "failures": [],
+     "n_failures": 0
+    },
+    "position_only": {
+     "ok": true,
+     "failures": [],
+     "n_failures": 0
+    },
+    "retriever": {
+     "ok": true,
+     "failures": [],
+     "n_failures": 0
+    },
+    "window_retriever": {
+     "ok": true,
+     "failures": [],
+     "n_failures": 0
+    },
+    "scene_hop": {
+     "ok": true,
+     "failures": [],
+     "n_failures": 0
+    },
+    "neighbours": {
+     "ok": true,
+     "failures": [],
+     "n_failures": 0
+    },
+    "bm25": {
+     "ok": true,
+     "failures": [],
+     "n_failures": 0
+    },
+    "lexical": {
+     "ok": true,
+     "failures": [],
+     "n_failures": 0
+    },
+    "scene_tag": {
+     "ok": true,
+     "failures": [],
+     "n_failures": 0
+    },
+    "scene_tag_oracle": {
+     "ok": true,
+     "failures": [],
+     "n_failures": 0
+    },
+    "scene_tag_surprisal": {
+     "ok": true,
+     "failures": [],
+     "n_failures": 0
+    },
+    "scene_tag_rarity": {
+     "ok": true,
+     "failures": [],
+     "n_failures": 0
+    },
+    "scene_tag_rglru": {
+     "ok": true,
+     "failures": [],
+     "n_failures": 0
+    },
+    "GatedSlowState": {
+     "ok": true,
+     "failures": [],
+     "n_failures": 0
+    }
+   },
+   "fits": {
+    "random": {
+     "params": {},
+     "objective": null,
+     "grid_size": 0,
+     "how": "fixed"
+    },
+    "position_only": {
+     "params": {},
+     "objective": null,
+     "grid_size": 0,
+     "how": "fixed"
+    },
+    "retriever": {
+     "params": {},
+     "objective": null,
+     "grid_size": 0,
+     "how": "fixed"
+    },
+    "window_retriever": {
+     "params": {},
+     "objective": null,
+     "grid_size": 0,
+     "how": "fixed"
+    },
+    "scene_hop": {
+     "params": {},
+     "objective": null,
+     "grid_size": 0,
+     "how": "fixed"
+    },
+    "neighbours": {
+     "params": {
+      "m": 1
+     },
+     "objective": 0.3,
+     "grid_size": 3,
+     "how": "grid"
+    },
+    "bm25": {
+     "params": {},
+     "objective": null,
+     "grid_size": 0,
+     "how": "fixed"
+    },
+    "lexical": {
+     "params": {},
+     "objective": null,
+     "grid_size": 0,
+     "how": "fixed"
+    },
+    "scene_tag": {
+     "params": {
+      "mode": "gap",
+      "th": 0.5
+     },
+     "objective": 0.58,
+     "grid_size": 8,
+     "how": "grid"
+    },
+    "scene_tag_oracle": {
+     "params": {},
+     "objective": null,
+     "grid_size": 0,
+     "how": "fixed"
+    },
+    "scene_tag_surprisal": {
+     "params": {
+      "mode": "quant",
+      "th": 0.8
+     },
+     "objective": 0.36,
+     "grid_size": 8,
+     "how": "grid"
+    },
+    "scene_tag_rarity": {
+     "params": {
+      "mode": "z",
+      "th": 0.8
+     },
+     "objective": 0.32,
+     "grid_size": 8,
+     "how": "grid"
+    },
+    "scene_tag_rglru": {
+     "params": {
+      "mode": "z",
+      "th": 0.9
+     },
+     "objective": 0.62,
+     "grid_size": 8,
+     "how": "grid"
+    },
+    "GatedSlowState": {
+     "params": {
+      "block": 20,
+      "cue": "qpool",
+      "tau": 16,
+      "tau_s": 4.0,
+      "th": 0.95
+     },
+     "objective": 0.46,
+     "grid_size": 48,
+     "how": "grid"
+    }
+   },
+   "primary": {
+    "all/top1": {
+     "best_baseline": "scene_tag_rglru",
+     "best_baseline_value": {
+      "mean": 0.62,
+      "lo": 0.48,
+      "hi": 0.7404999999999973,
+      "n": 50
+     },
+     "candidate_value": {
+      "mean": 0.46,
+      "lo": 0.32,
+      "hi": 0.6,
+      "n": 50
+     },
+     "gain": {
+      "mean": -0.16,
+      "lo": -0.34,
+      "hi": 0.04,
+      "n": 50
+     },
+     "verdict": "below",
+     "by_meta": {
+      "candidate": {
+       "attr": {
+        "1": {
+         "n": 50,
+         "mean": 0.46
+        }
+       },
+       "d_target": {
+        "q1": {
+         "n": 13,
+         "mean": 0.6153846153846154
+        },
+        "q2": {
+         "n": 12,
+         "mean": 0.6666666666666666
+        },
+        "q3": {
+         "n": 12,
+         "mean": 0.25
+        },
+        "q4": {
+         "n": 13,
+         "mean": 0.3076923076923077
+        }
+       },
+       "dist": {
+        "q1": {
+         "n": 13,
+         "mean": 0.23076923076923078
+        },
+        "q2": {
+         "n": 12,
+         "mean": 0.6666666666666666
+        },
+        "q3": {
+         "n": 12,
+         "mean": 0.4166666666666667
+        },
+        "q4": {
+         "n": 13,
+         "mean": 0.5384615384615384
+        }
+       },
+       "dist_first_set": {
+        "q1": {
+         "n": 13,
+         "mean": 0.3076923076923077
+        },
+        "q2": {
+         "n": 12,
+         "mean": 0.25
+        },
+        "q3": {
+         "n": 12,
+         "mean": 0.6666666666666666
+        },
+        "q4": {
+         "n": 13,
+         "mean": 0.6153846153846154
+        }
+       },
+       "format": {
+        "call": {
+         "n": 12,
+         "mean": 0.4166666666666667
+        },
+        "d4": {
+         "n": 14,
+         "mean": 0.5
+        },
+        "date": {
+         "n": 12,
+         "mean": 0.5
+        },
+        "price": {
+         "n": 12,
+         "mean": 0.4166666666666667
+        }
+       },
+       "n_reentries": {
+        "1": {
+         "n": 42,
+         "mean": 0.5238095238095238
+        },
+        "2": {
+         "n": 8,
+         "mean": 0.125
+        }
+       },
+       "n_scenes": {
+        "3": {
+         "n": 25,
+         "mean": 0.52
+        },
+        "4": {
+         "n": 25,
+         "mean": 0.4
+        }
+       },
+       "n_visits": {
+        "6": {
+         "n": 9,
+         "mean": 0.5555555555555556
+        },
+        "7": {
+         "n": 16,
+         "mean": 0.5
+        },
+        "8": {
+         "n": 15,
+         "mean": 0.4666666666666667
+        },
+        "9": {
+         "n": 10,
+         "mean": 0.3
+        }
+       },
+       "other_scene_between": {
+        "False": {
+         "n": 33,
+         "mean": 0.36363636363636365
+        },
+        "True": {
+         "n": 17,
+         "mean": 0.6470588235294118
+        }
+       },
+       "revisit": {
+        "False": {
+         "n": 33,
+         "mean": 0.36363636363636365
+        },
+        "True": {
+         "n": 17,
+         "mean": 0.6470588235294118
+        }
+       },
+       "stmt_len": {
+        "10": {
+         "n": 12,
+         "mean": 0.4166666666666667
+        },
+        "11": {
+         "n": 12,
+         "mean": 0.5
+        },
+        "12": {
+         "n": 14,
+         "mean": 0.5
+        },
+        "13": {
+         "n": 12,
+         "mean": 0.4166666666666667
+        }
+       }
+      },
+      "best_baseline": {
+       "attr": {
+        "1": {
+         "n": 50,
+         "mean": 0.62
+        }
+       },
+       "d_target": {
+        "q1": {
+         "n": 13,
+         "mean": 0.5384615384615384
+        },
+        "q2": {
+         "n": 12,
+         "mean": 0.8333333333333334
+        },
+        "q3": {
+         "n": 12,
+         "mean": 0.5
+        },
+        "q4": {
+         "n": 13,
+         "mean": 0.6153846153846154
+        }
+       },
+       "dist": {
+        "q1": {
+         "n": 13,
+         "mean": 0.6153846153846154
+        },
+        "q2": {
+         "n": 12,
+         "mean": 0.6666666666666666
+        },
+        "q3": {
+         "n": 12,
+         "mean": 0.6666666666666666
+        },
+        "q4": {
+         "n": 13,
+         "mean": 0.5384615384615384
+        }
+       },
+       "dist_first_set": {
+        "q1": {
+         "n": 13,
+         "mean": 0.5384615384615384
+        },
+        "q2": {
+         "n": 12,
+         "mean": 0.75
+        },
+        "q3": {
+         "n": 12,
+         "mean": 0.5833333333333334
+        },
+        "q4": {
+         "n": 13,
+         "mean": 0.6153846153846154
+        }
+       },
+       "format": {
+        "call": {
+         "n": 12,
+         "mean": 0.6666666666666666
+        },
+        "d4": {
+         "n": 14,
+         "mean": 0.42857142857142855
+        },
+        "date": {
+         "n": 12,
+         "mean": 0.5833333333333334
+        },
+        "price": {
+         "n": 12,
+         "mean": 0.8333333333333334
+        }
+       },
+       "n_reentries": {
+        "1": {
+         "n": 42,
+         "mean": 0.5952380952380952
+        },
+        "2": {
+         "n": 8,
+         "mean": 0.75
+        }
+       },
+       "n_scenes": {
+        "3": {
+         "n": 25,
+         "mean": 0.68
+        },
+        "4": {
+         "n": 25,
+         "mean": 0.56
+        }
+       },
+       "n_visits": {
+        "6": {
+         "n": 9,
+         "mean": 0.6666666666666666
+        },
+        "7": {
+         "n": 16,
+         "mean": 0.6875
+        },
+        "8": {
+         "n": 15,
+         "mean": 0.5333333333333333
+        },
+        "9": {
+         "n": 10,
+         "mean": 0.6
+        }
+       },
+       "other_scene_between": {
+        "False": {
+         "n": 33,
+         "mean": 0.6060606060606061
+        },
+        "True": {
+         "n": 17,
+         "mean": 0.6470588235294118
+        }
+       },
+       "revisit": {
+        "False": {
+         "n": 33,
+         "mean": 0.6060606060606061
+        },
+        "True": {
+         "n": 17,
+         "mean": 0.6470588235294118
+        }
+       },
+       "stmt_len": {
+        "10": {
+         "n": 12,
+         "mean": 0.6666666666666666
+        },
+        "11": {
+         "n": 12,
+         "mean": 0.5833333333333334
+        },
+        "12": {
+         "n": 14,
+         "mean": 0.42857142857142855
+        },
+        "13": {
+         "n": 12,
+         "mean": 0.8333333333333334
+        }
+       }
+      }
+     }
+    }
+   },
+   "ceiling": {
+    "all/top1": 1.0
+   },
+   "seconds": 41.627596855163574,
+   "candidate": "GatedSlowState"
+  }
+ }
+}

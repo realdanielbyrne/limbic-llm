@@ -1,0 +1,42 @@
+[bfcl] q3_r12: handler Qwen/Qwen3-1.7B, local path /home/realdanielbyrne/.cache/huggingface/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e, categories ['simple_python', 'simple_java', 'simple_javascript', 'multiple', 'parallel', 'parallel_multiple', 'irrelevance', 'live_simple', 'live_multiple', 'live_parallel', 'live_parallel_multiple', 'live_irrelevance', 'live_relevance'], max batch 16, think-off completions True, temperature 0.0, project /mnt/data/limbic-llm/round15_bench/bfcl/smoke/q3_r12
+[bfcl] /home/realdanielbyrne/limbic-data/venvs/bfcl/bin/bfcl generate --model Qwen/Qwen3-1.7B --test-category simple_python,simple_java,simple_javascript,multiple,parallel,parallel_multiple,irrelevance,live_simple,live_multiple,live_parallel,live_parallel_multiple,live_irrelevance,live_relevance --skip-server-setup --num-threads 16 --temperature 0.0 --local-model-path /home/realdanielbyrne/.cache/huggingface/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e --allow-overwrite --run-ids
+Generating results for ['Qwen/Qwen3-1.7B']
+Running specific test cases. Ignoring `--test-category` argument.
+Max context length: 40960
+server is ready!
+Generating results for Qwen/Qwen3-1.7B:   0%|          | 0/252 [00:00<?, ?it/s]Generating results for Qwen/Qwen3-1.7B:   0%|          | 1/252 [00:01<04:59,  1.19s/it]Generating results for Qwen/Qwen3-1.7B:   7%|▋         | 17/252 [00:03<00:45,  5.17it/s]Generating results for Qwen/Qwen3-1.7B:  13%|█▎        | 33/252 [00:04<00:31,  7.04it/s]Generating results for Qwen/Qwen3-1.7B:  19%|█▉        | 49/252 [00:07<00:29,  6.94it/s]Generating results for Qwen/Qwen3-1.7B:  26%|██▌       | 65/252 [00:12<00:38,  4.90it/s]Generating results for Qwen/Qwen3-1.7B:  32%|███▏      | 81/252 [00:17<00:37,  4.50it/s]Generating results for Qwen/Qwen3-1.7B:  38%|███▊      | 97/252 [00:22<00:37,  4.11it/s]Generating results for Qwen/Qwen3-1.7B:  45%|████▍     | 113/252 [00:23<00:28,  4.86it/s]Generating results for Qwen/Qwen3-1.7B:  51%|█████     | 129/252 [00:24<00:22,  5.44it/s]Generating results for Qwen/Qwen3-1.7B:  58%|█████▊    | 145/252 [00:26<00:18,  5.86it/s]Generating results for Qwen/Qwen3-1.7B:  64%|██████▍   | 161/252 [00:28<00:14,  6.11it/s]Generating results for Qwen/Qwen3-1.7B:  70%|███████   | 177/252 [00:29<00:11,  6.42it/s]Generating results for Qwen/Qwen3-1.7B:  77%|███████▋  | 193/252 [00:31<00:08,  6.77it/s]Generating results for Qwen/Qwen3-1.7B:  83%|████████▎ | 209/252 [00:32<00:05,  7.27it/s]Generating results for Qwen/Qwen3-1.7B:  89%|████████▉ | 225/252 [00:33<00:03,  7.83it/s]Generating results for Qwen/Qwen3-1.7B:  96%|█████████▌| 241/252 [00:34<00:01,  8.59it/s]Generating results for Qwen/Qwen3-1.7B: 100%|██████████| 252/252 [00:34<00:00,  7.36it/s]
+[bfcl] /home/realdanielbyrne/limbic-data/venvs/bfcl/bin/bfcl evaluate --model Qwen/Qwen3-1.7B --test-category simple_python,simple_java,simple_javascript,multiple,parallel,parallel_multiple,irrelevance,live_simple,live_multiple,live_parallel,live_parallel_multiple,live_irrelevance,live_relevance --partial-eval
+Number of models evaluated:   0%|          | 0/1 [00:00<?, ?it/s]Number of models evaluated: 100%|██████████| 1/1 [00:00<00:00,  9.60it/s]Number of models evaluated: 100%|██████████| 1/1 [00:00<00:00,  9.59it/s]
+🦍 Model: Qwen_Qwen3-1.7B
+🔍 Running test: live_parallel_multiple
+✅ Test completed: live_parallel_multiple. 🎯 Accuracy: 55.00%
+🔍 Running test: live_simple
+✅ Test completed: live_simple. 🎯 Accuracy: 90.00%
+🔍 Running test: live_relevance
+✅ Test completed: live_relevance. 🎯 Accuracy: 87.50%
+🔍 Running test: live_irrelevance
+✅ Test completed: live_irrelevance. 🎯 Accuracy: 60.00%
+🔍 Running test: live_multiple
+✅ Test completed: live_multiple. 🎯 Accuracy: 60.00%
+🔍 Running test: live_parallel
+✅ Test completed: live_parallel. 🎯 Accuracy: 50.00%
+🔍 Running test: simple_java
+✅ Test completed: simple_java. 🎯 Accuracy: 75.00%
+🔍 Running test: simple_javascript
+✅ Test completed: simple_javascript. 🎯 Accuracy: 60.00%
+🔍 Running test: simple_python
+✅ Test completed: simple_python. 🎯 Accuracy: 95.00%
+🔍 Running test: irrelevance
+✅ Test completed: irrelevance. 🎯 Accuracy: 80.00%
+🔍 Running test: parallel
+✅ Test completed: parallel. 🎯 Accuracy: 70.00%
+🔍 Running test: multiple
+✅ Test completed: multiple. 🎯 Accuracy: 75.00%
+🔍 Running test: parallel_multiple
+✅ Test completed: parallel_multiple. 🎯 Accuracy: 65.00%
+📈 Aggregating data to generate leaderboard score table...
+🏁 Evaluation completed. See /mnt/data/limbic-llm/round15_bench/bfcl/smoke/q3_r12/score/data_overall.csv for overall evaluation results on BFCL V4.
+⚠️  Partial evaluation for a single category is enabled (--partial-run flag is set). Accuracy scores are computed only on the subset of entries present in the model result files, which may differ from a full evaluation and from the official leaderboard score.
+See /mnt/data/limbic-llm/round15_bench/bfcl/smoke/q3_r12/score/data_live.csv, /mnt/data/limbic-llm/round15_bench/bfcl/smoke/q3_r12/score/data_non_live.csv, /mnt/data/limbic-llm/round15_bench/bfcl/smoke/q3_r12/score/data_multi_turn.csv, /mnt/data/limbic-llm/round15_bench/bfcl/smoke/q3_r12/score/data_agentic.csv and /mnt/data/limbic-llm/round15_bench/bfcl/smoke/q3_r12/score/data_format_sensitivity.csv for detailed evaluation results on each sub-section categories respectively.
+[bfcl] q3_r12: 252 items, generate 39s (0.15 s/item); per category: live_irrelevance 0.6, live_multiple 0.6, live_parallel_multiple 0.55, live_parallel 0.5, live_relevance 0.875, live_simple 0.9, irrelevance 0.8, multiple 0.75, parallel_multiple 0.65, parallel 0.7, simple_java 0.75, simple_javascript 0.6, simple_python 0.95
+saved /home/realdanielbyrne/limbic-llm/results/evolve/round15/smoke/q3_r12/bfcl.json and bfcl_*.csv; raw outputs in /mnt/data/limbic-llm/round15_bench/bfcl/smoke/q3_r12

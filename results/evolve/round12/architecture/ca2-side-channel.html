@@ -1,0 +1,213 @@
+<title>CA2 Side Channel</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one tall architecture figure, input at the bottom and output at the top, then the injection equations and a stage table. */
+:root {
+  --bg: #f6f7f9; --surface: #ffffff; --fg: #1a2130; --muted: #566074; --rule: #d9dee7;
+  --c-model: #e6e9ef; --c-ec: #d6eedf; --c-gate: #fbe2c8; --c-store: #faefbf; --c-ca1: #e5dbf6;
+  --ok: #2f7a4f; --open: #8a6d1a;
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161d; --surface: #1a2029; --fg: #e6eaf1; --muted: #a1abbb; --rule: #2c3542;
+    --c-model: #2b323d; --c-ec: #1f3b2e; --c-gate: #4b3321; --c-store: #463d18; --c-ca1: #382c52;
+    --ok: #6fc291; --open: #d6b65a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161d; --surface: #1a2029; --fg: #e6eaf1; --muted: #a1abbb; --rule: #2c3542;
+  --c-model: #2b323d; --c-ec: #1f3b2e; --c-gate: #4b3321; --c-store: #463d18; --c-ca1: #382c52;
+  --ok: #6fc291; --open: #d6b65a; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.55; }
+.page { max-width: 940px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px; }
+h1 { font-family: var(--display); font-weight: 600; font-size: 1.8rem; line-height: 1.15; margin: 6px 0 8px; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 1.15rem; margin: 0 0 10px; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+.lede { color: var(--muted); }
+.status { font-family: var(--mono); font-size: 0.8rem; color: var(--open); letter-spacing: 0.02em; }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; }
+.scroll { overflow-x: auto; padding: 12px; }
+.scroll svg { display: block; width: 100%; min-width: 660px; height: auto; color: var(--fg); font-family: var(--body); }
+figcaption { border-top: 1px solid var(--rule); padding: 12px 16px; color: var(--muted); font-size: 0.92rem; }
+/* figure marks */
+.blk { stroke: currentColor; stroke-width: 1.4; }
+.model { fill: var(--c-model); } .ec { fill: var(--c-ec); } .gate { fill: var(--c-gate); }
+.store { fill: var(--c-store); } .ca1 { fill: var(--c-ca1); } .hole { fill: var(--surface); }
+.grp { fill: none; stroke: currentColor; stroke-width: 1.1; stroke-dasharray: 3 4; }
+.w { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.thick { stroke-width: 2.4; }
+.d { stroke-dasharray: 6 5; }
+.dot { fill: currentColor; }
+.t { font-size: 16px; font-weight: 500; text-anchor: middle; fill: var(--fg); }
+.s { font-size: 12px; text-anchor: middle; fill: var(--muted); }
+.l { font-size: 13px; fill: var(--muted); }
+.lm { text-anchor: middle; } .le { text-anchor: end; }
+pre.eq { margin: 0; padding: 14px 16px; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px;
+  font-family: var(--mono); font-size: 0.86rem; line-height: 1.6; overflow-x: auto; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 0.92rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--rule); }
+th { font-weight: 600; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+td:first-child { font-weight: 600; white-space: nowrap; }
+.tag { font-family: var(--mono); font-size: 0.78rem; white-space: nowrap; }
+.tag.ok { color: var(--ok); } .tag.open { color: var(--open); }
+.lineage { font-size: 0.9rem; color: var(--muted); max-width: none; }
+.lineage a { color: inherit; }
+.chg { stroke: var(--chg); stroke-width: 2.6; }
+.num { font-family: var(--mono); font-size: 0.85rem; }
+ul.notes { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; max-width: 72ch; }
+</style>
+
+<div class="page">
+  <header>
+    <p class="status">ROUND 12 · ORIGIN OF THIS ARCHITECTURE · TRAINING-FREE, NO BENEFIT UNDER FULL ATTENTION</p>
+    <h1>CA2 side channel: the stream's own gist added back at one block</h1>
+    <p class="lede">Read from the bottom up. The frozen model is the left column. The side channel reads one block's output, keeps a fast and a slow running average of it, and adds a scaled direction built from them back to the residual stream before the next block. Nothing is trained.</p>
+    <p class="lineage">Lineage: the gist and its two averages come from the alignment track's steering controller (<code>experiments/alignment/steering.py</code>); round 11 tested a different, trained architecture (<a href="../../round11/architecture/w1s-slot-memory.html">W1s slot memory</a>) → <strong>round 12</strong> (this page; its other mechanism, <a href="read-back.html">attention read-back on RecurrentGemma</a>, has its own page) → <a href="../../round13/architecture/gated-memory-circuit.html">round 13</a>: the gated memory circuit is a new architecture; it took over the read-back result, not this injection → <a href="../../round15/architecture/ca2-side-channel.html">round 15</a>: this side channel, unchanged, on standard benchmarks. Stage 3 of this round (the alignment channel) was built separately and became the <a href="../../../alignment/round2/architecture/guard-circuit.html">alignment guard</a>. Plan: <code>research/plans/round12_plan.md</code> (the re-plan, DEC16). Code: <code>experiments/ca2/controller.py</code>, <code>bank.py</code>, <code>sources.py</code>, <code>ceiling.py</code>, <code>text.py</code>, <code>laggrid.py</code>, <code>multisite.py</code>, <code>gdn.py</code>, <code>hybrid_diag.py</code>, <code>finish.py</code>. Register: P90–P99, P101, DEC15, DEC16.</p>
+  </header>
+
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 950 1130" role="img" aria-label="Architecture: a frozen hybrid model stack on the left, its repeating unit of three Gated DeltaNet layers and one attention layer at the bottom; one block's output feeds a gist bank of fast and slow running averages on the right, which gives a direction; a gain scales it and the result is added to the residual stream before the next block. Variant arms: other directions, branch gains on the hybrid unit, and a lagged state fed from a deep block to an early one.">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+        </defs>
+
+        <!-- frozen model stack -->
+        <text class="l lm" x="160" y="1108">token t</text>
+        <line class="w" x1="160" y1="1090" x2="160" y2="1048" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="1000" width="220" height="46" rx="8"/><text class="t" x="160" y="1029">Embedding</text>
+        <line class="w" x1="160" y1="1000" x2="160" y2="954" marker-end="url(#ah)"/>
+        <rect class="grp" x="38" y="822" width="244" height="142" rx="10"/>
+        <text class="l" x="176" y="806">hybrid unit × 6: three GDN layers, one attention</text>
+        <rect class="blk model" x="50" y="900" width="220" height="52" rx="8"/>
+        <text class="t" x="160" y="922">Gated DeltaNet × 3</text><text class="s" x="160" y="940">also windowed in the "all" arms</text>
+        <line class="w" x1="160" y1="900" x2="160" y2="890" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="836" width="220" height="52" rx="8"/>
+        <text class="t" x="160" y="858">Attention</text><text class="s" x="160" y="876">windowed to 64 or 256 in some arms</text>
+        <line class="w" x1="160" y1="836" x2="160" y2="738" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="690" width="220" height="46" rx="8"/><text class="t" x="160" y="719">Block L (tap)</text>
+        <line class="w" x1="160" y1="690" x2="160" y2="414" marker-end="url(#ah)"/>
+        <circle class="blk hole" cx="160" cy="400" r="12"/>
+        <line class="w" x1="152" y1="400" x2="168" y2="400"/><line class="w" x1="160" y1="392" x2="160" y2="408"/>
+        <text class="l" x="182" y="384">input to block L + 1</text>
+        <line class="w" x1="160" y1="388" x2="160" y2="298" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="250" width="220" height="46" rx="8"/><text class="t" x="160" y="279">Blocks L + 1 to end</text>
+        <line class="w" x1="160" y1="250" x2="160" y2="198" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="150" width="220" height="46" rx="8"/><text class="t" x="160" y="179">LM head</text>
+        <line class="w" x1="160" y1="150" x2="160" y2="118" marker-end="url(#ah)"/>
+        <text class="l lm" x="160" y="106">next-token logits</text>
+
+        <!-- tap -->
+        <circle class="dot" cx="160" cy="660" r="4"/>
+        <polyline class="w thick" points="160,660 460,660 460,614" marker-end="url(#ah)"/>
+        <text class="l" x="176" y="680">h_t, block L output (L = 12 hybrid, 14 Qwen3)</text>
+
+        <!-- entorhinal context: gist bank and direction -->
+        <rect class="blk ec" x="360" y="560" width="200" height="52" rx="8"/>
+        <text class="t" x="460" y="582">Gist bank</text><text class="s" x="460" y="600">averages, β 0.9 fast · 0.995 slow</text>
+        <line class="w thick" x1="460" y1="560" x2="460" y2="522" marker-end="url(#ah)"/>
+        <rect class="blk ec" x="360" y="468" width="200" height="52" rx="8"/>
+        <text class="t" x="460" y="490">Direction d̂_t</text><text class="s" x="460" y="508">gist: fast − slow, unit norm</text>
+        <line class="w thick" x1="460" y1="468" x2="460" y2="427" marker-end="url(#ah)"/>
+
+        <!-- direction arms -->
+        <rect class="grp" x="600" y="455" width="310" height="80" rx="10"/>
+        <text class="l" x="612" y="476">Arms that replace the gist:</text>
+        <text class="l" x="612" y="498">anti-gist · slow mean · self · random × 3</text>
+        <text class="l" x="612" y="520">foreign · window-gist · think / conclude</text>
+        <polyline class="w d" points="600,495 562,495" marker-end="url(#ah)"/>
+
+        <!-- CA2 control: gain and injection -->
+        <rect class="blk ca1" x="360" y="375" width="200" height="52" rx="8"/>
+        <text class="t" x="460" y="397">Δh = g ‖h‖ d̂</text><text class="s" x="460" y="415">float32, added at block L output</text>
+        <line class="w thick" x1="360" y1="400" x2="174" y2="400" marker-end="url(#ah)"/>
+        <rect class="blk ca1" x="640" y="375" width="240" height="52" rx="8"/>
+        <text class="t" x="760" y="397">Gain g_t</text><text class="s" x="760" y="415">fixed 0–2 · elapsed law (P101)</text>
+        <polyline class="w d" points="640,401 562,401" marker-end="url(#ah)"/>
+        <text class="l lm" x="601" y="392">gain</text>
+        <!-- agreement source: traced in every arm, drove no reported arm -->
+        <polyline class="w d" points="560,586 930,586 930,401 882,401" marker-end="url(#ah)"/>
+        <text class="l lm" x="745" y="578">agreement a_t, traced in every arm</text>
+
+        <!-- variant: branch gains on the hybrid unit (P94) -->
+        <rect class="blk gate" x="380" y="868" width="220" height="52" rx="8"/>
+        <text class="t" x="490" y="890">Branch gains</text><text class="s" x="490" y="908">attention × 0.75 · GDN × 1.25–1.5</text>
+        <polyline class="w d" points="380,894 320,894 320,862 272,862" marker-end="url(#ah)"/>
+        <polyline class="w d" points="320,894 320,926 272,926" marker-end="url(#ah)"/>
+
+        <!-- variant: lagged cross-layer injection (P95) -->
+        <polyline class="w d" points="50,273 20,273 20,862 48,862" marker-end="url(#ah)"/>
+        <text class="l lm" x="34" y="560" transform="rotate(-90 34 560)">lagged state, block 19 → 3 (P95)</text>
+
+        <!-- legend -->
+        <rect class="blk model" x="400" y="988" width="16" height="16" rx="3"/><text class="l" x="424" y="1001">Frozen model</text>
+        <rect class="blk ec" x="400" y="1014" width="16" height="16" rx="3"/><text class="l" x="424" y="1027">Entorhinal context: gist bank and direction</text>
+        <rect class="blk gate" x="400" y="1040" width="16" height="16" rx="3"/><text class="l" x="424" y="1053">Branch gains (hybrid only)</text>
+        <rect class="blk ca1" x="706" y="988" width="16" height="16" rx="3"/><text class="l" x="730" y="1001">CA2 control: gain, injection</text>
+        <circle class="blk hole" cx="714" cy="1022" r="8"/><line class="w" x1="709" y1="1022" x2="719" y2="1022"/><line class="w" x1="714" y1="1017" x2="714" y2="1027"/><text class="l" x="730" y="1027">residual addition</text>
+        <rect class="grp" x="706" y="1040" width="16" height="16" rx="3"/><text class="l" x="730" y="1053">variant arms</text>
+        <line class="w thick" x1="400" y1="1084" x2="440" y2="1084"/><text class="l" x="448" y="1088">state or content</text>
+        <line class="w d" x1="706" y1="1084" x2="746" y2="1084"/><text class="l" x="754" y="1088">gain or variant path</text>
+      </svg>
+    </div>
+    <figcaption>Drawn for the Qwen3.5-2B hybrid (24 blocks; attention at 3, 7, 11, 15, 19, 23; the rest Gated DeltaNet). On Qwen3-1.7B every block is attention and there are no branch gains. One block's output feeds a bank of two bias-corrected running averages; their normalised difference is the gist direction. A gain scales it by the state's own norm, and the sum goes into the next block. The dashed paths are arms run in place of, or beside, the main path: other directions, static gains on the hybrid's branches, and the state of an earlier token sent from a deep block to an early one. The agreement signal was traced in every arm; no reported arm used it to set the gain.</figcaption>
+  </figure>
+
+  <section>
+    <h2>Injection, per token</h2>
+<pre class="eq">A_i(t)  = Σ_{u≤t} β_i^{t−u} x_u / Σ_{u≤t} β_i^{t−u}     β_fast = 0.9, β_slow = 0.995; sink not counted
+d̂_t     = (A_fast(t) − A_slow(t)) / ‖A_fast(t) − A_slow(t)‖      the gist (other arms: −gist, A_slow, h_t, random, ...)
+h_t    ← h_t + g_t ‖h_t‖ d̂_t                                    at block L's output, from text position 32 on
+g_t     = g                                                      Stage 0: a fixed grid 0, 0.025, ..., 2
+g_t     = g_min + (g_max − g_min) · clip(k_t / N, 0, 1)          P101: elapsed law, k_t reasoning tokens so far
+a_t     = cos(h_t − A_slow(t−1), A_fast(t−1) − A_slow(t−1))     agreement source, traced only
+branch: u_t ← (1 + g) u_t on a GDN or attention branch output    P94, static g</pre>
+  </section>
+
+  <section>
+    <h2>What round 12 changed from the plan</h2>
+    <ul class="notes">
+      <li><strong>Dynamic gain.</strong> The plan's gain law driven by the agreement score (DEC15) was never the subject of a reported arm: Stage 0 swept fixed gains, and its reasoning check was cancelled (DEC16). The only dynamic law that ran is the elapsed-token law of the "finish thinking" arms (P101).</li>
+      <li><strong>Re-plan after Stage 0</strong> (DEC16). The gist direction, multi-site dosing, skip-ahead injection and the GDN state as a store were dropped; windowing was kept only where cast correctly; training was allowed if reportable.</li>
+      <li><strong>Directions.</strong> Stage 1 replaced the gist with directions taken from the model's own reasoning traces (think: thinking off minus on; conclude: before the close marker minus mid-span), injected inside the thinking span.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Stage by stage: setting, test and result in round 12</h2>
+    <p class="lineage">Models: Qwen3.5-2B(-Base), the Gated DeltaNet hybrid, and Qwen3-1.7B(-Base) as the full-attention comparator. Text: WikiText-103 test, 1,024-token rows (64 or 256 rows), teacher-forced, plus free generation of 512 tokens from 32-token prefixes. Reasoning: GSM8K, 200–400 problems, cap 4,096 tokens. Δ loss in nats; negative is better. One run unless stated.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Stage</th><th>Setting as run</th><th>Round-12 test</th><th>Round-12 result</th></tr></thead>
+        <tbody>
+          <tr><td>Hybrid's GDN state</td><td>Frozen; probed, zeroed, swapped with another document's, read alone.</td><td>Does it carry what attention cannot see beyond a 64-token window?</td><td><span class="tag ok">context only</span> zeroing it costs <span class="num">0.32</span> nats; recurrent-only digit accuracy <span class="num">0.09</span> (chance 0.10) (P90)</td></tr>
+          <tr><td>Gist, fixed gain</td><td>Sites 7 / 14 / 21 (Qwen3), 7 / 11 / 12 / 14 / 19 (hybrid); gains 0–2; full attention.</td><td>Δ loss and repetition in free generation, against random directions.</td><td><span class="tag open">hurts</span> gain 0.3: <span class="num">+0.047 to +0.107</span> (Qwen3), <span class="num">+0.050 to +0.086</span> (hybrid); drives repetition (P91)</td></tr>
+          <tr><td>Gist against controls</td><td>Gains 0.075 / 0.15 / 0.3; full, attention windowed (64), everything windowed; 256 rows.</td><td>Does the gist beat random, foreign, window-gist, mean and self?</td><td><span class="tag open">refuted</span> no arm improves loss under full attention; hybrid windowed gist <span class="num">+0.198</span> at 0.3 (P92)</td></tr>
+          <tr><td>Anti-gist, slow mean</td><td>The same runs.</td><td>The opposite sign and the slow average alone.</td><td><span class="tag ok">small</span> everything windowed, hybrid: anti-gist <span class="num">−0.021 / −0.030</span>, slow mean <span class="num">−0.023 / −0.030</span> (mostly hedging) (P93)</td></tr>
+          <tr><td>Branch gains</td><td>Hybrid; GDN, attention and MLP branches × (1 + g); window 256; 64 rows.</td><td>Repair of the windowed hybrid.</td><td><span class="tag ok">largest effect</span> attention × 0.75: <span class="num">−0.260 [−0.279, −0.241]</span>, 48% of the gap; hurts with GDN reset or full attention (P94)</td></tr>
+          <tr><td>Lagged injection</td><td>Hybrid, gain 0.05, 698 arms, skip / same / feedback cells.</td><td>Earlier tokens' states from layer L into layer L′.</td><td><span class="tag ok">small, windowed only</span> block 19 → 3: <span class="num">−0.038 [−0.042, −0.034]</span>; 149 / 168 full-attention arms worse than none (P95)</td></tr>
+          <tr><td>Multi-site dose</td><td>Gist split G/K or G/√K over 1–21 sites; 3 sampling seeds (Qwen3).</td><td>Less repetition at matched effect?</td><td><span class="tag open">refuted</span> no reduction; 0 of 82 text arms lower loss per model; hybrid stopped at 160 of 209 runs (P96)</td></tr>
+          <tr><td>Finish-thinking injection</td><td>Hybrid: conclude direction, block 15, gain 0–0.3, elapsed law. Qwen3: think direction, block 17.</td><td>GSM8K accuracy against the 256-token cut, with fixed, yoked, random and negated controls.</td><td><span class="tag open">lever, no benefit</span> hybrid dynamic <span class="num">0.61</span>, fixed at matched mean <span class="num">0.645</span>, random <span class="num">0.205</span>, negated <span class="num">0.00</span>, cut <span class="num">0.835</span> (P101)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Reading these results</h2>
+    <ul class="notes">
+      <li>Results: <code>results/evolve/round12/stage0/</code> and <code>stage1/</code> (c2*, c3inj*). Several JSONs are slimmed copies; the full files are on geof (see <code>results/README.md</code>).</li>
+      <li>One run per experiment, except the multi-site generation (3 sampling seeds on Qwen3).</li>
+      <li>Under full attention, about 700 arms gave no benefit on any tracked metric (P91, P92, P95, P96). The benefits appear only under a window that we imposed, and the largest (P94) is partly repair of that condition.</li>
+      <li>The thinking baselines and stop rules (P97, P98) and the P5 replica (P99: the trained loop loses to a memory-free adapter) ran in the same round but are not this architecture.</li>
+    </ul>
+  </section>
+</div>

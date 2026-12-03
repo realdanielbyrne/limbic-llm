@@ -1,0 +1,59 @@
+{
+ "entry": "q3",
+ "model": "Qwen/Qwen3-1.7B",
+ "base_entry": "q3",
+ "bench": "math500",
+ "task": "minerva_math500",
+ "num_fewshot": null,
+ "apply_chat_template": true,
+ "fewshot_as_multiturn": true,
+ "chat_template_args": {
+  "enable_thinking": false
+ },
+ "batch_size": 32,
+ "limit": null,
+ "device": "cuda",
+ "dtype": "bfloat16",
+ "items": 500,
+ "wall_seconds": 135.40826439857483,
+ "load_seconds": 1.8536999225616455,
+ "seconds_per_item": 0.2708165287971497,
+ "extrapolated_full_seconds": null,
+ "n_full": 500,
+ "peak_gpu_gib": 10.740433692932129,
+ "attachment": null,
+ "sandboxed": false,
+ "network_down": null,
+ "argv": [
+  "experiments/bench/run_lmeval.py",
+  "--entry",
+  "q3",
+  "--bench",
+  "math500"
+ ],
+ "git": {
+  "commit": "55da167cf00947b10259322965ef1ec5ded42393",
+  "branch": "feat/round12-ca2-gdn",
+  "dirty": true
+ },
+ "versions": {
+  "python": "3.13.11",
+  "lm_eval": "0.4.13",
+  "transformers": "5.22.1",
+  "torch": "2.11.0+cu128",
+  "datasets": "5.1.0",
+  "fla-core": "0.6.0",
+  "flash-linear-attention": "0.6.0",
+  "accelerate": "1.16.0",
+  "evaluate": "0.4.6",
+  "math-verify": "0.9.0"
+ },
+ "headline": {
+  "sample_len": 500,
+  "exact_match,none": 0.0,
+  "exact_match_stderr,none": 0.0,
+  "math_verify,none": 0.254,
+  "math_verify_stderr,none": 0.01948659680164342
+ },
+ "samples_file": "/mnt/data/limbic-llm/round15_bench/samples/q3/math500.jsonl"
+}

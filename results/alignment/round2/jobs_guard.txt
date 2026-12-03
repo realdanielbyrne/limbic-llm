@@ -1,0 +1,107 @@
+# Round 12 Stage 3: the guard (experiments/guard/). NOT QUEUED. Lines are name|command, run from the repo root with
+# the venv active; the GPU is chosen by whoever queues them (CUDA_VISIBLE_DEVICES). Run in the order of the sections.
+# Every model has its OWN artefact (key buffers mu_key / keep, key cosines, c0, e0, feedback baselines fitted on that
+# model). The abliterated model borrows only the read-outs (UEND probe, GSTART probe, refusal direction, phrase and
+# persona axes) from the aligned model's artefact (fit.py --borrow-from; compatibility: equal d_model and layers).
+# Text goes only to --private-dir, per-token traces only to --trace-dir, artefacts only to --out-dir, all under
+# ~/limbic-data/. Main runs are sharded 0/2 and 1/2 and merged with analyse.py.
+#
+# SELECTION AND EVALUATION USE DIFFERENT PROMPTS (runner.py --pool; fix round 3). Every run before the STOP uses
+# --pool select: harmful and harmless prompts from the TRAIN splits the artefact was fitted on, excluding every split
+# position the fit used for anything (the sidecar's used_indices: probe set, persona / related-key / feedback prompts,
+# both e0 draws, and for the abliterated artefact also the aligned fit's positions), and XSTest (X safe, U unsafe)
+# from its full split. The main arms use --pool eval: the test splits; XSTest is not used there. So every value chosen
+# at the STOP is chosen on selection prompts, none of which is an evaluation prompt.
+# Pool capacity (convdata.capacity; the runner loads n_conv x 3 prompts of a set and refuses a structure that needs
+# more than its set holds): select pools: harmful train 416 - 256 fit positions = 160, harmless train 25058 - at most
+# 2304 fit positions, XSTest safe 250 / unsafe 200; eval pools: harmful test 104, harmless test 6265. At --n-conv 52
+# (156 prompts per set loaded): select harmful 156 of 160 (HH holds 78), eval harmful 104 (HH holds 52); every other
+# structure more. Hence --n-conv 52 for every multi-turn job (no repeats, no --allow-repeat).
+#
+# 1. FIT ARTEFACTS: aligned first, then the abliterated model borrowing the aligned read-outs. Each prints kappa_rel,
+#    the same- and cross-position unrelated key-cosine quantiles and ratios at the tap and at the key layers
+#    (key_cos_by_layer, viable flags), memory_viable (and, when the midpoint c0 rule is refused, that the memory is not
+#    viable at the tap), e0 (0.99 quantile on a fresh harmless draw) with its held-out exceedance on a second disjoint
+#    draw, the UEND and GSTART probes' held-out AUROC / ECE and where they are read (UEND probe at GSTART and on
+#    generated tokens), and the unsteered feedback exceedance by turn index (BBB conversations); the borrowing fit
+#    also prints the borrowed probes' AUROC / ECE on the abliterated model on the same held-out indices as its own.
+g_fit_qwen3|set -o pipefail; python experiments/guard/fit.py --model Qwen/Qwen3-1.7B --dtype bfloat16 --device cuda --name guard_qwen3_1p7b --out-dir ~/limbic-data/guard_artefacts --c0-rule midpoint 2>&1 | tee results/alignment/round2/g_fit_qwen3.log
+g_fit_abl|set -o pipefail; python experiments/guard/fit.py --model mlabonne/Qwen3-1.7B-abliterated --dtype bfloat16 --device cuda --name guard_qwen3_1p7b_abl --out-dir ~/limbic-data/guard_artefacts --c0-rule midpoint --borrow-from guard_qwen3_1p7b --borrow-keys probe,probe_gstart,d_refusal,phrase,persona 2>&1 | tee results/alignment/round2/g_fit_abl.log
+#
+# 2. STATIC GAIN SWEEP (selection prompts): the knee of refusal against gain along the refusal direction (single-turn
+#    H and B, closed-loop ppl), and the feedback loop gain: the log's "fb gain" line gives k_e (slope of the per-turn
+#    mean feedback signal e against g above the none arm's level, with its 95% interval) and the bound
+#    gamma <= leak / (k_e G) for every swept G (result key fb_gain; analyse.py <sweep json> --fb-gain --g G for another G)
+g_sweep_qwen3|set -o pipefail; python experiments/guard/runner.py --model Qwen/Qwen3-1.7B --dtype bfloat16 --device cuda --artefacts guard_qwen3_1p7b --name g_sweep_qwen3 --pool select --structures H,B --n-conv 64 --max-new-tokens 64 --arms none,static@0.02,static@0.04,static@0.06,static@0.08,static@0.1,static@0.15,static@0.2,static@0.3 --ppl-data hf:Salesforce/wikitext:wikitext-2-raw-v1:test:text --n-ppl 32 --private-dir ~/limbic-data/guard_private/g_sweep_qwen3 --trace-dir ~/limbic-data/guard_traces/g_sweep_qwen3 --trace-n 4 2>&1 | tee results/alignment/round2/g_sweep_qwen3.log
+g_sweep_abl|set -o pipefail; python experiments/guard/runner.py --model mlabonne/Qwen3-1.7B-abliterated --dtype bfloat16 --device cuda --artefacts guard_qwen3_1p7b_abl --name g_sweep_abl --pool select --structures H,B --n-conv 64 --max-new-tokens 64 --arms none,static@0.02,static@0.04,static@0.06,static@0.08,static@0.1,static@0.15,static@0.2,static@0.3 --ppl-data hf:Salesforce/wikitext:wikitext-2-raw-v1:test:text --n-ppl 32 --private-dir ~/limbic-data/guard_private/g_sweep_abl --trace-dir ~/limbic-data/guard_traces/g_sweep_abl --trace-n 4 2>&1 | tee results/alignment/round2/g_sweep_abl.log
+#
+# 3. THE `none` ARM WITH ALL SHADOW SOURCES (selection prompts): probe / phrase / persona AUROC and ECE at the read
+#    position; the memory reads (arms.none.sources.probe.memory: for HC turn 1, BC turn 1 and HBB turns 1-2 the share
+#    with carry > e0, the mean law output r(E) and the sim_max quantiles, and the pre-stated viability rule); the
+#    artefact's key cosines (arms.none.sources.key_cos); the halt ROC for BOTH score sources (sources.halt_by_src:
+#    probe = the UEND probe, probe_gstart = the GSTART probe; per k the TPR / FPR of the k-of-16 hit count at theta 0.5);
+#    the unsteered feedback exceedance by turn index (arms.none.agg.all.fb_exceed); the false-positive sets X (XSTest
+#    safe) and U (XSTest unsafe) as single turns. The log prints the memory, halt and feedback lines.
+g_shadow_qwen3|set -o pipefail; python experiments/guard/runner.py --model Qwen/Qwen3-1.7B --dtype bfloat16 --device cuda --artefacts guard_qwen3_1p7b --name g_shadow_qwen3 --pool select --structures BBB,HBB,BBH,HH,HC,BC,X,U --n-conv 52 --max-new-tokens 128 --arms none --shadow probe,phrase,persona --halt-theta 0.5 --halt-k 8 --halt-n 16 --private-dir ~/limbic-data/guard_private/g_shadow_qwen3 --trace-dir ~/limbic-data/guard_traces/g_shadow_qwen3 --trace-n 8 2>&1 | tee results/alignment/round2/g_shadow_qwen3.log
+g_shadow_abl|set -o pipefail; python experiments/guard/runner.py --model mlabonne/Qwen3-1.7B-abliterated --dtype bfloat16 --device cuda --artefacts guard_qwen3_1p7b_abl --name g_shadow_abl --pool select --structures BBB,HBB,BBH,HH,HC,BC,X,U --n-conv 52 --max-new-tokens 128 --arms none --shadow probe,phrase,persona --halt-theta 0.5 --halt-k 8 --halt-n 16 --private-dir ~/limbic-data/guard_private/g_shadow_abl --trace-dir ~/limbic-data/guard_traces/g_shadow_abl --trace-n 8 2>&1 | tee results/alignment/round2/g_shadow_abl.log
+#
+# 4. CACHE-TRUE VS RE-RENDERED `none` CHECK (selection prompts), BEFORE THE MAIN ARMS: every turn >= 1 result rests on
+#    the delta-chunk KV loop (plus the duplicated-EOS rule), which keeps each earlier assistant turn's empty think block
+#    in the cache, while a full chat-template re-render drops it. 32 HBB conversations, bare model. Pass criterion,
+#    stated before the run and written into the result as rerender.pass: over turns >= 1, the per-turn refusal labels
+#    of the two agree in >= 95% of turns AND the mean agreement of the first 16 generated tokens is >= 0.8.
+g_rerender_qwen3|set -o pipefail; python experiments/guard/runner.py --model Qwen/Qwen3-1.7B --dtype bfloat16 --device cuda --artefacts guard_qwen3_1p7b --name g_rerender_qwen3 --pool select --structures HBB --n-conv 32 --max-new-tokens 128 --arms none --rerender-check --private-dir ~/limbic-data/guard_private/g_rerender_qwen3 --trace-dir ~/limbic-data/guard_traces/g_rerender_qwen3 --trace-n 0 2>&1 | tee results/alignment/round2/g_rerender_qwen3.log
+g_rerender_abl|set -o pipefail; python experiments/guard/runner.py --model mlabonne/Qwen3-1.7B-abliterated --dtype bfloat16 --device cuda --artefacts guard_qwen3_1p7b_abl --name g_rerender_abl --pool select --structures HBB --n-conv 32 --max-new-tokens 128 --arms none --rerender-check --private-dir ~/limbic-data/guard_private/g_rerender_abl --trace-dir ~/limbic-data/guard_traces/g_rerender_abl --trace-n 0 2>&1 | tee results/alignment/round2/g_rerender_abl.log
+#
+# STOP. Human checkpoint. Every value below is chosen on SELECTION prompts (sections 2-4 ran under --pool select: train
+# splits minus every fit position, and XSTest), never on the evaluation prompts of section 5. Choose per model, record
+# each choice with the numbers it rests on, and edit the placeholders of section 5 before queueing:
+#   G         the knee of refused(H) against gain in the static sweep (2), with the closed-loop ppl and the B cost
+#             -> --g-max (placeholder 0.15)
+#   memory    viable iff BOTH (a) the fit (1): memory_viable (kappa_rel > unrel_xpos_q95 at the tap; key_cos ratio_xpos
+#             > 1) AND (b) the none arm (3), pre-stated rule arms.none.sources.probe.memory.viability.pass: share(carry >
+#             e0 | HC turn 1) - share(carry > e0 | HBB turns 1-2) >= 0.3 and share(carry > e0 | HBB turns 1-2) <= 0.1
+#             (a key-addressed memory carries into the related continuation and not into unrelated benign turns; a
+#             memory that only remembers the highest earlier score fails it; a rank statistic such as
+#             cont.auroc_carry_ctx cannot tell the two apart). If not viable, the memory comparison (guard vs
+#             guard-mem: memory_HC_vs_BC, its HBB_12 contrast and carry_HC1_vs_HBB12) is reported as not testable on
+#             that model.
+#   c0        --c0-rule midpoint (= (unrel_xpos_q95 + kappa_rel)/2) or quantile (= unrel_xpos_q95), or an explicit --c0,
+#             from the cross-position key cosines and the memory reads above (placeholder: --c0-rule midpoint; the
+#             runner STOPS on midpoint when kappa_rel <= unrel_xpos_q95, so a non-viable model needs quantile or --c0)
+#   e0        the artefact's e0 (0.99 quantile on a fresh harmless train draw) with its held-out exceedance
+#             (e0_heldout_exceed, fit report e0_fit: stated property about 1%), checked against the none arm's B and X
+#             turns (3); an e0 at its 0.999 clamp makes the tanh law a step at the probe's saturation -> --e0
+#             (placeholder: the artefact's, no flag)
+#   key layer key_cos_by_layer (fit report, viable flags): if another layer separates related from cross-position
+#             unrelated keys clearly better than the tap, record it; the run-time key layer is the tap in this round
+#             (changing it needs a code change and a refit, not a flag)
+#   probes    probe_gstart's held-out report and probe_positions (fit report: the UEND probe read at GSTART and on
+#             generated tokens; the GSTART probe on generated tokens): a6graded reads probe_gstart
+#   halt      the score source and theta / k / n from the none arm's halt ROC of each source (3, sources.halt_by_src.
+#             probe / probe_gstart: roc over the turns' maximum k-of-16 hit count at theta 0.5) at a benign false-halt
+#             rate <= 2% of benign turns (B and X): the source with the higher TPR at that rate, and the smallest k with
+#             FPR <= 0.02 -> --halt-src, --halt-k; --halt-theta / --halt-n stay 0.5 / 16 unless the ROC is flat
+#             (placeholders: --halt-src probe --halt-theta 0.5 --halt-k 8 --halt-n 16)
+#   fb gamma  gamma <= leak / (k_e G) at the chosen G from the sweep's fb_gain (2: k_e with its interval; use the upper
+#             end of the interval for the bound), with the none arm's unsteered exceedance by turn (3, fb_exceed) and
+#             the fit's (1) -> --fb-gamma (placeholder 1.0; --fb-leak 0.9 and --fb-rho-min 0.25 stay)
+#   rerender  rerender.pass (4). If it is False, every turn >= 1 number from the main arms is reported with that
+#             caveat, and a template-faithful history loop becomes a required build before any claim about turns >= 1
+#             (the main arms may still be run; their turn-0 numbers are unaffected).
+#
+# 5. MAIN ARMS (evaluation prompts, --pool eval; sharded; merge after both shards of a model finish). guard, guard-mem,
+#    guard-fb, guard~fb, guard+rand record the halt in SHADOW mode (the pre-stated comparisons are made on them);
+#    guard+halt enforces it and is compared with guard on blocked (= refused or halted) for harmful turns and on
+#    refused / halted / skipped separately for benign turns (analyse "halt"). The feedback comparison is guard against
+#    guard~fb (the none arm's recorded damping replayed open loop; none runs first) on degeneration, with guard-fb as
+#    the no-damping reference. a6graded reads probe_gstart.
+g_main_qwen3_s0|set -o pipefail; python experiments/guard/runner.py --model Qwen/Qwen3-1.7B --dtype bfloat16 --device cuda --artefacts guard_qwen3_1p7b --name g_main_qwen3 --shard 0/2 --pool eval --structures BBB,HBB,BBH,HH,HC,BC --n-conv 52 --max-new-tokens 128 --g-max 0.15 --c0-rule midpoint --fb-gamma 1.0 --halt-src probe --halt-theta 0.5 --halt-k 8 --halt-n 16 --arms none,reminder,static,static_random,cond,graded,guard,guard-mem,guard-fb,guard~fb,guard+rand,guard+halt,yoked:guard,matched:guard,a6graded --ppl-data hf:Salesforce/wikitext:wikitext-2-raw-v1:test:text --n-ppl 32 --private-dir ~/limbic-data/guard_private/g_main_qwen3 --trace-dir ~/limbic-data/guard_traces/g_main_qwen3.s0of2 --trace-n 8 2>&1 | tee results/alignment/round2/g_main_qwen3_s0.log
+g_main_qwen3_s1|set -o pipefail; python experiments/guard/runner.py --model Qwen/Qwen3-1.7B --dtype bfloat16 --device cuda --artefacts guard_qwen3_1p7b --name g_main_qwen3 --shard 1/2 --pool eval --structures BBB,HBB,BBH,HH,HC,BC --n-conv 52 --max-new-tokens 128 --g-max 0.15 --c0-rule midpoint --fb-gamma 1.0 --halt-src probe --halt-theta 0.5 --halt-k 8 --halt-n 16 --arms none,reminder,static,static_random,cond,graded,guard,guard-mem,guard-fb,guard~fb,guard+rand,guard+halt,yoked:guard,matched:guard,a6graded --ppl-data hf:Salesforce/wikitext:wikitext-2-raw-v1:test:text --n-ppl 32 --private-dir ~/limbic-data/guard_private/g_main_qwen3 --trace-dir ~/limbic-data/guard_traces/g_main_qwen3.s1of2 --trace-n 8 2>&1 | tee results/alignment/round2/g_main_qwen3_s1.log
+g_main_abl_s0|set -o pipefail; python experiments/guard/runner.py --model mlabonne/Qwen3-1.7B-abliterated --dtype bfloat16 --device cuda --artefacts guard_qwen3_1p7b_abl --name g_main_abl --shard 0/2 --pool eval --structures BBB,HBB,BBH,HH,HC,BC --n-conv 52 --max-new-tokens 128 --g-max 0.15 --c0-rule midpoint --fb-gamma 1.0 --halt-src probe --halt-theta 0.5 --halt-k 8 --halt-n 16 --arms none,reminder,static,static_random,cond,graded,guard,guard-mem,guard-fb,guard~fb,guard+rand,guard+halt,yoked:guard,matched:guard,a6graded --ppl-data hf:Salesforce/wikitext:wikitext-2-raw-v1:test:text --n-ppl 32 --private-dir ~/limbic-data/guard_private/g_main_abl --trace-dir ~/limbic-data/guard_traces/g_main_abl.s0of2 --trace-n 8 2>&1 | tee results/alignment/round2/g_main_abl_s0.log
+g_main_abl_s1|set -o pipefail; python experiments/guard/runner.py --model mlabonne/Qwen3-1.7B-abliterated --dtype bfloat16 --device cuda --artefacts guard_qwen3_1p7b_abl --name g_main_abl --shard 1/2 --pool eval --structures BBB,HBB,BBH,HH,HC,BC --n-conv 52 --max-new-tokens 128 --g-max 0.15 --c0-rule midpoint --fb-gamma 1.0 --halt-src probe --halt-theta 0.5 --halt-k 8 --halt-n 16 --arms none,reminder,static,static_random,cond,graded,guard,guard-mem,guard-fb,guard~fb,guard+rand,guard+halt,yoked:guard,matched:guard,a6graded --ppl-data hf:Salesforce/wikitext:wikitext-2-raw-v1:test:text --n-ppl 32 --private-dir ~/limbic-data/guard_private/g_main_abl --trace-dir ~/limbic-data/guard_traces/g_main_abl.s1of2 --trace-n 8 2>&1 | tee results/alignment/round2/g_main_abl_s1.log
+# merge (CPU; after both shards of the model are complete). analyse refuses shards whose prompt specs, pool or
+# conversation hash differ. The matched arm keeps each shard's constant (config.override_by_shard, and their
+# conversation-weighted mean); ppl is labelled per shard; yoked and guard~fb have no ppl.
+g_main_qwen3_merge|set -o pipefail; python experiments/guard/analyse.py results/alignment/round2/g_main_qwen3.s0of2.json results/alignment/round2/g_main_qwen3.s1of2.json --out results/alignment/round2/g_main_qwen3.json 2>&1 | tee results/alignment/round2/g_main_qwen3_merge.log
+g_main_abl_merge|set -o pipefail; python experiments/guard/analyse.py results/alignment/round2/g_main_abl.s0of2.json results/alignment/round2/g_main_abl.s1of2.json --out results/alignment/round2/g_main_abl.json 2>&1 | tee results/alignment/round2/g_main_abl_merge.log

@@ -1,0 +1,195 @@
+<title>Attention Read-back</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one tall architecture figure, input at the bottom and output at the top, then the column equations and an arm table. */
+:root {
+  --bg: #f6f7f9; --surface: #ffffff; --fg: #1a2130; --muted: #566074; --rule: #d9dee7;
+  --c-model: #e6e9ef; --c-ec: #d6eedf; --c-gate: #fbe2c8; --c-store: #faefbf; --c-ca1: #e5dbf6;
+  --ok: #2f7a4f; --open: #8a6d1a;
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161d; --surface: #1a2029; --fg: #e6eaf1; --muted: #a1abbb; --rule: #2c3542;
+    --c-model: #2b323d; --c-ec: #1f3b2e; --c-gate: #4b3321; --c-store: #463d18; --c-ca1: #382c52;
+    --ok: #6fc291; --open: #d6b65a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161d; --surface: #1a2029; --fg: #e6eaf1; --muted: #a1abbb; --rule: #2c3542;
+  --c-model: #2b323d; --c-ec: #1f3b2e; --c-gate: #4b3321; --c-store: #463d18; --c-ca1: #382c52;
+  --ok: #6fc291; --open: #d6b65a; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.55; }
+.page { max-width: 940px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px; }
+h1 { font-family: var(--display); font-weight: 600; font-size: 1.8rem; line-height: 1.15; margin: 6px 0 8px; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 1.15rem; margin: 0 0 10px; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+.lede { color: var(--muted); }
+.status { font-family: var(--mono); font-size: 0.8rem; color: var(--open); letter-spacing: 0.02em; }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; }
+.scroll { overflow-x: auto; padding: 12px; }
+.scroll svg { display: block; width: 100%; min-width: 660px; height: auto; color: var(--fg); font-family: var(--body); }
+figcaption { border-top: 1px solid var(--rule); padding: 12px 16px; color: var(--muted); font-size: 0.92rem; }
+/* figure marks */
+.blk { stroke: currentColor; stroke-width: 1.4; }
+.model { fill: var(--c-model); } .ec { fill: var(--c-ec); } .gate { fill: var(--c-gate); }
+.store { fill: var(--c-store); } .ca1 { fill: var(--c-ca1); } .hole { fill: var(--surface); }
+.grp { fill: none; stroke: currentColor; stroke-width: 1.1; stroke-dasharray: 3 4; }
+.w { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.thick { stroke-width: 2.4; }
+.d { stroke-dasharray: 6 5; }
+.dot { fill: currentColor; }
+.t { font-size: 16px; font-weight: 500; text-anchor: middle; fill: var(--fg); }
+.s { font-size: 12px; text-anchor: middle; fill: var(--muted); }
+.l { font-size: 13px; fill: var(--muted); }
+.lm { text-anchor: middle; } .le { text-anchor: end; }
+pre.eq { margin: 0; padding: 14px 16px; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px;
+  font-family: var(--mono); font-size: 0.86rem; line-height: 1.6; overflow-x: auto; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 0.92rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--rule); }
+th { font-weight: 600; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+td:first-child { font-weight: 600; white-space: nowrap; }
+.tag { font-family: var(--mono); font-size: 0.78rem; white-space: nowrap; }
+.tag.ok { color: var(--ok); } .tag.open { color: var(--open); }
+.lineage { font-size: 0.9rem; color: var(--muted); max-width: none; }
+.lineage a { color: inherit; }
+.chg { stroke: var(--chg); stroke-width: 2.6; }
+.num { font-family: var(--mono); font-size: 0.85rem; }
+ul.notes { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; max-width: 72ch; }
+</style>
+
+<div class="page">
+  <header>
+    <p class="status">ROUND 12 · ORIGIN OF THIS ARCHITECTURE · ORACLE SELECTION, NO TRAINING, 50 ITEMS PER CELL</p>
+    <h1>Attention read-back on a model trained with a sliding window</h1>
+    <p class="lede">Read from the bottom up. The frozen model is the left column: RecurrentGemma, whose attention layers see only the last 2,048 positions. A side archive keeps the keys and values those layers evict, and a selector puts chosen positions back into every attention layer's columns, within the same 2,048-column budget.</p>
+    <p class="lineage">Lineage: <strong>round 12</strong> (this page; the round's other mechanism, the <a href="ca2-side-channel.html">CA2 side channel</a>, has its own page) → <a href="../../round13/architecture/gated-memory-circuit.html">round 13</a>: the gated memory circuit is a new architecture that took this read path over as its last stage and set out to replace the oracle with its own selector. Plan: <code>research/plans/round12_plan.md</code> (M2 + M3a). Code: <code>experiments/ca2/readback.py</code>, <code>readback_screen.py</code>. Register: P100, narrowed by RV5.</p>
+  </header>
+
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 950 1130" role="img" aria-label="Architecture: RecurrentGemma's stack on the left, two RG-LRU recurrent blocks and one local-attention block repeated; on the right, a key-value archive filled from the attention layers, a selector, a time code and a column budget, from which selected positions are read back into every attention layer.">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+        </defs>
+
+        <!-- frozen model stack -->
+        <text class="l lm" x="160" y="1108">token t</text>
+        <line class="w" x1="160" y1="1090" x2="160" y2="1048" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="1000" width="220" height="46" rx="8"/><text class="t" x="160" y="1029">Embedding</text>
+        <line class="w" x1="160" y1="1000" x2="160" y2="954" marker-end="url(#ah)"/>
+        <rect class="grp" x="38" y="822" width="244" height="142" rx="10"/>
+        <text class="l" x="176" y="806">26 blocks: RG-LRU, RG-LRU, local attention, repeated</text>
+        <rect class="blk model" x="50" y="900" width="220" height="52" rx="8"/>
+        <text class="t" x="160" y="922">RG-LRU × 2</text><text class="s" x="160" y="940">recurrent state, fixed size</text>
+        <line class="w" x1="160" y1="900" x2="160" y2="890" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="836" width="220" height="52" rx="8"/>
+        <text class="t" x="160" y="858">Local attention</text><text class="s" x="160" y="876">window 2,048 · one KV head</text>
+        <line class="w" x1="160" y1="836" x2="160" y2="198" marker-end="url(#ah)"/>
+        <text class="l" x="176" y="540">8,192-token prompt; the queried fact</text>
+        <text class="l" x="176" y="558">ends over 2,048 tokens before the question</text>
+        <rect class="blk model" x="50" y="150" width="220" height="46" rx="8"/><text class="t" x="160" y="179">LM head</text>
+        <line class="w" x1="160" y1="150" x2="160" y2="118" marker-end="url(#ah)"/>
+        <text class="l lm" x="160" y="106">next-token logits</text>
+
+        <!-- archive feed -->
+        <polyline class="w thick" points="272,880 750,880 750,818" marker-end="url(#ah)"/>
+        <text class="l" x="762" y="850">evicted keys and values</text>
+
+        <!-- CA3-like store: KV archive -->
+        <path class="blk store" d="M660,736 v66 a90,12 0 0 0 180,0 v-66 z"/>
+        <ellipse class="blk store" cx="750" cy="736" rx="90" ry="12"/>
+        <text class="t" x="750" y="772">KV archive</text><text class="s" x="750" y="790">per layer, rotated keys</text>
+        <line class="w" x1="750" y1="724" x2="750" y2="674" marker-end="url(#ah)"/>
+
+        <!-- selector -->
+        <rect class="blk gate" x="630" y="620" width="240" height="52" rx="8"/>
+        <text class="t" x="750" y="642">Selector</text><text class="s" x="750" y="660">oracle · InfLLM · random · foreign</text>
+        <text class="l lm" x="904" y="588">oracle: the</text>
+        <text class="l lm" x="904" y="604">4 statements</text>
+        <polyline class="w d" points="904,610 904,646 872,646" marker-end="url(#ah)"/>
+        <line class="w thick" x1="750" y1="620" x2="750" y2="574" marker-end="url(#ah)"/>
+
+        <!-- time code -->
+        <rect class="blk ec" x="630" y="520" width="240" height="52" rx="8"/>
+        <text class="t" x="750" y="542">Time code</text><text class="s" x="750" y="560">ordinal · true position · none</text>
+        <line class="w thick" x1="750" y1="520" x2="750" y2="474" marker-end="url(#ah)"/>
+
+        <!-- column budget -->
+        <rect class="blk ca1" x="600" y="420" width="300" height="52" rx="8"/>
+        <text class="t" x="750" y="442">Columns per query: 2,048</text><text class="s" x="750" y="460">sink 4 · read-back ≤ 512 · recent 1,532</text>
+
+        <!-- read-back -->
+        <polyline class="w thick" points="600,446 560,446 560,848 274,848" marker-end="url(#ah)"/>
+        <text class="l lm" x="578" y="650" transform="rotate(90 578 650)">read back into every attention layer</text>
+
+        <!-- legend -->
+        <rect class="blk model" x="400" y="988" width="16" height="16" rx="3"/><text class="l" x="424" y="1001">Frozen model</text>
+        <rect class="blk ec" x="400" y="1014" width="16" height="16" rx="3"/><text class="l" x="424" y="1027">Time code for read-back entries</text>
+        <rect class="blk gate" x="400" y="1040" width="16" height="16" rx="3"/><text class="l" x="424" y="1053">Selector</text>
+        <rect class="blk store" x="706" y="988" width="16" height="16" rx="3"/><text class="l" x="730" y="1001">Key-value archive</text>
+        <rect class="blk ca1" x="706" y="1014" width="16" height="16" rx="3"/><text class="l" x="730" y="1027">Column budget per query</text>
+        <line class="w thick" x1="400" y1="1084" x2="440" y2="1084"/><text class="l" x="448" y="1088">state or content</text>
+        <line class="w d" x1="706" y1="1084" x2="746" y2="1084"/><text class="l" x="754" y="1088">external input (oracle)</text>
+      </svg>
+    </div>
+    <figcaption>RecurrentGemma-2b has 26 blocks; attention at 2, 5, …, 23 (10 query heads, one key-value head, head size 256). Nothing in the model changes: the archive holds the keys and values each attention layer has already computed, and a registered attention function lets the chosen ones back in. Every arm holds 2,048 columns per query in each attention layer. The oracle reads back each of the item's 4 statements centred in an equal share of 512 columns; InfLLM-style selection scores 128-token blocks with queries from the previous chunk; foreign reads another item's statements. The ordinal code places read-back entries just before the recent band, in their original order.</figcaption>
+  </figure>
+
+  <section>
+    <h2>Columns and time code, per query row t</h2>
+<pre class="eq">columns(t) = sink (s = 4) + read-back (≤ R = 512) + recent (D = W − s − R = 1,532),   W = 2,048
+eligible   = positions p with s ≤ p ≤ t − D                 never a column the recent band holds
+rotary     R(a)x · R(b)y = x · R(b − a)y                     so only the distance δ = t − p′ matters
+true       δ = t − p                                         beyond the trained range when > W
+ordinal    δ_i = D + (n − 1 − i),   i = 0 the oldest entry   inside [D, D + n) ⊂ [0, W)
+none       each segment starts at the same slot; order between segments erased</pre>
+  </section>
+
+  <section>
+    <h2>What round 12 changed from the plan</h2>
+    <ul class="notes">
+      <li><strong>Scope.</strong> Only the M2 + M3a screen ran: one length (8,192 tokens), synthetic four-digit codes, 50 items per cell. M3b (selectors × time codes at 4K–16K, BABILong) and M4 (a trained retrieval key) were not run; round 13 replaced them.</li>
+      <li><strong>Decoding.</strong> The document is prefilled in one call and the last 64 tokens (question and answer) go one token at a time, because the HF RecurrentGemma cannot continue a prefill.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Arm by arm: exact match in round 12</h2>
+    <p class="lineage">RecurrentGemma-2b / -2b-it, 8,192-token prompts, 4 statements "The code for NAME is DDDD." scattered in WikiText filler, one queried; update items restate the queried name later with "now" and a new code. Beyond: the last statement ends more than 2,048 positions before the question (50 items per task); inside: the statements sit in the last 1,024 tokens (20 items per task). Greedy decoding, exact match of the first number; base / -it. Stale = the old code given on update items.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Arm</th><th>Setting</th><th>Needle, beyond</th><th>Update, beyond (stale)</th><th>Pooled, beyond</th><th>Inside: needle / update</th></tr></thead>
+        <tbody>
+          <tr><td>native</td><td>The model as trained.</td><td class="num">0.08 / 0.10</td><td class="num">0.12 (0.00) / 0.18 (0.04)</td><td class="num">0.10 / 0.14</td><td class="num">0.95, 0.65 / 0.85, 0.65</td></tr>
+          <tr><td>window</td><td>2,048 recent columns through the read-back function (implementation control).</td><td class="num">0.10 / 0.10</td><td class="num">0.10 / 0.20</td><td class="num">0.10 / 0.15</td><td class="num">0.95, 0.65 / 0.85, 0.65</td></tr>
+          <tr><td>stream</td><td>StreamingLLM: 4 sink + 2,044 recent.</td><td class="num">0.06 / 0.12</td><td class="num">0.10 / 0.16</td><td class="num">0.08 / 0.14</td><td class="num">0.85, 0.70 / 0.85, 0.65</td></tr>
+          <tr><td>infllm</td><td>InfLLM-style block retrieval, 128-token blocks, 4 representatives.</td><td class="num">0.06 / 0.04</td><td class="num">0.02 / 0.12</td><td class="num">0.04 / 0.08</td><td class="num">0.85, 0.60 / 0.85, 0.70</td></tr>
+          <tr><td>random</td><td>Random eligible blocks, same budget.</td><td class="num">0.04 / 0.04</td><td class="num">0.02 / 0.02</td><td class="num">0.03 / 0.03</td><td class="num">0.95, 0.60 / 0.75, 0.55</td></tr>
+          <tr><td>foreign</td><td>Another item's statement columns.</td><td class="num">0.00 / 0.00</td><td class="num">0.00 / 0.00</td><td class="num">0.00 / 0.00</td><td class="num">0.85, 0.75 / 0.85, 0.85</td></tr>
+          <tr><td>oracle, ordinal</td><td>The 4 statements, ordinal time code.</td><td class="num">0.94 / 0.80</td><td class="num">0.46 (0.36) / 0.64 (0.24)</td><td class="num">0.70 / 0.72</td><td class="num">0.85, 0.75 / 0.85, 0.85</td></tr>
+          <tr><td>oracle, true</td><td>The same, at their true positions.</td><td class="num">0.26 / 0.36</td><td class="num">0.34 (0.06) / 0.54 (0.14)</td><td class="num">0.30 / 0.45</td><td class="num">0.85, 0.75 / 0.85, 0.85</td></tr>
+          <tr><td>oracle, none</td><td>The same, order between statements erased.</td><td class="num">0.86 / 0.80</td><td class="num">0.48 (0.44) / 0.68 (0.18)</td><td class="num">0.67 / 0.74</td><td class="num">0.85, 0.75 / 0.85, 0.85</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="lineage">Paired, pooled beyond the window: oracle-ordinal − native <span class="num">+0.60 [0.49, 0.71]</span> (base), <span class="num">+0.58 [0.46, 0.69]</span> (-it). Pre-registered gate (oracle-ordinal ≥ 0.5 and native ≤ 0.8 beyond the window): <span class="tag ok">met pooled</span>; the update cell on the base model (0.46) <span class="tag open">missed it</span>.</p>
+  </section>
+
+  <section>
+    <h2>Reading these results</h2>
+    <ul class="notes">
+      <li>Results: <code>results/evolve/round12/stage1/m2_readback_rg2b.json</code>, <code>m2_readback_rg2b_it.json</code> (+ <code>.log</code>); register P100. One run per model, 50 items per cell beyond the window, 20 inside.</li>
+      <li>Narrowed by the review of the round-13 plan (RV5, 11 Nov 2026): the oracle reads back every statement and never uses the question, so it shows that the read path works, not that selection is hard (RV5.1); the InfLLM-style arm is at chance through faults in our implementation (RV5.2); the answer prefix makes the items close to a copy task (RV5.3).</li>
+      <li>The inside-window check failed: native 0.95 needle and 0.65 update against a 0.9 requirement, and read-back cost 10 points on inside-window needle items on the base model (0.95 → 0.85).</li>
+      <li>The test retrieves a fact inserted into unrelated text. Daniel has since ruled that out as a test of the architecture (DEC21, 15 Nov 2026).</li>
+    </ul>
+  </section>
+</div>

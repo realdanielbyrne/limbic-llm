@@ -28,6 +28,7 @@ Related records: [`REGISTER.md`](REGISTER.md) is the current state and IDs, [`NO
 | 6. Run | A jobs file through `queue.sh`, one worker per GPU. Each run writes JSON, `.log` and `.pt` to `results/evolve/round<N>/` | `queue.sh`, `run.py` |
 | 7. Evaluate | Per-digit loss against the chance level ln(pairs); accuracy by queried rank; accuracy by gap; training curves (late jumps); controls | `run.py` output, `eval_by_query.py` |
 | 8. Record as results land | Commit each finished JSON and `.log`, then push. Add a REGISTER result row with its evidence path and backlog status. Correct earlier rows when a result overturns them | `sync.sh`, REGISTER |
+| 8a. Architecture page | Each round that introduces an architecture keeps its diagram and page in `results/evolve/round<N>/architecture/`. A later round that tests or modifies that architecture **copies the folder forward** into its own round folder and edits the copy: mark what the round changed in the diagram, and give the per-stage table of that round's change, test and result. Earlier rounds' copies are left as they were, so rounds can be read side by side. Each page links to its predecessor and successor (Daniel, 15 Nov 2026) | `results/evolve/round13/architecture/` (origin of the gated memory circuit), `round14/architecture/` |
 | 9. Checkpoint | A NOTEBOOK entry: setup, results table, what it shows, surprises, corrections, proposed next round. Report to Daniel and **stop** | NOTEBOOK |
 
 ## 2. Fitness and rules
@@ -105,6 +106,7 @@ Commit only finished runs: the JSON and its `.log`. Never commit:
 | Scattered-layout window artefacts | Scattered facts could straddle a 64-token window block (RV3.F2) | `ScatterNeedleTask` resamples them (`block=`), fixed in `672406d`. The round-4 scattered runs predate the fix (≈4% straddled), so P21 seed 0 and the round-5 seed reruns ran on slightly different task versions |
 | Training-format policies | W1i's event detector learned what is rare in random-token filler; natural text triggers far more events and overwrites the goal field (P32) | Evaluate on natural filler (`eval_by_query.py --text-file`); train on the target text distribution |
 | Constraints that bind at initialisation | A write budget below the detector's initial firing density (≈ 0.12 per token) starved every write from step 0, and the detector died (P35) | Check every gate and constraint at its initial values before running; start budgets above the initial density or anneal them |
+| Full-size confirmation of a clear failure | A 40-item smoke (90 seconds) showed the circuit's selector 0.7 behind a retriever; 2,000 items on two models (about five GPU-hours) confirmed it (P102) | Screen each new part on about 50 items with a kill rule written first; cache activations so a screen needs no model run; full-size runs only for survivors (DEC20, proposed) |
 | Shared working tree | Another session's uncommitted edits were in the same files | Check `git status` before committing; name others' work in the message |
 | Command chains | A failed step was hidden by a later one in a pipe | `set -o pipefail`; check `rc=` in `queue.status` |
 

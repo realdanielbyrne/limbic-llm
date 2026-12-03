@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 950 1100" role="img" aria-label="Architecture: a frozen model stack on the left with every layer windowed; at the middle block the stream goes through a clock and into an O(T) loop that keeps keys and values for every earlier position, reads them weighted by content relevance and a slowly decaying horizon kernel, removes the mean prior (CA2 contrast) and adds the result back through CA1 control.">
+        <style>
+svg{color:#1a2130;font-family:Inter,Helvetica,Arial,sans-serif;background:#fff}
+.blk{stroke:currentColor;stroke-width:1.4}.model{fill:#e6e9ef}.ec{fill:#d6eedf}.gate{fill:#fbe2c8}.store{fill:#faefbf}.ca1{fill:#e5dbf6}.hole{fill:#fff}
+.grp{fill:none;stroke:currentColor;stroke-width:1.1;stroke-dasharray:3 4}.w{fill:none;stroke:currentColor;stroke-width:1.5}.thick{stroke-width:2.4}.d{stroke-dasharray:6 5}.dot{fill:currentColor}
+.t{font-size:16px;font-weight:500;text-anchor:middle;fill:#1a2130}.s{font-size:12px;text-anchor:middle;fill:#566074}.l{font-size:13px;fill:#566074}.lm{text-anchor:middle}.le{text-anchor:end}.chg{stroke:#c2410c;stroke-width:2.6}
+</style><defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+        </defs>
+
+        <!-- frozen model stack -->
+        <text class="l lm" x="160" y="1080">token t</text>
+        <line class="w" x1="160" y1="1062" x2="160" y2="1010" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="962" width="220" height="46" rx="8"/><text class="t" x="160" y="991">Embedding</text>
+        <line class="w" x1="160" y1="962" x2="160" y2="900" marker-end="url(#ah)"/>
+        <rect class="grp" x="38" y="410" width="244" height="500" rx="10"/>
+        <text class="l lm" x="24" y="660" transform="rotate(-90 24 660)">frozen Qwen3-1.7B / Qwen3.5-2B, every layer windowed to 64-token blocks</text>
+        <rect class="blk model" x="50" y="852" width="220" height="46" rx="8"/><text class="t" x="160" y="881">Blocks below the tap</text>
+        <line class="w" x1="160" y1="852" x2="160" y2="800" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="752" width="220" height="46" rx="8"/><text class="t" x="160" y="772">Tapped block</text><text class="s" x="160" y="790">14 of 28 · Qwen3.5: 12 of 24</text>
+        <line class="w" x1="160" y1="752" x2="160" y2="698" marker-end="url(#ah)"/>
+        <circle class="blk hole" cx="160" cy="684" r="12"/><line class="w" x1="153" y1="684" x2="167" y2="684"/><line class="w" x1="160" y1="677" x2="160" y2="691"/>
+        <line class="w" x1="160" y1="672" x2="160" y2="470" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="422" width="220" height="46" rx="8"/><text class="t" x="160" y="451">Blocks above the tap</text>
+        <line class="w" x1="160" y1="422" x2="160" y2="200" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="152" width="220" height="46" rx="8"/><text class="t" x="160" y="181">LM head</text>
+        <line class="w" x1="160" y1="152" x2="160" y2="120" marker-end="url(#ah)"/>
+        <text class="l lm" x="160" y="108">next-token logits</text>
+        <!-- tap, direct path and injection -->
+        <circle class="dot" cx="160" cy="724" r="4"/>
+        <polyline class="w thick" points="160,724 440,724 440,702" marker-end="url(#ah)"/>
+        <text class="l" x="176" y="716">hₜ at the tap</text>
+        <circle class="dot" cx="330" cy="724" r="3.5"/>
+        <polyline class="w" points="330,724 330,218 358,218" marker-end="url(#ah)"/>
+        <text class="l lm" x="319" y="470" transform="rotate(-90 319 470)">hₜ direct to CA1</text>
+        <polyline class="w thick" points="360,198 300,198 300,684 174,684" marker-end="url(#ah)"/>
+        <text class="l lm" x="291" y="470" transform="rotate(-90 291 470)">injection, at the tap</text>
+        <rect class="grp" x="346" y="170" width="590" height="566" rx="10"/>
+        <text class="l" x="350" y="162">Horizon loop: the O(T) HippocampalLoop, float32, trained</text>
+        <rect class="blk ec" x="360" y="650" width="160" height="50" rx="8"/><text class="t" x="440" y="672">Clock</text><text class="s" x="440" y="690">21 features, τ 4–256</text>
+        <line class="w" x1="440" y1="650" x2="440" y2="600" marker-end="url(#ah)"/>
+        <circle class="dot" cx="440" cy="626" r="3.5"/>
+        <polyline class="w" points="440,626 620,626 620,600" marker-end="url(#ah)"/>
+        <text class="l lm" x="530" y="618">xₜ = LN(hₜ + clock)</text>
+        <rect class="blk gate" x="360" y="552" width="160" height="46" rx="8"/><text class="t" x="440" y="572">Key kₛ, query qₜ</text><text class="s" x="440" y="590">32-d, dense (DG off)</text>
+        <rect class="blk store" x="550" y="552" width="140" height="46" rx="8"/><text class="t" x="620" y="572">Value vₛ</text><text class="s" x="620" y="590">2,048 × 2,048</text>
+        <line class="w" x1="470" y1="552" x2="470" y2="491" marker-end="url(#ah)"/>
+        <text class="l" x="478" y="530">kₛ</text>
+        <line class="w" x1="620" y1="552" x2="620" y2="491" marker-end="url(#ah)"/>
+        <text class="l" x="628" y="530">vₛ</text>
+        <line class="w" x1="380" y1="552" x2="380" y2="374" marker-end="url(#ah)"/>
+        <text class="l lm" x="372" y="470" transform="rotate(-90 372 470)">query qₜ</text>
+        <path class="blk store" d="M420,420 v56 a135,12 0 0 0 270,0 v-56 z"/><ellipse class="blk store" cx="555" cy="420" rx="135" ry="12"/><text class="t" x="555" y="452" style="font-size:15px">Every past position</text><text class="s" x="555" y="470">O(T): kₛ and vₛ for all s ≤ t − τ</text>
+        <line class="w" x1="555" y1="408" x2="555" y2="374" marker-end="url(#ah)"/>
+        <rect class="blk ec" x="730" y="420" width="160" height="50" rx="8"/><text class="t" x="810" y="442">Horizon kernel</text><text class="s" x="810" y="460">ρ^(Δ/τ − 1) for Δ ≥ τ</text>
+        <text class="s" x="810" y="488">exp, ρ 0.95, τ 32: w(500) ≈ 0.47</text>
+        <line class="w d" x1="810" y1="420" x2="810" y2="374" marker-end="url(#ah)"/>
+        <rect class="blk store" x="360" y="326" width="540" height="46" rx="8"/><text class="t" x="630" y="346">Read Fₜ = Σₛ w(t − s) · a(t, s) · vₛ</text><text class="s" x="630" y="364">a(t, s) = exp(6 (q̂ₜ · k̂ₛ − 1))</text>
+        <line class="w thick" x1="630" y1="326" x2="630" y2="300" marker-end="url(#ah)"/>
+        <rect class="blk ca1" x="360" y="258" width="540" height="40" rx="8"/><text class="t" x="630" y="284" style="font-size:15px">CA2 contrast: Δₜ = Fₜ − mₜ μₜ</text>
+        <line class="w thick" x1="630" y1="258" x2="630" y2="232" marker-end="url(#ah)"/>
+        <rect class="blk ca1" x="360" y="184" width="540" height="46" rx="8"/><text class="t" x="630" y="204">CA1 control: error-only, divisive, clamped</text><text class="s" x="630" y="222">g ≤ 0.9 σ(gain) / (1 + 4 Eₜ); ‖inj‖ ≤ 0.9 ‖h‖</text>
+        <!-- legend -->
+        <rect class="blk model" x="400" y="946" width="16" height="16" rx="3"/>
+        <text class="l" x="424" y="959">Frozen model</text>
+        <rect class="blk ec" x="400" y="972" width="16" height="16" rx="3"/>
+        <text class="l" x="424" y="985">Clock and time kernel</text>
+        <rect class="blk gate" x="400" y="998" width="16" height="16" rx="3"/>
+        <text class="l" x="424" y="1011">Key and query projection</text>
+        <line class="w thick" x1="400" y1="1032" x2="440" y2="1032"/>
+        <text class="l" x="448" y="1037">state or content</text>
+        <line class="w d" x1="400" y1="1058" x2="440" y2="1058"/>
+        <text class="l" x="448" y="1063">time weighting</text>
+        <rect class="blk store" x="690" y="946" width="16" height="16" rx="3"/>
+        <text class="l" x="714" y="959">Memory, values and read</text>
+        <rect class="blk ca1" x="690" y="972" width="16" height="16" rx="3"/>
+        <text class="l" x="714" y="985">CA2 contrast and CA1 control</text>
+        <circle class="blk hole" cx="698" cy="1006" r="8"/><line class="w" x1="691" y1="1006" x2="705" y2="1006"/><line class="w" x1="698" y1="999" x2="698" y2="1013"/>
+        <text class="l" x="714" y="1011">added to the stream</text>
+      </svg>

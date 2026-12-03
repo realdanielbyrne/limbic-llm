@@ -1,0 +1,2 @@
+Rank,Model,Live Overall Acc,AST Summary,Python Simple AST,Python Multiple AST,Python Parallel AST,Python Parallel Multiple AST,Irrelevance Detection,Relevance Detection
+1,Gemma-3-1b-it (Prompt),8.14%,8.14%,8.91%,8.26%,0.00%,0.00%,87.44%,37.50%

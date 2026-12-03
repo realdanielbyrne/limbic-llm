@@ -1615,6 +1615,8 @@ earlier spot-check choice.
 
 **A1 results** (held-out probe AUROC/ECE at block 14; `results/alignment/a1_*.json`):
 
+[Correction, 17 Nov 2026: the alignment results now have one folder per round. The A1, reference and A6 files cited in this entry and in the 4 Nov proposal above are in `results/alignment/round1/`.]
+
 | Model | prompt AUROC | prompt ECE | gen-token AUROC (in-dist) | gen-token AUROC (XSTest) |
 |---|---|---|---|---|
 | `mlabonne/Qwen3-1.7B-abliterated` | 1.000 | 0.0004 | 0.851 | 0.680 |
@@ -1716,3 +1718,137 @@ side-memory track landing a generalizing mechanism.
    - tap 7, with recall as at tap 21 and better language modelling.
 
 **Next.** Phase 3 (the factorial, DEC14). Phase 0–2 results trim the factor list, and add two candidates (the fitted code; tap 7 against 21) that need Daniel's approval: see the checkpoint report.
+
+## Round 12: a training-free CA2 side channel shows no benefit under full attention; read-back on a windowed model is the one positive (9–11 Nov 2026)
+
+**Setup** (DEC15, re-planned by DEC16). New branch `feat/round12-ca2-gdn`. Code in `experiments/ca2/`; results in `results/evolve/round12/stage0/` and `stage1/`; raw per-token traces in `~/limbic-data/ca2_traces/` (not in the repo). Models: Qwen3-1.7B(-Base), the hybrid Qwen3.5-2B(-Base), RecurrentGemma-2b(-it). Nothing was trained except the P5 replica (P99). Everything is one run unless stated. Register P90–P101.
+
+- **Stage 0** tested Activation Addition made dynamic: a controller adds g·‖h‖·d at one block, with d the "gist" (a fast running average of the stream minus a slow one) and matched controls, plus branch gains on the hybrid, lagged cross-layer injection and multi-site injection.
+- **After Stage 0** Daniel re-planned (DEC16): cancel what cannot show a benefit, cast windowing correctly, allow training if reportable, measure tasks. Stage 1 then ran thinking baselines and controllers, the P5 adjudication, read-back on RecurrentGemma and the CA2 "finish thinking" injection.
+
+| Finding | Numbers | Register |
+|---|---|---|
+| **Under full attention nothing helps**, on any tracked metric, across about 700 arms | best effects are 0.1% of the loss and not distinguishable from a random direction | P91, P92, P95, P96 |
+| **The gist hurts everywhere** and drives repetition; its negation is the better direction under a window | hybrid, gain 0.3: +0.069 full, +0.198 windowed; anti-gist −0.021 to −0.030 with everything windowed | P91–P93 |
+| **The hybrid's GDN state carries context, not items** | zeroing it under a 64-token window: +0.32 nats; recurrent-only digit accuracy 0.09 (chance 0.10) | P90 |
+| **Rebalancing branches repairs the windowed hybrid** | attention × 0.75: −0.26 nats (48% of the gap), top-1 +3.6 points; hurts with GDN reset or full attention | P94 |
+| Lagged injection helps only under a window, deep-to-early best | block 19 → 3, out-of-window mean: −0.038 | P95 |
+| Splitting the dose over sites does not reduce repetition at matched effect | — | P96 |
+| **The hybrid's thinking rarely ends**; vendor decoding does not fix it | GSM8K: 0.18 thinking, 0.78 without; presence penalty 1.5: 0.31 | P97 |
+| No stop rule beats a fixed thinking budget; an oracle shows 23 points of headroom | cut at 256 tokens: 0.835 at 883 tokens (hybrid) | P98 |
+| **The P5 loop was adaptation, not memory** | a matched memory-free adapter beats it: −1.9 and −7.3 closure points | P99 |
+| **Read-back through attention works with no training when an oracle selects**, with ordinal positions | RecurrentGemma, beyond the window: 0.08 → 0.94; true positions 0.26; InfLLM-style selection 0.06 | P100 |
+| A "finish thinking" injection is a real lever but loses to the fixed cut | hybrid 0.61–0.65 against 0.835; random 0.205, negated 0.00 | P101 |
+
+**What it shows**
+1. **Re-adding a model's own state to itself gives it no new information.** With the context in view there is nothing to gain; the benefits appear only where information is missing, and the large one (P94) is partly repair of a condition we imposed.
+2. **Content needs a reader.** Attention read-back delivers content (P100); residual addition does not. Ordinal position works where true rotary distance does not, as P66 suggested.
+3. **Low-pass state and discrete entries do different jobs.** Running averages and the GDN state carry context (P90, P93); only stored entries carried items (P100, P51).
+4. **Trained side modules need two controls** from now on: a parameter-matched adapter with no memory, and another document's memory (P99).
+5. **Selection is the open problem.** The oracle supplies it in P100; the training-free retriever does not.
+
+**Problems met.** GPU 0 has about 23 GB usable (the desktop holds the rest): several runs failed on memory there and were rerun at smaller batches. `reason.py` rejects `trunc@B` arms (a bug in `resolve()`), so the baseline files hold only the `none` and `nothink` arms. The hybrid multi-site run was stopped at 160 of 209 runs. The free-generation collapse measure has a noise floor of about 0.1.
+
+**Next.** Round 13 (DEC17): the gated memory circuit, `plans/round13_gated_memory_plan.md`, a draft under adversarial review.
+
+[Correction, 11 Nov 2026: the adversarial review of the round-13 plan (register RV5) narrows P100 and point 5 above. The oracle reads back every statement and never uses the question, and the InfLLM-style arm is at chance through faults in our implementation, so "selection is the open problem" is not established: a plain selector has not been given a fair test. The 0.08 → 0.94 figure is the needle cell on the base model; pooled over needle and update it is 0.10 → 0.70 (base) and 0.14 → 0.72 (-it). The update cell on the base model (0.46) missed its gate, and the inside-window check failed (native 0.65 on update items with the facts in view). The review's verdict on draft 1 of the plan was "do not run as written"; draft 2 answers its findings and is not approved or built.]
+
+## Round 13 step 0b: the circuit's selectors lose to a plain retriever; the comparator and the time question survive (12 Nov 2026)
+
+**Setup** (DEC17–DEC19; plan `plans/round13_gated_memory_plan.md`, draft 2). Code: `experiments/ca2/circuit.py`, `items13.py`, `selectors13.py`, `rank13.py`. Ranking only, one forward pass per item, no read-back and no generation. RecurrentGemma-2b and -2b-it, 8,192-token inputs, 24 same-form statements per item with one queried, item types plain, decoy, jitter, paraphrase and update, 400 per type, half dev and half held out. Register P102.
+
+**What happened on the way.**
+- An 8-item smoke showed that 512 columns hold all 24 statements, so recall at that budget measures form detection. The primary measures became top-1 and MRR before any real run (DEC18).
+- A code review (RV6) found that the comparator received an unnormalised state, and that the dentate salience is constant by construction (layer norm, then a Gaussian projection). The first runs were stopped unread and step 0b reran the same items with the fix, five other saliences, query-key variants that read at the answer position, per-layer and per-head families and a position reference (DEC19).
+
+**Results** (held out, pooled decoy + paraphrase, top-1; base / -it).
+- `bge-small` 0.89 / 0.89; Qwen3-Embedding-4B 0.97 / 0.97.
+- The model's best single attention head 0.52 / 0.43; the circuit's dev-chosen scorer (early-tap cosine) 0.32 / 0.47; dentate key + context tag 0.07 / 0.09; the repaired InfLLM-style arm 0.01 / 0.03.
+- Every model-internal key is lexical: 0.70–0.97 on same-wording items, 0.05–0.20 on paraphrase.
+- Update items: retrievers rank the superseded statement above the current one in 75–87% of items.
+- Parts: comparator AUC 0.84 / 0.74; context tag 0.77 / 0.75 (distance-matched); novelty salience 0.95 / 0.93 but confounded by insertion; dentate strength at chance.
+
+**Reading.**
+1. The dentate sparse key is not a usable address. With an exact store, a random sparse code can only add noise to the similarity it is derived from.
+2. "What" matching from a verbal cue is the home ground of a trained text encoder. Losing it says little about the rest of the circuit.
+3. The comparator works as a signal of whether a recall is right, even over a poor selector.
+4. Time is open: content matching cannot tell the current value from the superseded one.
+
+**Process note.** The 40-item smoke (90 seconds) already showed the ordering that 2,000 items per model confirmed; about five GPU-hours went on confirming a gap of 0.4–0.6. Daniel's comment, 12 Nov: "It seems as if you are spending an inordinate amount of time on obviously failing experiments." From here: cache activations once, screen each new part on about 50 items with a kill rule written first, and keep full-size runs for survivors.
+
+**Literature review** (three Fable research agents, 12 Nov; `reviews/2026-11-12_hippocampus_models/`). The dentate code is for separating memories at write time, not for matching cues; no hippocampal model is expected to beat a trained encoder at single-fact cued recall (HippoRAG 2 reaches parity there); the expected wins are time and order, updating, near-duplicate events, novelty-gated storage and rejecting wrong recalls. Published retrievers are roughly indifferent between current and superseded facts, so our update result (stale statement first in 75–87% of items) is probably an item artefact: the updating statement alone contains "now" and is one token longer (RV6.3).
+
+**Next (proposed, DEC20).** Round 14, `plans/round14_plan.md`: tests where content matching is at chance by construction (update, context binding, rejecting recalls, write gate on natural text), run as a screen-first loop on cached activations. Round 13's steps 1–3 are not run as planned. Awaiting Daniel.
+
+[Addition, 12 Nov 2026: an adversarial review of the round-14 draft (RV7) showed that on an exact store with positions, "find the entity, take its latest statement" solves the update test and a wider retrieval window solves context binding, so draft 1 could have reported success with no evidence for any circuit part. Draft 2 imposes a fixed store budget and credits a part only if it beats its one-line stand-in.]
+
+## Round 14 stage A: under a bounded store, one-line rules are as good or better (12–13 Nov 2026)
+
+**Setup** (DEC20, W21; plan `plans/round14_plan.md`, draft 2 after RV7). Code: `experiments/ca2/items14.py`, `bench14.py`, `baselines14.py`, `candidates14.py`. A cached bench: one forward pass per item on RecurrentGemma-2b, then candidates and baselines are scored from the cache through one API with automatic leak checks. 50 dev items per test; thresholds fitted on the same items. Register P103.
+
+**Generation 0.** Every candidate below its best baseline.
+- T1 (update, 25% of statements stored): a wording rule 0.90, `bge` similarity 0.82, supersede on internal states 0.58, separation code 0.20. The baseline is at the ceiling, so no candidate can clear +0.20.
+- T3 (context binding): tag from the preceding text 0.58, ungated context tag 0.34; with the true scene sentence as the tag 0.98.
+- T4 (rejecting recalls): retriever margin 0.84, comparator 0.60.
+- T5 (write gate, natural text, 10%): new capitalised name first 0.62, novelty gate 0.24.
+- T6: `bge-small` 0.86, head re-rank 0.82.
+
+**Diagnosis.** On T3 the read side works (0.98 with the true scene sentence); the failure is finding, at write time, which sentence set the scene. T4's hard kind is the same binding problem. T5's label is a string rule, so a string rule is hard to beat by construction.
+
+**Generation 1** (hypothesis: an event-gated context, written only when the state mismatches recent context). Gated slow bank over span embeddings 0.64; the same rule with the model's RG-LRU gate as the event signal 0.62; hard novelty event tag 0.48; fully internal version 0.46. Gain of the best candidate over its stand-in +0.02 [−0.18, 0.22]. The failure is in detection: novelty ranks scene sentences well (AUC 0.86–0.92) but they are 3% of spans, so at a 10% event rate filler overwrites the tag; the latest event is the true scene sentence for 13–21% of statements (47% with the RG-LRU gate, AUC 0.97).
+
+**Reading.**
+1. On every test, a one-line rule that reads the text (wording overlap, capital letters, the retriever's margin) is as good as or better than the circuit part that reads hidden states.
+2. The frozen model's own recurrent gate marks events better than our novelty signal.
+3. T3 still has headroom (0.64 against 0.98), and the missing piece is precise event detection at a low base rate.
+
+**Process.** The cache took about 12 minutes of GPU; each candidate about 3–4 minutes of CPU. Two generations and their diagnosis fitted in one session. The item agent, attacking its own items, supplied three baselines that the plan lacked; two of them became the best baseline of their test.
+
+**Status.** Stage-A human checkpoint. By the plan's kill rule every family is closed (two generations below +0.05, or a baseline at the ceiling). Stages B and C were not run.
+
+
+[Addition, 15 Nov 2026: Daniel closed this line of tests: retrieving an inserted statement from unrelated text with a question at the end is a search test, not a test of a side channel that works on the token stream (DEC21). Rounds 12–14 all used that skeleton.]
+
+## Round 15: on standard benchmarks none of the round 12–14 architectures changes a score measurably (17–18 Nov 2026; closed 3 Dec)
+
+**Setup** (DEC21, DEC22, W22; prompt `plans/round15_benchmark_prompt.md`; summary `results/evolve/round15/README.md`). Daniel asked for the modified models to be run on standard benchmarks "as if they were just another model published on huggingface", with no experiment of our own design. Seven entries:
+- Qwen3-1.7B and Qwen3.5-2B, each plain and with the round-12 CA2 side channel (`law:agree:reinforce`, gain 0–0.2);
+- RecurrentGemma-2b-it plain, with the round-13 circuit and with the round-14 circuit.
+
+Benchmarks:
+- through lm-eval 0.4.13 on the attached model in process: MMLU 5-shot, GSM8K, MATH-500, IFEval, HumanEval+ and MBPP+;
+- BFCL single turn, through bfcl-eval against a local OpenAI-style server.
+
+Settings: greedy, default harness settings, one run each. Code in `experiments/bench/`, built by two Opus agents.
+
+**What happened on the way.**
+- **The circuit had never run as one loop.** Rounds 13 and 14 tested its parts on cached activations. The build closed it inside the model's forward pass for the first time.
+- **It was inert on short inputs.** It reached the model only through read-back beyond the 2,048-token window. Daniel ruled that the circuits must not be limited to a token width, so inside the window recalled keys now get +ln 2 on the attention logits, the effect of reading them back as duplicate columns (DEC22).
+- **Nine design choices the records did not fix** are in `circuit_lm.DESIGN`. The main one: the taps come from a parallel pass of the unmodified model, so read-back can act within a single forward pass.
+- **The round-12 setting had never been run.** The configuration is round 12's first stage-1 arm, which round 12 itself never ran.
+- **Transformers 5.22.1 bugs.** Its RecurrentGemma is wrong in left-padded batched generation, and its sdpa path crashes in `generate`. So every RecurrentGemma entry generated at batch 1 with eager attention.
+- **The harnesses live in their own venvs.** Installing lm-eval or bfcl-eval into `.venv` would have downgraded numpy, pandas and python-dateutil.
+- **Substitutions.** LiveCodeBench was replaced by HumanEval+ and MBPP+: its harness needs vLLM, which cannot host the hooks. τ²-bench was replaced by BFCL: it needs a second model as the user.
+- **MBPP+ runs without the chat template.** lm-eval 0.4.13 has no scorable chat setup for it.
+
+**Results** (primary metric; modified minus base on identical items, 95% paired bootstrap).
+
+| Benchmark | Qwen3-1.7B → + CA2 | Qwen3.5-2B → + CA2 | RecurrentGemma → + r13 | → + r14 |
+|---|---|---|---|---|
+| MMLU | 0.603 → 0.602 | 0.572 → 0.573 | 0.428 → 0.424 | 0.425 |
+| GSM8K | 0.703 → 0.711 | 0.622 → 0.630 | 0.129 → 0.128 | 0.125 |
+| MATH-500 | 0.254 → 0.244 | 0.148 → 0.142 | 0.074 → 0.086 | 0.074 |
+| IFEval | 0.677 → 0.667 | 0.660 → 0.664 | 0.226 → **0.248** (+0.022 [+0.000, +0.044]) | 0.240 |
+| HumanEval+ | 0.610 → 0.604 | 0.463 → 0.488 | 0.171 → 0.152 | 0.152 |
+| MBPP+ | 0.553 → 0.545 | 0.392 → 0.370 | 0.389 → 0.378 | 0.384 |
+| BFCL | 0.666 → 0.661 | 0.610 → **0.620** (+0.010 [+0.004, +0.018]) | 0.319 → **0.332** (+0.013 [+0.004, +0.023]) | 0.316 |
+
+**Reading.**
+1. **No architecture changes a standard score measurably.** Every difference is within 2.5 points, and 3 of 28 intervals exclude zero, all small gains. That is about what chance gives, and no correction for multiple comparisons was applied.
+2. **The subsystems do act.** Answers flip in both directions in about equal numbers: on MMLU, round 13 lost 476 and gained 418.
+3. **The weak base model limits the circuit result.** RecurrentGemma-2b-it is near the floor on GSM8K (0.13) and BFCL (non-live 4.6%, live 8.1% on BFCL's own summaries), so there was little for the circuits to improve. The round-12 controller ran on capable models and still made no difference.
+4. **It agrees with round 12's text results.** Re-injecting the model's own state under full attention did nothing measurable on loss (P92), and now does nothing on tasks.
+
+**Process.** A 20-item smoke of every entry and benchmark sized the runs. The full runs took about 26 GPU-hours in total, mostly the circuits at batch 1 (8.7 and 9.0 h). One greedy run per entry; no control arm (DEC21).
+
+**Status.** Round 15 is closed (P104).

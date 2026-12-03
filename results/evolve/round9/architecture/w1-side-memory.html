@@ -1,0 +1,242 @@
+<title>W1 Side Memory: Round 9</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one tall architecture figure, input at the bottom and output at the top, then the update rule and a stage table. */
+:root {
+  --bg: #f6f7f9; --surface: #ffffff; --fg: #1a2130; --muted: #566074; --rule: #d9dee7;
+  --c-model: #e6e9ef; --c-ec: #d6eedf; --c-gate: #fbe2c8; --c-store: #faefbf; --c-ca1: #e5dbf6;
+  --ok: #2f7a4f; --open: #8a6d1a; --chg: #c2410c;
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161d; --surface: #1a2029; --fg: #e6eaf1; --muted: #a1abbb; --rule: #2c3542;
+    --c-model: #2b323d; --c-ec: #1f3b2e; --c-gate: #4b3321; --c-store: #463d18; --c-ca1: #382c52;
+    --ok: #6fc291; --open: #d6b65a; --chg: #fb923c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161d; --surface: #1a2029; --fg: #e6eaf1; --muted: #a1abbb; --rule: #2c3542;
+  --c-model: #2b323d; --c-ec: #1f3b2e; --c-gate: #4b3321; --c-store: #463d18; --c-ca1: #382c52;
+  --ok: #6fc291; --open: #d6b65a; --chg: #fb923c; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.55; }
+.page { max-width: 940px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px; }
+h1 { font-family: var(--display); font-weight: 600; font-size: 1.8rem; line-height: 1.15; margin: 6px 0 8px; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 1.15rem; margin: 0 0 10px; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+.lede { color: var(--muted); }
+.status { font-family: var(--mono); font-size: 0.8rem; color: var(--open); letter-spacing: 0.02em; }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; }
+.scroll { overflow-x: auto; padding: 12px; }
+.scroll svg { display: block; width: 100%; min-width: 660px; height: auto; color: var(--fg); font-family: var(--body); }
+figcaption { border-top: 1px solid var(--rule); padding: 12px 16px; color: var(--muted); font-size: 0.92rem; }
+/* figure marks */
+.blk { stroke: currentColor; stroke-width: 1.4; }
+.model { fill: var(--c-model); } .ec { fill: var(--c-ec); } .gate { fill: var(--c-gate); }
+.store { fill: var(--c-store); } .ca1 { fill: var(--c-ca1); } .hole { fill: var(--surface); }
+.grp { fill: none; stroke: currentColor; stroke-width: 1.1; stroke-dasharray: 3 4; }
+.w { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.thick { stroke-width: 2.4; }
+.d { stroke-dasharray: 6 5; }
+.dot { fill: currentColor; }
+.t { font-size: 16px; font-weight: 500; text-anchor: middle; fill: var(--fg); }
+.s { font-size: 12px; text-anchor: middle; fill: var(--muted); }
+.l { font-size: 13px; fill: var(--muted); }
+.lm { text-anchor: middle; } .le { text-anchor: end; }
+pre.eq { margin: 0; padding: 14px 16px; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px;
+  font-family: var(--mono); font-size: 0.86rem; line-height: 1.6; overflow-x: auto; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 0.92rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--rule); }
+th { font-weight: 600; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+td:first-child { font-weight: 600; white-space: nowrap; }
+.tag { font-family: var(--mono); font-size: 0.78rem; white-space: nowrap; }
+.tag.ok { color: var(--ok); } .tag.open { color: var(--open); }
+.lineage { font-size: 0.9rem; color: var(--muted); max-width: none; }
+.lineage a { color: inherit; }
+.chg { stroke: var(--chg); stroke-width: 2.6; }
+.num { font-family: var(--mono); font-size: 0.85rem; }
+ul.notes { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; max-width: 72ch; }
+</style>
+
+<div class="page">
+  <header>
+    <p class="status">ROUND 9 · COPIED FORWARD FROM ROUND 8 · W1i ONLY (COMPARATOR DROPPED); CURRICULUM SCHEDULES LONG2, NO1, SHORT1; DEC3</p>
+    <h1>W1 side memory, as tested in round 9 (W1i under three curriculum schedules)</h1>
+    <p class="lede">Read from the bottom up. The frozen model is the left column, with every attention layer limited to 64-token blocks. The side memory taps block 21, files each value under the previous position's address, reads with the current address, and adds what it recalls back into the same block's output through a clamped CA1 control. Round 9 dropped round 8's CA1 comparator and kept the one lever that had worked, the curriculum, varying its schedule. The box with a heavy coloured outline, the training schedule, is the only part round 9 changed.</p>
+    <p class="lineage">Lineage: <a href="../../round1/architecture/w1-side-memory.html">round 1</a> (origin) → <a href="../../round2/architecture/w1-side-memory.html">round 2</a> → <a href="../../round3/architecture/w1-side-memory.html">round 3</a> → <a href="../../round4/architecture/w1-side-memory.html">round 4</a> → <a href="../../round5/architecture/w1-side-memory.html">round 5</a> → <a href="../../round6/architecture/w1-side-memory.html">round 6a</a> → <a href="../../round6b/architecture/w1-side-memory.html">round 6b</a> → <a href="../../round7/architecture/w1-side-memory.html">round 7</a> → <a href="../../round8/architecture/w1-side-memory.html">round 8</a> → <strong>round 9</strong> (this page) → <a href="../../round10/architecture/w1s-slot-memory.html">round 10</a> (W1s, a new architecture: episodic slots). Plan: the round-9 entry of <code>research/NOTEBOOK.md</code> and backlog W12 (DEC3: two more rounds under DEC2's criteria). Code: <code>experiments/evolve/w1i_events.py</code> (unchanged), <code>run.py --needle-curriculum</code>, <code>eval_by_query.py</code>. Register: P46–P48; DEC3, DEC4, DEC5.</p>
+  </header>
+
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 950 1100" role="img" aria-label="Architecture: round-7 W1i recipe without the W1j comparator; round 9 varied only the training curriculum on the number of stored codes."><defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+        </defs>
+
+        <!-- frozen model stack -->
+        <text class="l lm" x="160" y="1080">token t</text>
+        <line class="w" x1="160" y1="1062" x2="160" y2="1010" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="962" width="220" height="46" rx="8"/><text class="t" x="160" y="991">Embedding</text>
+        <line class="w" x1="160" y1="962" x2="160" y2="900" marker-end="url(#ah)"/>
+        <rect class="grp" x="38" y="410" width="244" height="500" rx="10"/>
+        <text class="l lm" x="24" y="660" transform="rotate(-90 24 660)">frozen Qwen3-1.7B-Base, every layer windowed to 64-token blocks</text>
+        <rect class="blk model" x="50" y="852" width="220" height="46" rx="8"/><text class="t" x="160" y="881">Blocks below the tap</text>
+        <line class="w" x1="160" y1="852" x2="160" y2="800" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="752" width="220" height="46" rx="8"/><text class="t" x="160" y="772">Tapped block</text><text class="s" x="160" y="790">block 21</text>
+        <line class="w" x1="160" y1="752" x2="160" y2="698" marker-end="url(#ah)"/>
+        <circle class="blk hole" cx="160" cy="684" r="12"/><line class="w" x1="153" y1="684" x2="167" y2="684"/><line class="w" x1="160" y1="677" x2="160" y2="691"/>
+        <line class="w" x1="160" y1="672" x2="160" y2="470" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="422" width="220" height="46" rx="8"/><text class="t" x="160" y="451">Blocks above the tap</text>
+        <line class="w" x1="160" y1="422" x2="160" y2="200" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="152" width="220" height="46" rx="8"/><text class="t" x="160" y="181">LM head</text>
+        <line class="w" x1="160" y1="152" x2="160" y2="120" marker-end="url(#ah)"/>
+        <text class="l lm" x="160" y="108">next-token logits</text>
+        <!-- tap, direct path and injection -->
+        <circle class="dot" cx="160" cy="724" r="4"/>
+        <polyline class="w thick" points="160,724 440,724 440,702" marker-end="url(#ah)"/>
+        <text class="l" x="176" y="716">hₜ at the tap</text>
+        <circle class="dot" cx="330" cy="724" r="3.5"/>
+        <polyline class="w" points="330,724 330,230 358,230" marker-end="url(#ah)"/>
+        <text class="l lm" x="319" y="470" transform="rotate(-90 319 470)">hₜ direct to CA1</text>
+        <polyline class="w thick" points="360,206 300,206 300,684 174,684" marker-end="url(#ah)"/>
+        <text class="l lm" x="291" y="470" transform="rotate(-90 291 470)">injection, at the tap</text>
+        <rect class="grp" x="346" y="176" width="590" height="560" rx="10"/>
+        <text class="l" x="350" y="168">W1i side memory: float32, trained while the model stays frozen</text>
+        <!-- clock -->
+        <rect class="blk ec" x="360" y="650" width="160" height="50" rx="8"/><text class="t" x="440" y="672">Clock</text><text class="s" x="440" y="690">21 features, τ 4–256</text>
+        <line class="w" x1="440" y1="650" x2="440" y2="600" marker-end="url(#ah)"/>
+        <circle class="dot" cx="440" cy="626" r="3.5"/>
+        <polyline class="w" points="440,626 620,626 620,600" marker-end="url(#ah)"/>
+        <text class="l lm" x="530" y="618">xₜ = LN(hₜ + clock)</text>
+        <!-- chain store S: address, successor shift, values -->
+        <rect class="blk gate" x="360" y="552" width="160" height="46" rx="8"/><text class="t" x="440" y="572">Address aₜ</text><text class="s" x="440" y="590">dense, successor-bound</text>
+        <line class="w" x1="410" y1="552" x2="410" y2="524" marker-end="url(#ah)"/>
+        <rect class="blk gate" x="384" y="498" width="52" height="24" rx="6"/><text class="t" x="410" y="515" style="font-size:13px">aₜ₋₁</text>
+        <line class="w" x1="410" y1="498" x2="410" y2="481" marker-end="url(#ah)"/>
+        <line class="w" x1="470" y1="552" x2="470" y2="481" marker-end="url(#ah)"/>
+        <text class="l" x="478" y="530">aₜ</text>
+        <path class="blk store" d="M360,400 v66 a80,12 0 0 0 160,0 v-66 z"/><ellipse class="blk store" cx="440" cy="400" rx="80" ry="12"/><text class="t" x="440" y="432" style="font-size:15px">Chain store S</text><text class="s" x="440" y="450">5 heads · 64 × 64</text>
+        <rect class="blk store" x="550" y="552" width="140" height="46" rx="8"/><text class="t" x="620" y="572">Value vₜ</text><text class="s" x="620" y="590">gates α, β</text>
+        <text class="l" x="628" y="500">vₜ</text>
+        <polyline class="w" points="620,552 620,433"/>
+        <circle class="dot" cx="620" cy="433" r="3.5"/>
+        <line class="w" x1="620" y1="433" x2="522" y2="433" marker-end="url(#ah)"/>
+        <line class="w" x1="620" y1="433" x2="728" y2="433" marker-end="url(#ah)"/>
+        <circle class="dot" cx="620" cy="626" r="3.5"/>
+        <polyline class="w" points="620,626 810,626 810,600" marker-end="url(#ah)"/>
+        <polyline class="w thick" points="440,388 440,300 606,300" marker-end="url(#ah)"/>
+        <text class="l" x="448" y="350">Sₜ aₜ</text>
+        <circle class="blk hole" cx="620" cy="300" r="14"/><line class="w" x1="613" y1="300" x2="627" y2="300"/><line class="w" x1="620" y1="293" x2="620" y2="307"/>
+        <line class="w thick" x1="620" y1="286" x2="620" y2="244" marker-end="url(#ah)"/>
+        <text class="l" x="628" y="270">oₜ</text>
+        <!-- goal column: event-gated goal field G (rounds 4-9) -->
+        <rect class="blk ec" x="730" y="552" width="160" height="46" rx="8"/><text class="t" x="810" y="572">Context cₜ</text><text class="s" x="810" y="590">drifting; τ 2, 4, 8</text>
+        <line class="w" x1="780" y1="552" x2="780" y2="524" marker-end="url(#ah)"/>
+        <rect class="blk gate" x="754" y="498" width="52" height="24" rx="6"/><text class="t" x="780" y="515" style="font-size:13px">cₜ₋₁</text>
+        <line class="w" x1="780" y1="498" x2="780" y2="481" marker-end="url(#ah)"/>
+        <line class="w" x1="840" y1="552" x2="840" y2="481" marker-end="url(#ah)"/>
+        <path class="blk store" d="M730,400 v66 a80,12 0 0 0 160,0 v-66 z"/><ellipse class="blk store" cx="810" cy="400" rx="80" ry="12"/><text class="t" x="810" y="432" style="font-size:15px">Goal field G</text><text class="s" x="810" y="450">no decay; event writes</text>
+        <text class="l" x="848" y="540">read</text>
+        <line class="w thick" x1="810" y1="388" x2="810" y2="360" marker-end="url(#ah)"/>
+        <circle class="blk hole" cx="810" cy="346" r="12"/><line class="w" x1="802" y1="338" x2="818" y2="354"/><line class="w" x1="802" y1="354" x2="818" y2="338"/>
+        <polyline class="w thick" points="810,334 810,300 634,300" marker-end="url(#ah)"/>
+        <text class="l" x="828" y="350">σ(g)</text>
+        <!-- event detector -->
+        <circle class="dot" cx="705" cy="626" r="3.5"/>
+        <polyline class="w" points="705,626 705,675 728,675" marker-end="url(#ah)"/>
+        <rect class="blk gate" x="730" y="650" width="160" height="50" rx="8"/><text class="t" x="810" y="672">Event εₜ</text><text class="s" x="810" y="690">σ(w·x), refractory 0.95</text>
+        <polyline class="w d" points="890,675 914,675 914,433 892,433" marker-end="url(#ah)"/>
+        <text class="l lm" x="926" y="560" transform="rotate(90 926 560)">write strength εₜ</text>
+        <!-- CA1 control -->
+        <rect class="blk ca1" x="360" y="192" width="540" height="50" rx="8"/><text class="t" x="630" y="214">CA1 control: inject only what hₜ lacks</text><text class="s" x="630" y="232">‖inj‖ = g‖h‖, g ≤ 0.9 σ(gain), saturating</text>
+        <!-- task input: what the side memory was trained or evaluated on -->
+        <rect class="blk hole chg" x="196" y="1030" width="196" height="64" rx="8"/><text class="t" x="294" y="1050">Curriculum schedule</text><text class="s" x="294" y="1068">long2 · no1 · short1</text><text class="s" x="294" y="1084">eval: 3 codes, both fillers</text>
+        <polyline class="w d" points="196,1040 168,1040" marker-end="url(#ah)"/>
+        <!-- legend -->
+        <rect class="blk model" x="400" y="946" width="16" height="16" rx="3"/>
+        <text class="l" x="424" y="959">Frozen model</text>
+        <rect class="blk ec" x="400" y="972" width="16" height="16" rx="3"/>
+        <text class="l" x="424" y="985">Clock and drifting context</text>
+        <rect class="blk gate" x="400" y="998" width="16" height="16" rx="3"/>
+        <text class="l" x="424" y="1011">Addresses, delays, event gate</text>
+        <line class="w thick" x1="400" y1="1032" x2="440" y2="1032"/>
+        <text class="l" x="448" y="1037">state or content</text>
+        <line class="w d" x1="400" y1="1058" x2="440" y2="1058"/>
+        <text class="l" x="448" y="1063">event write strength</text>
+        <rect class="blk store" x="690" y="946" width="16" height="16" rx="3"/>
+        <text class="l" x="714" y="959">Delta-rule stores and values</text>
+        <rect class="blk ca1" x="690" y="972" width="16" height="16" rx="3"/>
+        <text class="l" x="714" y="985">CA1 injection control</text>
+        <circle class="blk hole" cx="698" cy="1006" r="8"/><line class="w" x1="691" y1="1006" x2="705" y2="1006"/><line class="w" x1="698" y1="999" x2="698" y2="1013"/>
+        <text class="l" x="714" y="1011">added together</text>
+        <circle class="blk hole" cx="698" cy="1032" r="8"/><line class="w" x1="693" y1="1027" x2="703" y2="1037"/><line class="w" x1="693" y1="1037" x2="703" y2="1027"/>
+        <text class="l" x="714" y="1037">learned read weight σ(g)</text>
+        <rect class="blk hole chg" x="690" y="1050" width="16" height="16" rx="3"/>
+        <text class="l" x="714" y="1063">changed in round 9</text>
+      </svg>
+    </div>
+    <figcaption>W1i as in round 7's recipe (3,373,149 parameters; natural filler, refractory λ 0.95, event bias −2, tap 21, 6,000 steps). Round 8's CA1 comparator is gone (P39, P42). <strong>Round 9</strong> changed only the <strong>training curriculum</strong> (outlined input) on the number of stored codes: <code>long2</code> (1:1500, 2:3000), <code>no1</code> (2:3000) and <code>short1</code> (1:1000, 2:2000), against round 8's 1:1500, 2:1500. The round-8 curves showed the 2-code stage is where selection is learned. Evaluation always uses 3 codes, on held-out natural and random filler. The round was trimmed after 10 of 15 runs: seed 4 was not run in any arm.</figcaption>
+  </figure>
+
+  <section>
+    <h2>Chain store and event-gated goal field, per head, and the round-9 schedules</h2>
+<pre class="eq">x_t   = LayerNorm(h_t + clock_t)
+a_t   = norm(W_a x_t)                     S: v_t filed under a_{t-1}, read with a_t      (W1's chain, 5 heads)
+b_t   = W_c x_t                           key features, not normalised: magnitude = learned salience
+c_t   = norm( sum_{s&lt;=t} rho_h^{t-s} b_s )   drifting context (TCM); rho_h learned, tau 2, 4, 8 cycled over 5 heads
+e_t   = sigmoid(w_e . x_t + b_e)          event detector, one per head; b_e = -2 (e ~ 0.12 everywhere at init)
+r_t   = sum_{s&lt;=t} lam^{t-s} (1 - lam) e_s   recent-event trace, lam = 0.95
+eps_t = e_t (1 - r_{t-1})                 refractory: no re-write right after an event
+G_t   = alpha_t G_{t-1} (I - eps_t c_{t-1} c_{t-1}^T) + eps_t v_t c_{t-1}^T    alpha bias -9: no decay at init
+o_t   = W_o [ RMSNorm(S_t a_t + sigmoid(g) G_t c_t) * silu(W_g x_t) ]          G read with c_t, written with c_{t-1}
+CA1 control and injection as in round 1
+
+Round-9 curriculum schedules (run.py --needle-curriculum; training only; evaluation always 3 codes)
+long2    1:1500,2:3000    1 code 1,500 steps, 2 codes 3,000, 3 codes 1,500
+no1      2:3000           2 codes 3,000, 3 codes 3,000
+short1   1:1000,2:2000    1 code 1,000, 2 codes 2,000, 3 codes 3,000
+baseline 1:1500,2:1500    round 8 (P40)</pre>
+  </section>
+
+  <section>
+    <h2>What round 9 changed</h2>
+    <ul class="notes">
+      <li><strong>Training curriculum (outlined):</strong> three schedules, seeds 0–3 each (seed 4 stopped or never started; the round was trimmed at Daniel's request).</li>
+      <li><strong>Removed:</strong> W1j's CA1 comparator. No novelty arm, after P42.</li>
+      <li><strong>No change</strong> to the chain store, goal field, event detector, clock or CA1 control.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Stage by stage: change, test and result in round 9</h2>
+    <p class="lineage">Test: the scattered needle task, 3 codes, seq 512, 384 sequences per filler. Pass: digit 1 ≥ 0.95 at every queried rank on both fillers. Figures are digit 1 / exact on natural, then random, filler.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Stage</th><th>Round-8 result</th><th>Round-9 change</th><th>Round-9 test</th><th>Round-9 result</th></tr></thead>
+        <tbody>
+          <tr><td>Curriculum: long2</td><td>1:1500, 2:1500 → 3 of 5 (P40)</td><td>1:1500, 2:3000</td><td>Seeds 0–3</td><td><span class="tag open">1 of 4</span> seed 0 passes: <span class="num">0.987 / 0.831</span>; <span class="num">0.971 / 0.836</span>. Seed 3 partial: digit 1 by rank <span class="num">0.953–0.968</span> natural, <span class="num">0.900–0.922</span> random. Seeds 1, 2: digit 1 <span class="num">0.393–0.440</span> (P46, refuted)</td></tr>
+          <tr><td>Curriculum: no1</td><td>—</td><td>2:3000 (no 1-code stage)</td><td>Seeds 0–3</td><td><span class="tag open">2 of 4</span> seed 2: <span class="num">1.000 / 0.849</span>; <span class="num">1.000 / 0.878</span>. Seed 3: <span class="num">0.997 / 0.857</span>; <span class="num">0.992 / 0.839</span>. Seed 0, which learned under every other recipe, did not (P47, refuted)</td></tr>
+          <tr><td>Curriculum: short1</td><td>—</td><td>1:1000, 2:2000</td><td>Seeds 0–3</td><td><span class="tag open">1 of 4</span> seed 0: <span class="num">0.997 / 0.857</span>; <span class="num">0.992 / 0.875</span>. Seeds 1–3: digit 1 <span class="num">0.396–0.456</span> (P48, refuted)</td></tr>
+          <tr><td>Whole recipe: reliability</td><td>Best 3 of 5</td><td>—</td><td>Four schedules × seeds 0–3</td><td><span class="tag open">misses DEC2</span> 6 passes in 16 runs; schedules change <em>which</em> seeds learn, not how many. Seed 1 has never learned since round 7. Exact when learned <span class="num">0.83–0.88</span></td></tr>
+          <tr><td>Chain store, goal field, event detector, clock, CA1 control</td><td>—</td><td>None</td><td>—</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Reading these results</h2>
+    <ul class="notes">
+      <li>Results: <code>results/evolve/round9/r9_{long2,no1,short1}_s{0..3}.json</code> (training, with <code>.log</code>) and <code>e9_*_{natural,random}.json</code> (evaluations; logs in <code>eval/</code>). Register P46–P48. Qwen3-1.7B-Base (bf16) with float32 side channels, every layer windowed to 64-token blocks, scattered layout (<code>--needle-scatter 8</code>), seq 512, batch 8, tap 21, lr 1e-3, 3 pairs unless stated. 6,000 steps. Windowed 0.000 and full 1.000 in every evaluation.</li>
+      <li>Trimmed: after 10 of 15 runs each arm already had two seeds on the plateau. The two seed-4 runs in flight were stopped (rc 143 in <code>queue.status</code>; partial logs not committed) and the third never started; 12 runs were evaluated.</li>
+      <li>Decisions made during the round: DEC3 (two more rounds), DEC4 (new mechanisms do not count against DEC3's limit) and DEC5 (a pre-fit “declarative” direction as a prior; rejected). Round 9 is the first round under DEC3 to miss criterion 1, and round 10 moves to a new architecture, W1s.</li>
+      <li>The round-10 design panel's reading (unreproduced panel checks, notebook 3 Nov): the remaining barrier is the goal key, not the trigger: fact keys of failing heads collide (cosine 0.84–0.99), which the schedule does not address.</li>
+    </ul>
+  </section>
+</div>
