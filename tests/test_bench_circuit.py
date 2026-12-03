@@ -9,6 +9,8 @@ from pathlib import Path
 import pytest
 import torch
 
+pytest.importorskip("transformers")  # CI installs neither transformers nor the [pretrained] extra
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments"))
 
 import pretrained_loop as pl  # noqa: E402

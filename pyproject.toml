@@ -13,7 +13,7 @@ authors = [{ name = "Daniel Byrne" }]
 dependencies = ["torch>=2.1"]
 
 [project.optional-dependencies]
-dev = ["pytest>=7"]
+dev = ["pytest>=7", "numpy"]   # numpy: the experiments/ca2, bench and guard tests
 pretrained = ["transformers>=4.57", "datasets", "accelerate"]   # experiments/pretrained_loop.py (device_map="auto")
 
 [tool.setuptools.packages.find]

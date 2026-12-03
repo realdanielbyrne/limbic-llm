@@ -10,6 +10,8 @@ import numpy as np
 import pytest
 import torch
 
+pytest.importorskip("transformers")  # CI installs neither transformers nor the [pretrained] extra
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments"))
 
 from ca2 import rank13 as R  # noqa: E402

@@ -30,6 +30,7 @@ def test_registry():
 
 
 def test_circuit_entries_import_lazily():
+    pytest.importorskip("transformers")
     make = ENTRIES["rg_r13"].attachment
     if importlib.util.find_spec("bench.circuit_lm") is None:
         with pytest.raises(RuntimeError, match="circuit_lm"):
