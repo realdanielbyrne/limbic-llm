@@ -1,0 +1,348 @@
+{
+ "entry": "q35_r12",
+ "model": "Qwen/Qwen3.5-2B",
+ "base_entry": "q35",
+ "harness": "bfcl-eval 2026.3.23",
+ "handler": "Qwen/Qwen3-1.7B",
+ "mode": "prompt",
+ "local_model_path": "/home/realdanielbyrne/.cache/huggingface/hub/models--Qwen--Qwen3.5-2B/snapshots/15852e8c16360a2fea060d615a32b45270f8a8fc",
+ "categories": [
+  "simple_python",
+  "simple_java",
+  "simple_javascript",
+  "multiple",
+  "parallel",
+  "parallel_multiple",
+  "irrelevance",
+  "live_simple",
+  "live_multiple",
+  "live_parallel",
+  "live_parallel_multiple",
+  "live_irrelevance",
+  "live_relevance"
+ ],
+ "thinking": "off",
+ "temperature": 0.0,
+ "max_batch": 16,
+ "smoke_ids_per_category": null,
+ "returncodes": {
+  "generate": 0,
+  "evaluate": 0
+ },
+ "items": 3641,
+ "generate_seconds": 1945.7591710090637,
+ "evaluate_seconds": 2.8460240364074707,
+ "wall_seconds": 1952.876674413681,
+ "seconds_per_item": 0.5344024089560735,
+ "scores": {
+  "live_irrelevance": {
+   "accuracy": 0.8970588235294118,
+   "correct_count": 793,
+   "total_count": 884
+  },
+  "live_multiple": {
+   "accuracy": 0.4444444444444444,
+   "correct_count": 468,
+   "total_count": 1053
+  },
+  "live_parallel_multiple": {
+   "accuracy": 0.2916666666666667,
+   "correct_count": 7,
+   "total_count": 24
+  },
+  "live_parallel": {
+   "accuracy": 0.5625,
+   "correct_count": 9,
+   "total_count": 16
+  },
+  "live_relevance": {
+   "accuracy": 0.5,
+   "correct_count": 8,
+   "total_count": 16
+  },
+  "live_simple": {
+   "accuracy": 0.4573643410852713,
+   "correct_count": 118,
+   "total_count": 258
+  },
+  "irrelevance": {
+   "accuracy": 0.7708333333333334,
+   "correct_count": 185,
+   "total_count": 240
+  },
+  "multiple": {
+   "accuracy": 0.665,
+   "correct_count": 133,
+   "total_count": 200
+  },
+  "parallel_multiple": {
+   "accuracy": 0.46,
+   "correct_count": 92,
+   "total_count": 200
+  },
+  "parallel": {
+   "accuracy": 0.575,
+   "correct_count": 115,
+   "total_count": 200
+  },
+  "simple_java": {
+   "accuracy": 0.38,
+   "correct_count": 38,
+   "total_count": 100
+  },
+  "simple_javascript": {
+   "accuracy": 0.34,
+   "correct_count": 17,
+   "total_count": 50
+  },
+  "simple_python": {
+   "accuracy": 0.69,
+   "correct_count": 276,
+   "total_count": 400
+  }
+ },
+ "tables": {
+  "data_agentic": [
+   {
+    "Rank": "1",
+    "Model": "Qwen3-1.7B (Prompt)",
+    "Agentic Overall Acc": "0.00%",
+    "Web Search Summary": "N/A",
+    "Web Search Base": "N/A",
+    "Web Search No Snippet": "N/A",
+    "Memory Summary": "N/A",
+    "Memory KV": "N/A",
+    "Memory Vector": "N/A",
+    "Memory Recursive Summarization": "N/A"
+   }
+  ],
+  "data_format_sensitivity": [
+   {
+    "Rank": "1",
+    "Model": "Qwen3-1.7B (Prompt)",
+    "Format Sensitivity Max Delta": "N/A",
+    "Format Sensitivity Standard Deviation": "N/A",
+    "Config ret_fmt=python&tool_call_tag=True&func_doc_fmt=python&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=python&tool_call_tag=True&func_doc_fmt=xml&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=python&tool_call_tag=True&func_doc_fmt=json&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=python&tool_call_tag=False&func_doc_fmt=python&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=python&tool_call_tag=False&func_doc_fmt=xml&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=python&tool_call_tag=False&func_doc_fmt=json&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=json&tool_call_tag=True&func_doc_fmt=python&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=json&tool_call_tag=True&func_doc_fmt=xml&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=json&tool_call_tag=True&func_doc_fmt=json&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=json&tool_call_tag=False&func_doc_fmt=python&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=json&tool_call_tag=False&func_doc_fmt=xml&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=json&tool_call_tag=False&func_doc_fmt=json&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=verbose_xml&tool_call_tag=True&func_doc_fmt=python&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=verbose_xml&tool_call_tag=True&func_doc_fmt=xml&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=verbose_xml&tool_call_tag=True&func_doc_fmt=json&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=verbose_xml&tool_call_tag=False&func_doc_fmt=python&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=verbose_xml&tool_call_tag=False&func_doc_fmt=xml&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=verbose_xml&tool_call_tag=False&func_doc_fmt=json&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=concise_xml&tool_call_tag=True&func_doc_fmt=python&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=concise_xml&tool_call_tag=True&func_doc_fmt=xml&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=concise_xml&tool_call_tag=True&func_doc_fmt=json&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=concise_xml&tool_call_tag=False&func_doc_fmt=python&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=concise_xml&tool_call_tag=False&func_doc_fmt=xml&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=concise_xml&tool_call_tag=False&func_doc_fmt=json&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=python&tool_call_tag=False&func_doc_fmt=json&prompt_fmt=markdown&style=classic": "N/A",
+    "Config ret_fmt=python&tool_call_tag=False&func_doc_fmt=json&prompt_fmt=plaintext&style=experimental": "N/A"
+   }
+  ],
+  "data_live": [
+   {
+    "Rank": "1",
+    "Model": "Qwen3-1.7B (Prompt)",
+    "Live Overall Acc": "44.56%",
+    "AST Summary": "44.56%",
+    "Python Simple AST": "45.74%",
+    "Python Multiple AST": "44.44%",
+    "Python Parallel AST": "56.25%",
+    "Python Parallel Multiple AST": "29.17%",
+    "Irrelevance Detection": "89.71%",
+    "Relevance Detection": "50.00%"
+   }
+  ],
+  "data_multi_turn": [
+   {
+    "Rank": "1",
+    "Model": "Qwen3-1.7B (Prompt)",
+    "Multi Turn Overall Acc": "0.00%",
+    "Base": "N/A",
+    "Miss Func": "N/A",
+    "Miss Param": "N/A",
+    "Long Context": "N/A"
+   }
+  ],
+  "data_non_live": [
+   {
+    "Rank": "1",
+    "Model": "Qwen3-1.7B (Prompt)",
+    "Non-Live Overall Acc": "54.25%",
+    "AST Summary": "54.25%",
+    "Simple AST": "47.00%",
+    "Python Simple AST": "69.00%",
+    "Java Simple AST": "38.00%",
+    "JavaScript Simple AST": "34.00%",
+    "Multiple AST": "66.50%",
+    "Parallel AST": "57.50%",
+    "Parallel Multiple AST": "46.00%",
+    "Irrelevance Detection": "77.08%"
+   }
+  ],
+  "data_overall": [
+   {
+    "Rank": "1",
+    "Overall Acc": "18.22%",
+    "Model": "Qwen3-1.7B (Prompt)",
+    "Model Link": "https://huggingface.co/Qwen/Qwen3-1.7B",
+    "Total Cost ($)": "2.06",
+    "Latency Mean (s)": "8.53",
+    "Latency Standard Deviation (s)": "17.07",
+    "Latency 95th Percentile (s)": "70.73",
+    "Non-Live AST Acc": "54.25%",
+    "Non-Live Simple AST": "47.00%",
+    "Non-Live Multiple AST": "66.50%",
+    "Non-Live Parallel AST": "57.50%",
+    "Non-Live Parallel Multiple AST": "46.00%",
+    "Live Acc": "44.56%",
+    "Live Simple AST": "45.74%",
+    "Live Multiple AST": "44.44%",
+    "Live Parallel AST": "56.25%",
+    "Live Parallel Multiple AST": "29.17%",
+    "Multi Turn Acc": "0.00%",
+    "Multi Turn Base": "N/A",
+    "Multi Turn Miss Func": "N/A",
+    "Multi Turn Miss Param": "N/A",
+    "Multi Turn Long Context": "N/A",
+    "Web Search Acc": "N/A",
+    "Web Search Base": "N/A",
+    "Web Search No Snippet": "N/A",
+    "Memory Acc": "N/A",
+    "Memory KV": "N/A",
+    "Memory Vector": "N/A",
+    "Memory Recursive Summarization": "N/A",
+    "Relevance Detection": "50.00%",
+    "Irrelevance Detection": "83.39%",
+    "Format Sensitivity Max Delta": "N/A",
+    "Format Sensitivity Standard Deviation": "N/A",
+    "Organization": "Qwen",
+    "License": "apache-2.0"
+   }
+  ]
+ },
+ "server": {
+  "entry": "q35_r12",
+  "counts": {
+   "requests": 3641,
+   "batches": 228,
+   "rows": 3641,
+   "prompt_tokens": 3625460,
+   "completion_tokens": 277967,
+   "errors": 0,
+   "max_batch_seen": 16
+  },
+  "attachment": {
+   "name": "ca2_r12",
+   "calls": 102601,
+   "sequences": 228,
+   "calls_stepped": 102601,
+   "maskless_multirow_calls": 0,
+   "real_tokens": 5263253,
+   "steered_tokens": 1641434,
+   "gain_mean_steered": 0.1695069867262406,
+   "gain_max": 0.19990527629852295,
+   "settings": {
+    "arm": "law:agree:reinforce",
+    "direction": "gist",
+    "source": "agree",
+    "polarity": "reinforce",
+    "smooth": "ema",
+    "leak": 0.9,
+    "kappa": 0.5,
+    "g_min": 0.0,
+    "g_max": 0.2,
+    "g_abs": 2.0,
+    "betas": [
+     0.9,
+     0.995
+    ],
+    "sink_skip": 1,
+    "regulator": "none",
+    "release_rho": 1.0,
+    "restore_kappa": null,
+    "restore_target": 0.5,
+    "window": null,
+    "seed": 0,
+    "steer_from": "last_prompt",
+    "span_gate": null,
+    "sources": [
+     "agree"
+    ],
+    "taps": [],
+    "n_blocks": 24,
+    "tap": 12,
+    "inject_before": 13,
+    "kinds": [
+     "linear",
+     "linear",
+     "linear",
+     "attention",
+     "linear",
+     "linear",
+     "linear",
+     "attention",
+     "linear",
+     "linear",
+     "linear",
+     "attention",
+     "linear",
+     "linear",
+     "linear",
+     "attention",
+     "linear",
+     "linear",
+     "linear",
+     "attention",
+     "linear",
+     "linear",
+     "linear",
+     "attention"
+    ],
+    "d_model": 2048,
+    "model": "Qwen/Qwen3.5-2B",
+    "release_ids": [
+     11158,
+     13428,
+     13784,
+     37201,
+     77264,
+     85152,
+     88842
+    ],
+    "note": "Round-12 stage-1 design as fixed by the round-15 brief: the first law arm of preset_arms('stage1') with reason.py's parser defaults. This exact arm (law:agree:reinforce) never ran in round 12; the round-12 plan records the gist direction as refuted in Stage 0. Thinking off, so no span gate."
+   }
+  },
+  "completion_think_off": true,
+  "chat_kwargs": {
+   "enable_thinking": false
+  },
+  "stop_ids": [
+   248044,
+   248046
+  ]
+ },
+ "argv": [
+  "experiments/bench/run_bfcl.py",
+  "--entry",
+  "q35_r12"
+ ],
+ "git": {
+  "commit": "55da167cf00947b10259322965ef1ec5ded42393",
+  "branch": "feat/round12-ca2-gdn",
+  "dirty": true
+ },
+ "project_root": "/mnt/data/limbic-llm/round15_bench/bfcl/q35_r12",
+ "run_ids": null
+}

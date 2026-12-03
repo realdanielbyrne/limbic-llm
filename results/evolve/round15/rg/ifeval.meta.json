@@ -1,0 +1,59 @@
+{
+ "entry": "rg",
+ "model": "google/recurrentgemma-2b-it",
+ "base_entry": "rg",
+ "bench": "ifeval",
+ "task": "ifeval",
+ "num_fewshot": null,
+ "apply_chat_template": true,
+ "fewshot_as_multiturn": true,
+ "chat_template_args": {},
+ "batch_size": 1,
+ "limit": null,
+ "device": "cuda",
+ "dtype": "bfloat16",
+ "items": 541,
+ "wall_seconds": 1525.974843263626,
+ "load_seconds": 2.2100868225097656,
+ "seconds_per_item": 2.8206559025205657,
+ "extrapolated_full_seconds": null,
+ "n_full": 541,
+ "peak_gpu_gib": 5.0860419273376465,
+ "attachment": null,
+ "sandboxed": false,
+ "network_down": null,
+ "argv": [
+  "experiments/bench/run_lmeval.py",
+  "--entry",
+  "rg",
+  "--bench",
+  "ifeval"
+ ],
+ "git": {
+  "commit": "55da167cf00947b10259322965ef1ec5ded42393",
+  "branch": "feat/round12-ca2-gdn",
+  "dirty": true
+ },
+ "versions": {
+  "python": "3.13.11",
+  "lm_eval": "0.4.13",
+  "transformers": "5.22.1",
+  "torch": "2.11.0+cu128",
+  "datasets": "5.1.0",
+  "fla-core": "0.6.0",
+  "flash-linear-attention": "0.6.0",
+  "accelerate": "1.16.0",
+  "evaluate": "0.4.6",
+  "math-verify": "0.9.0"
+ },
+ "headline": {
+  "sample_len": 541,
+  "prompt_level_strict_acc,none": 0.2255083179297597,
+  "prompt_level_strict_acc_stderr,none": 0.01798426866449563,
+  "inst_level_strict_acc,none": 0.3369304556354916,
+  "prompt_level_loose_acc,none": 0.2532347504621072,
+  "prompt_level_loose_acc_stderr,none": 0.018713577543655574,
+  "inst_level_loose_acc,none": 0.3764988009592326
+ },
+ "samples_file": "/mnt/data/limbic-llm/round15_bench/samples/rg/ifeval.jsonl"
+}

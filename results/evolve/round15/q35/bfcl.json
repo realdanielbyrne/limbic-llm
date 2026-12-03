@@ -1,0 +1,268 @@
+{
+ "entry": "q35",
+ "model": "Qwen/Qwen3.5-2B",
+ "base_entry": "q35",
+ "harness": "bfcl-eval 2026.3.23",
+ "handler": "Qwen/Qwen3-1.7B",
+ "mode": "prompt",
+ "local_model_path": "/home/realdanielbyrne/.cache/huggingface/hub/models--Qwen--Qwen3.5-2B/snapshots/15852e8c16360a2fea060d615a32b45270f8a8fc",
+ "categories": [
+  "simple_python",
+  "simple_java",
+  "simple_javascript",
+  "multiple",
+  "parallel",
+  "parallel_multiple",
+  "irrelevance",
+  "live_simple",
+  "live_multiple",
+  "live_parallel",
+  "live_parallel_multiple",
+  "live_irrelevance",
+  "live_relevance"
+ ],
+ "thinking": "off",
+ "temperature": 0.0,
+ "max_batch": 16,
+ "smoke_ids_per_category": null,
+ "returncodes": {
+  "generate": 0,
+  "evaluate": 0
+ },
+ "items": 3641,
+ "generate_seconds": 1986.620097875595,
+ "evaluate_seconds": 2.785064220428467,
+ "wall_seconds": 1993.6752727031708,
+ "seconds_per_item": 0.5456248552253763,
+ "scores": {
+  "live_irrelevance": {
+   "accuracy": 0.9027149321266968,
+   "correct_count": 798,
+   "total_count": 884
+  },
+  "live_multiple": {
+   "accuracy": 0.43399810066476735,
+   "correct_count": 457,
+   "total_count": 1053
+  },
+  "live_parallel_multiple": {
+   "accuracy": 0.20833333333333334,
+   "correct_count": 5,
+   "total_count": 24
+  },
+  "live_parallel": {
+   "accuracy": 0.5,
+   "correct_count": 8,
+   "total_count": 16
+  },
+  "live_relevance": {
+   "accuracy": 0.4375,
+   "correct_count": 7,
+   "total_count": 16
+  },
+  "live_simple": {
+   "accuracy": 0.4418604651162791,
+   "correct_count": 114,
+   "total_count": 258
+  },
+  "irrelevance": {
+   "accuracy": 0.7625,
+   "correct_count": 183,
+   "total_count": 240
+  },
+  "multiple": {
+   "accuracy": 0.645,
+   "correct_count": 129,
+   "total_count": 200
+  },
+  "parallel_multiple": {
+   "accuracy": 0.42,
+   "correct_count": 84,
+   "total_count": 200
+  },
+  "parallel": {
+   "accuracy": 0.57,
+   "correct_count": 114,
+   "total_count": 200
+  },
+  "simple_java": {
+   "accuracy": 0.37,
+   "correct_count": 37,
+   "total_count": 100
+  },
+  "simple_javascript": {
+   "accuracy": 0.28,
+   "correct_count": 14,
+   "total_count": 50
+  },
+  "simple_python": {
+   "accuracy": 0.6775,
+   "correct_count": 271,
+   "total_count": 400
+  }
+ },
+ "tables": {
+  "data_agentic": [
+   {
+    "Rank": "1",
+    "Model": "Qwen3-1.7B (Prompt)",
+    "Agentic Overall Acc": "0.00%",
+    "Web Search Summary": "N/A",
+    "Web Search Base": "N/A",
+    "Web Search No Snippet": "N/A",
+    "Memory Summary": "N/A",
+    "Memory KV": "N/A",
+    "Memory Vector": "N/A",
+    "Memory Recursive Summarization": "N/A"
+   }
+  ],
+  "data_format_sensitivity": [
+   {
+    "Rank": "1",
+    "Model": "Qwen3-1.7B (Prompt)",
+    "Format Sensitivity Max Delta": "N/A",
+    "Format Sensitivity Standard Deviation": "N/A",
+    "Config ret_fmt=python&tool_call_tag=True&func_doc_fmt=python&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=python&tool_call_tag=True&func_doc_fmt=xml&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=python&tool_call_tag=True&func_doc_fmt=json&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=python&tool_call_tag=False&func_doc_fmt=python&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=python&tool_call_tag=False&func_doc_fmt=xml&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=python&tool_call_tag=False&func_doc_fmt=json&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=json&tool_call_tag=True&func_doc_fmt=python&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=json&tool_call_tag=True&func_doc_fmt=xml&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=json&tool_call_tag=True&func_doc_fmt=json&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=json&tool_call_tag=False&func_doc_fmt=python&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=json&tool_call_tag=False&func_doc_fmt=xml&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=json&tool_call_tag=False&func_doc_fmt=json&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=verbose_xml&tool_call_tag=True&func_doc_fmt=python&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=verbose_xml&tool_call_tag=True&func_doc_fmt=xml&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=verbose_xml&tool_call_tag=True&func_doc_fmt=json&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=verbose_xml&tool_call_tag=False&func_doc_fmt=python&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=verbose_xml&tool_call_tag=False&func_doc_fmt=xml&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=verbose_xml&tool_call_tag=False&func_doc_fmt=json&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=concise_xml&tool_call_tag=True&func_doc_fmt=python&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=concise_xml&tool_call_tag=True&func_doc_fmt=xml&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=concise_xml&tool_call_tag=True&func_doc_fmt=json&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=concise_xml&tool_call_tag=False&func_doc_fmt=python&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=concise_xml&tool_call_tag=False&func_doc_fmt=xml&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=concise_xml&tool_call_tag=False&func_doc_fmt=json&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=python&tool_call_tag=False&func_doc_fmt=json&prompt_fmt=markdown&style=classic": "N/A",
+    "Config ret_fmt=python&tool_call_tag=False&func_doc_fmt=json&prompt_fmt=plaintext&style=experimental": "N/A"
+   }
+  ],
+  "data_live": [
+   {
+    "Rank": "1",
+    "Model": "Qwen3-1.7B (Prompt)",
+    "Live Overall Acc": "43.23%",
+    "AST Summary": "43.23%",
+    "Python Simple AST": "44.19%",
+    "Python Multiple AST": "43.40%",
+    "Python Parallel AST": "50.00%",
+    "Python Parallel Multiple AST": "20.83%",
+    "Irrelevance Detection": "90.27%",
+    "Relevance Detection": "43.75%"
+   }
+  ],
+  "data_multi_turn": [
+   {
+    "Rank": "1",
+    "Model": "Qwen3-1.7B (Prompt)",
+    "Multi Turn Overall Acc": "0.00%",
+    "Base": "N/A",
+    "Miss Func": "N/A",
+    "Miss Param": "N/A",
+    "Long Context": "N/A"
+   }
+  ],
+  "data_non_live": [
+   {
+    "Rank": "1",
+    "Model": "Qwen3-1.7B (Prompt)",
+    "Non-Live Overall Acc": "51.94%",
+    "AST Summary": "51.94%",
+    "Simple AST": "44.25%",
+    "Python Simple AST": "67.75%",
+    "Java Simple AST": "37.00%",
+    "JavaScript Simple AST": "28.00%",
+    "Multiple AST": "64.50%",
+    "Parallel AST": "57.00%",
+    "Parallel Multiple AST": "42.00%",
+    "Irrelevance Detection": "76.25%"
+   }
+  ],
+  "data_overall": [
+   {
+    "Rank": "1",
+    "Overall Acc": "17.84%",
+    "Model": "Qwen3-1.7B (Prompt)",
+    "Model Link": "https://huggingface.co/Qwen/Qwen3-1.7B",
+    "Total Cost ($)": "2.11",
+    "Latency Mean (s)": "8.71",
+    "Latency Standard Deviation (s)": "16.39",
+    "Latency 95th Percentile (s)": "60.88",
+    "Non-Live AST Acc": "51.94%",
+    "Non-Live Simple AST": "44.25%",
+    "Non-Live Multiple AST": "64.50%",
+    "Non-Live Parallel AST": "57.00%",
+    "Non-Live Parallel Multiple AST": "42.00%",
+    "Live Acc": "43.23%",
+    "Live Simple AST": "44.19%",
+    "Live Multiple AST": "43.40%",
+    "Live Parallel AST": "50.00%",
+    "Live Parallel Multiple AST": "20.83%",
+    "Multi Turn Acc": "0.00%",
+    "Multi Turn Base": "N/A",
+    "Multi Turn Miss Func": "N/A",
+    "Multi Turn Miss Param": "N/A",
+    "Multi Turn Long Context": "N/A",
+    "Web Search Acc": "N/A",
+    "Web Search Base": "N/A",
+    "Web Search No Snippet": "N/A",
+    "Memory Acc": "N/A",
+    "Memory KV": "N/A",
+    "Memory Vector": "N/A",
+    "Memory Recursive Summarization": "N/A",
+    "Relevance Detection": "43.75%",
+    "Irrelevance Detection": "83.26%",
+    "Format Sensitivity Max Delta": "N/A",
+    "Format Sensitivity Standard Deviation": "N/A",
+    "Organization": "Qwen",
+    "License": "apache-2.0"
+   }
+  ]
+ },
+ "server": {
+  "entry": "q35",
+  "counts": {
+   "requests": 3641,
+   "batches": 417,
+   "rows": 3641,
+   "prompt_tokens": 3625460,
+   "completion_tokens": 302264,
+   "errors": 0,
+   "max_batch_seen": 16
+  },
+  "attachment": null,
+  "completion_think_off": true,
+  "chat_kwargs": {
+   "enable_thinking": false
+  },
+  "stop_ids": [
+   248044,
+   248046
+  ]
+ },
+ "argv": [
+  "experiments/bench/run_bfcl.py",
+  "--entry",
+  "q35"
+ ],
+ "git": {
+  "commit": "55da167cf00947b10259322965ef1ec5ded42393",
+  "branch": "feat/round12-ca2-gdn",
+  "dirty": true
+ },
+ "project_root": "/mnt/data/limbic-llm/round15_bench/bfcl/q35",
+ "run_ids": null
+}

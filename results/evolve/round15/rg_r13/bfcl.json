@@ -1,0 +1,328 @@
+{
+ "entry": "rg_r13",
+ "model": "google/recurrentgemma-2b-it",
+ "base_entry": "rg",
+ "harness": "bfcl-eval 2026.3.23",
+ "handler": "google/gemma-3-1b-it",
+ "mode": "prompt",
+ "local_model_path": "/home/realdanielbyrne/.cache/huggingface/hub/models--google--recurrentgemma-2b-it/snapshots/2766eb5d4264c6c0357803990791f9ab9cd50f8e",
+ "categories": [
+  "simple_python",
+  "simple_java",
+  "simple_javascript",
+  "multiple",
+  "parallel",
+  "parallel_multiple",
+  "irrelevance",
+  "live_simple",
+  "live_multiple",
+  "live_parallel",
+  "live_parallel_multiple",
+  "live_irrelevance",
+  "live_relevance"
+ ],
+ "thinking": "n/a",
+ "temperature": 0.0,
+ "max_batch": 1,
+ "smoke_ids_per_category": null,
+ "returncodes": {
+  "generate": 0,
+  "evaluate": 0
+ },
+ "items": 3641,
+ "generate_seconds": 11084.573954582214,
+ "evaluate_seconds": 2.9015932083129883,
+ "wall_seconds": 11091.755184650421,
+ "seconds_per_item": 3.0443762577814377,
+ "scores": {
+  "live_irrelevance": {
+   "accuracy": 0.8800904977375565,
+   "correct_count": 778,
+   "total_count": 884
+  },
+  "live_multiple": {
+   "accuracy": 0.07122507122507123,
+   "correct_count": 75,
+   "total_count": 1053
+  },
+  "live_parallel_multiple": {
+   "accuracy": 0.0,
+   "correct_count": 0,
+   "total_count": 24
+  },
+  "live_parallel": {
+   "accuracy": 0.0,
+   "correct_count": 0,
+   "total_count": 16
+  },
+  "live_relevance": {
+   "accuracy": 0.375,
+   "correct_count": 6,
+   "total_count": 16
+  },
+  "live_simple": {
+   "accuracy": 0.10077519379844961,
+   "correct_count": 26,
+   "total_count": 258
+  },
+  "irrelevance": {
+   "accuracy": 0.8291666666666667,
+   "correct_count": 199,
+   "total_count": 240
+  },
+  "multiple": {
+   "accuracy": 0.215,
+   "correct_count": 43,
+   "total_count": 200
+  },
+  "parallel_multiple": {
+   "accuracy": 0.0,
+   "correct_count": 0,
+   "total_count": 200
+  },
+  "parallel": {
+   "accuracy": 0.0,
+   "correct_count": 0,
+   "total_count": 200
+  },
+  "simple_java": {
+   "accuracy": 0.02,
+   "correct_count": 2,
+   "total_count": 100
+  },
+  "simple_javascript": {
+   "accuracy": 0.06,
+   "correct_count": 3,
+   "total_count": 50
+  },
+  "simple_python": {
+   "accuracy": 0.195,
+   "correct_count": 78,
+   "total_count": 400
+  }
+ },
+ "tables": {
+  "data_agentic": [
+   {
+    "Rank": "1",
+    "Model": "Gemma-3-1b-it (Prompt)",
+    "Agentic Overall Acc": "0.00%",
+    "Web Search Summary": "N/A",
+    "Web Search Base": "N/A",
+    "Web Search No Snippet": "N/A",
+    "Memory Summary": "N/A",
+    "Memory KV": "N/A",
+    "Memory Vector": "N/A",
+    "Memory Recursive Summarization": "N/A"
+   }
+  ],
+  "data_format_sensitivity": [
+   {
+    "Rank": "1",
+    "Model": "Gemma-3-1b-it (Prompt)",
+    "Format Sensitivity Max Delta": "N/A",
+    "Format Sensitivity Standard Deviation": "N/A",
+    "Config ret_fmt=python&tool_call_tag=True&func_doc_fmt=python&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=python&tool_call_tag=True&func_doc_fmt=xml&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=python&tool_call_tag=True&func_doc_fmt=json&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=python&tool_call_tag=False&func_doc_fmt=python&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=python&tool_call_tag=False&func_doc_fmt=xml&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=python&tool_call_tag=False&func_doc_fmt=json&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=json&tool_call_tag=True&func_doc_fmt=python&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=json&tool_call_tag=True&func_doc_fmt=xml&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=json&tool_call_tag=True&func_doc_fmt=json&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=json&tool_call_tag=False&func_doc_fmt=python&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=json&tool_call_tag=False&func_doc_fmt=xml&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=json&tool_call_tag=False&func_doc_fmt=json&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=verbose_xml&tool_call_tag=True&func_doc_fmt=python&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=verbose_xml&tool_call_tag=True&func_doc_fmt=xml&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=verbose_xml&tool_call_tag=True&func_doc_fmt=json&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=verbose_xml&tool_call_tag=False&func_doc_fmt=python&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=verbose_xml&tool_call_tag=False&func_doc_fmt=xml&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=verbose_xml&tool_call_tag=False&func_doc_fmt=json&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=concise_xml&tool_call_tag=True&func_doc_fmt=python&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=concise_xml&tool_call_tag=True&func_doc_fmt=xml&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=concise_xml&tool_call_tag=True&func_doc_fmt=json&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=concise_xml&tool_call_tag=False&func_doc_fmt=python&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=concise_xml&tool_call_tag=False&func_doc_fmt=xml&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=concise_xml&tool_call_tag=False&func_doc_fmt=json&prompt_fmt=plaintext&style=classic": "N/A",
+    "Config ret_fmt=python&tool_call_tag=False&func_doc_fmt=json&prompt_fmt=markdown&style=classic": "N/A",
+    "Config ret_fmt=python&tool_call_tag=False&func_doc_fmt=json&prompt_fmt=plaintext&style=experimental": "N/A"
+   }
+  ],
+  "data_live": [
+   {
+    "Rank": "1",
+    "Model": "Gemma-3-1b-it (Prompt)",
+    "Live Overall Acc": "7.48%",
+    "AST Summary": "7.48%",
+    "Python Simple AST": "10.08%",
+    "Python Multiple AST": "7.12%",
+    "Python Parallel AST": "0.00%",
+    "Python Parallel Multiple AST": "0.00%",
+    "Irrelevance Detection": "88.01%",
+    "Relevance Detection": "37.50%"
+   }
+  ],
+  "data_multi_turn": [
+   {
+    "Rank": "1",
+    "Model": "Gemma-3-1b-it (Prompt)",
+    "Multi Turn Overall Acc": "0.00%",
+    "Base": "N/A",
+    "Miss Func": "N/A",
+    "Miss Param": "N/A",
+    "Long Context": "N/A"
+   }
+  ],
+  "data_non_live": [
+   {
+    "Rank": "1",
+    "Model": "Gemma-3-1b-it (Prompt)",
+    "Non-Live Overall Acc": "7.67%",
+    "AST Summary": "7.67%",
+    "Simple AST": "9.17%",
+    "Python Simple AST": "19.50%",
+    "Java Simple AST": "2.00%",
+    "JavaScript Simple AST": "6.00%",
+    "Multiple AST": "21.50%",
+    "Parallel AST": "0.00%",
+    "Parallel Multiple AST": "0.00%",
+    "Irrelevance Detection": "82.92%"
+   }
+  ],
+  "data_overall": [
+   {
+    "Rank": "1",
+    "Overall Acc": "10.06%",
+    "Model": "Gemma-3-1b-it (Prompt)",
+    "Model Link": "https://blog.google/technology/developers/gemma-3/",
+    "Total Cost ($)": "0.74",
+    "Latency Mean (s)": "3.04",
+    "Latency Standard Deviation (s)": "3.94",
+    "Latency 95th Percentile (s)": "8.72",
+    "Non-Live AST Acc": "7.67%",
+    "Non-Live Simple AST": "9.17%",
+    "Non-Live Multiple AST": "21.50%",
+    "Non-Live Parallel AST": "0.00%",
+    "Non-Live Parallel Multiple AST": "0.00%",
+    "Live Acc": "7.48%",
+    "Live Simple AST": "10.08%",
+    "Live Multiple AST": "7.12%",
+    "Live Parallel AST": "0.00%",
+    "Live Parallel Multiple AST": "0.00%",
+    "Multi Turn Acc": "0.00%",
+    "Multi Turn Base": "N/A",
+    "Multi Turn Miss Func": "N/A",
+    "Multi Turn Miss Param": "N/A",
+    "Multi Turn Long Context": "N/A",
+    "Web Search Acc": "N/A",
+    "Web Search Base": "N/A",
+    "Web Search No Snippet": "N/A",
+    "Memory Acc": "N/A",
+    "Memory KV": "N/A",
+    "Memory Vector": "N/A",
+    "Memory Recursive Summarization": "N/A",
+    "Relevance Detection": "37.50%",
+    "Irrelevance Detection": "85.46%",
+    "Format Sensitivity Max Delta": "N/A",
+    "Format Sensitivity Standard Deviation": "N/A",
+    "Organization": "Google",
+    "License": "gemma-terms-of-use"
+   }
+  ]
+ },
+ "server": {
+  "entry": "rg_r13",
+  "counts": {
+   "requests": 3641,
+   "batches": 3641,
+   "rows": 3641,
+   "prompt_tokens": 3670109,
+   "completion_tokens": 308605,
+   "errors": 0,
+   "max_batch_seen": 1
+  },
+  "attachment": {
+   "calls": 312244,
+   "sequences": 3641,
+   "impl_calls": 286330,
+   "positions": 3978712,
+   "positions_gate_open": 3522582,
+   "boundaries": 408408,
+   "open_boundaries": 370591,
+   "recalled_spans": 19604850,
+   "recalled_spans_open": 18503008,
+   "recalled_tokens_open": 161196023,
+   "store_size_sum": 39094451,
+   "store_size_max": 1219,
+   "spans_closed": 446026,
+   "writes": 446026,
+   "supersedes": 0,
+   "write_replacements": 0,
+   "write_rejects": 0,
+   "events": 0,
+   "budget_max_excess": 0,
+   "inwindow_biased_keys": 1395082832,
+   "extra_columns": 14481910,
+   "maskless_multirow_calls": 0,
+   "seconds_pre": 4848.480625536293,
+   "share_positions_gate_open": 0.8853573719334297,
+   "share_boundaries_gate_open": 0.9074038706391647,
+   "recalled_spans_per_boundary": 48.003099841335136,
+   "recalled_spans_per_open_boundary": 49.928379264472156,
+   "recalled_columns_per_open_boundary": 434.9701503814178,
+   "store_size_mean_at_boundary": 95.72400883430295,
+   "variant": "r13",
+   "settings": {
+    "early_tap": 5,
+    "deep_tap": 20,
+    "sink": 4,
+    "cap": 48,
+    "top": 3,
+    "budget": 512,
+    "recall": "cos_early.max",
+    "taus": [
+     4.0,
+     16.0,
+     64.0,
+     256.0,
+     1024.0
+    ],
+    "n_fast": 3,
+    "mean_tau": 4096.0,
+    "ring": 4096,
+    "massive": 10.0,
+    "gate_signal": "novelty@64",
+    "slow_threshold": 0.8364444827388103,
+    "comparator_threshold": 0.0,
+    "inwindow_bias": 0.6931471805599453,
+    "time_code": "ordinal",
+    "store": "all",
+    "read_inwindow": true,
+    "read_columns": true,
+    "chunk": 128,
+    "group_tokens": 8192,
+    "variant": "r13"
+   }
+  },
+  "completion_think_off": false,
+  "chat_kwargs": {},
+  "stop_ids": [
+   1,
+   107
+  ]
+ },
+ "argv": [
+  "experiments/bench/run_bfcl.py",
+  "--entry",
+  "rg_r13"
+ ],
+ "git": {
+  "commit": "55da167cf00947b10259322965ef1ec5ded42393",
+  "branch": "feat/round12-ca2-gdn",
+  "dirty": true
+ },
+ "project_root": "/mnt/data/limbic-llm/round15_bench/bfcl/rg_r13",
+ "run_ids": null
+}

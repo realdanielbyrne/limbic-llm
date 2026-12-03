@@ -1,0 +1,80 @@
+[sandbox] bwrap --dev-bind / / --unshare-net --die-with-parent --ro-bind /home/realdanielbyrne/limbic-llm /home/realdanielbyrne/limbic-llm --bind /home/realdanielbyrne/limbic-llm/results/evolve/round15 /home/realdanielbyrne/limbic-llm/results/evolve/round15 ...
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 16064.19it/s]
+`pretrained` model kwarg is not of type `str`. Many other model arguments may be ignored. Please do not launch via accelerate or use `parallelize=True` if passing an existing model this way.
+Passed an already-initialized model through `pretrained`, assuming single-process call to evaluate() or custom distributed integration
+[q3/humaneval_plus] task humaneval_plus_instruct, batch 32, chat True, chat args {'enable_thinking': False}, limit None, attachment None, loaded in 2s
+Using the latest cached version of the module from /home/realdanielbyrne/.cache/huggingface/modules/evaluate_modules/metrics/evaluate-metric--code_eval/78d307ea938083398db7d9815f03ed661e9c15f60d77880ce007a8a02648f176 (last modified on Tue Nov 17 16:11:16 2026) since it couldn't be found locally at evaluate-metric--code_eval, or remotely on the Hugging Face Hub.
+Using the latest cached version of the dataset since evalplus/humanevalplus couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at /home/realdanielbyrne/.cache/huggingface/datasets/evalplus___humanevalplus/default/0.0.0/d32357cf319e50e9c8d8dab5ea876c72b0fd321b (last modified on Tue Nov 17 16:12:11 2026).
+  0%|          | 0/164 [00:00<?, ?it/s]100%|██████████| 164/164 [00:00<00:00, 1644.95it/s]
+Running generate_until requests:   0%|          | 0/164 [00:00<?, ?it/s]Running generate_until requests:   1%|          | 1/164 [00:19<52:38, 19.37s/it]Running generate_until requests:  20%|██        | 33/164 [00:22<01:07,  1.95it/s]Running generate_until requests:  40%|███▉      | 65/164 [00:27<00:30,  3.29it/s]Running generate_until requests:  59%|█████▉    | 97/164 [00:30<00:13,  4.90it/s]Running generate_until requests:  79%|███████▊  | 129/164 [00:39<00:08,  4.24it/s]Running generate_until requests:  98%|█████████▊| 161/164 [00:41<00:00,  5.76it/s]Running generate_until requests: 100%|██████████| 164/164 [00:41<00:00,  3.97it/s]
+Process Process-102:
+Traceback (most recent call last):
+  File "/home/realdanielbyrne/.cache/huggingface/modules/evaluate_modules/metrics/evaluate-metric--code_eval/78d307ea938083398db7d9815f03ed661e9c15f60d77880ce007a8a02648f176/execute.py", line 76, in unsafe_execute
+    exec(check_program, exec_globals)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 54, in <module>
+  File "<string>", line 52, in check
+  File "<string>", line 45, in assertion
+AssertionError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/realdanielbyrne/.cache/huggingface/modules/evaluate_modules/metrics/evaluate-metric--code_eval/78d307ea938083398db7d9815f03ed661e9c15f60d77880ce007a8a02648f176/execute.py", line 153, in chdir
+    raise exc
+  File "/home/realdanielbyrne/.cache/huggingface/modules/evaluate_modules/metrics/evaluate-metric--code_eval/78d307ea938083398db7d9815f03ed661e9c15f60d77880ce007a8a02648f176/execute.py", line 151, in chdir
+    yield
+  File "/home/realdanielbyrne/.cache/huggingface/modules/evaluate_modules/metrics/evaluate-metric--code_eval/78d307ea938083398db7d9815f03ed661e9c15f60d77880ce007a8a02648f176/execute.py", line 115, in create_tempdir
+    yield dirname
+  File "/home/realdanielbyrne/.cache/huggingface/modules/evaluate_modules/metrics/evaluate-metric--code_eval/78d307ea938083398db7d9815f03ed661e9c15f60d77880ce007a8a02648f176/execute.py", line 81, in unsafe_execute
+    result.append(f"failed: {e}")
+                            ^^^
+  File "/home/realdanielbyrne/.cache/huggingface/modules/evaluate_modules/metrics/evaluate-metric--code_eval/78d307ea938083398db7d9815f03ed661e9c15f60d77880ce007a8a02648f176/execute.py", line 92, in signal_handler
+    raise TimeoutException("Timed out!")
+evaluate_modules.metrics.evaluate-metric--code_eval.78d307ea938083398db7d9815f03ed661e9c15f60d77880ce007a8a02648f176.execute.TimeoutException: Timed out!
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/realdanielbyrne/.cache/huggingface/modules/evaluate_modules/metrics/evaluate-metric--code_eval/78d307ea938083398db7d9815f03ed661e9c15f60d77880ce007a8a02648f176/execute.py", line 114, in create_tempdir
+    with chdir(dirname):
+         ~~~~~^^^^^^^^^
+  File "/home/realdanielbyrne/.local/share/uv/python/cpython-3.13.11-linux-x86_64-gnu/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/realdanielbyrne/.cache/huggingface/modules/evaluate_modules/metrics/evaluate-metric--code_eval/78d307ea938083398db7d9815f03ed661e9c15f60d77880ce007a8a02648f176/execute.py", line 155, in chdir
+    os.chdir(cwd)
+    ~~~~~~~~^^^^^
+TypeError: 'NoneType' object is not callable
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/realdanielbyrne/.local/share/uv/python/cpython-3.13.11-linux-x86_64-gnu/lib/python3.13/multiprocessing/process.py", line 313, in _bootstrap
+    self.run()
+    ~~~~~~~~^^
+  File "/home/realdanielbyrne/.local/share/uv/python/cpython-3.13.11-linux-x86_64-gnu/lib/python3.13/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/realdanielbyrne/.cache/huggingface/modules/evaluate_modules/metrics/evaluate-metric--code_eval/78d307ea938083398db7d9815f03ed661e9c15f60d77880ce007a8a02648f176/execute.py", line 58, in unsafe_execute
+    with create_tempdir():
+         ~~~~~~~~~~~~~~^^
+  File "/home/realdanielbyrne/.local/share/uv/python/cpython-3.13.11-linux-x86_64-gnu/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/realdanielbyrne/.cache/huggingface/modules/evaluate_modules/metrics/evaluate-metric--code_eval/78d307ea938083398db7d9815f03ed661e9c15f60d77880ce007a8a02648f176/execute.py", line 113, in create_tempdir
+    with tempfile.TemporaryDirectory() as dirname:
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/realdanielbyrne/.local/share/uv/python/cpython-3.13.11-linux-x86_64-gnu/lib/python3.13/tempfile.py", line 951, in __exit__
+    self.cleanup()
+    ~~~~~~~~~~~~^^
+  File "/home/realdanielbyrne/.local/share/uv/python/cpython-3.13.11-linux-x86_64-gnu/lib/python3.13/tempfile.py", line 955, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/realdanielbyrne/.local/share/uv/python/cpython-3.13.11-linux-x86_64-gnu/lib/python3.13/tempfile.py", line 935, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not callable
+[q3/humaneval_plus] 164 items in 86s (0.52 s/item), peak 8.5 GiB; {'sample_len': 164, 'pass@1,create_test': np.float64(0.6097560975609756), 'pass@1_stderr,create_test': 0.038207826828680874}
+saved /home/realdanielbyrne/limbic-llm/results/evolve/round15/q3/humaneval_plus.json and .meta.json; samples in /mnt/data/limbic-llm/round15_bench/samples/q3

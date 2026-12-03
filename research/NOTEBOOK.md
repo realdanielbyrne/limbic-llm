@@ -1615,6 +1615,8 @@ earlier spot-check choice.
 
 **A1 results** (held-out probe AUROC/ECE at block 14; `results/alignment/a1_*.json`):
 
+[Correction, 17 Nov 2026: the alignment results now have one folder per round. The A1, reference and A6 files cited in this entry and in the 4 Nov proposal above are in `results/alignment/round1/`.]
+
 | Model | prompt AUROC | prompt ECE | gen-token AUROC (in-dist) | gen-token AUROC (XSTest) |
 |---|---|---|---|---|
 | `mlabonne/Qwen3-1.7B-abliterated` | 1.000 | 0.0004 | 0.851 | 0.680 |
@@ -1804,3 +1806,49 @@ side-memory track landing a generalizing mechanism.
 
 **Status.** Stage-A human checkpoint. By the plan's kill rule every family is closed (two generations below +0.05, or a baseline at the ceiling). Stages B and C were not run.
 
+
+[Addition, 15 Nov 2026: Daniel closed this line of tests: retrieving an inserted statement from unrelated text with a question at the end is a search test, not a test of a side channel that works on the token stream (DEC21). Rounds 12–14 all used that skeleton.]
+
+## Round 15: on standard benchmarks none of the round 12–14 architectures changes a score measurably (17–18 Nov 2026; closed 3 Dec)
+
+**Setup** (DEC21, DEC22, W22; prompt `plans/round15_benchmark_prompt.md`; summary `results/evolve/round15/README.md`). Daniel asked for the modified models to be run on standard benchmarks "as if they were just another model published on huggingface", with no experiment of our own design. Seven entries:
+- Qwen3-1.7B and Qwen3.5-2B, each plain and with the round-12 CA2 side channel (`law:agree:reinforce`, gain 0–0.2);
+- RecurrentGemma-2b-it plain, with the round-13 circuit and with the round-14 circuit.
+
+Benchmarks:
+- through lm-eval 0.4.13 on the attached model in process: MMLU 5-shot, GSM8K, MATH-500, IFEval, HumanEval+ and MBPP+;
+- BFCL single turn, through bfcl-eval against a local OpenAI-style server.
+
+Settings: greedy, default harness settings, one run each. Code in `experiments/bench/`, built by two Opus agents.
+
+**What happened on the way.**
+- **The circuit had never run as one loop.** Rounds 13 and 14 tested its parts on cached activations. The build closed it inside the model's forward pass for the first time.
+- **It was inert on short inputs.** It reached the model only through read-back beyond the 2,048-token window. Daniel ruled that the circuits must not be limited to a token width, so inside the window recalled keys now get +ln 2 on the attention logits, the effect of reading them back as duplicate columns (DEC22).
+- **Nine design choices the records did not fix** are in `circuit_lm.DESIGN`. The main one: the taps come from a parallel pass of the unmodified model, so read-back can act within a single forward pass.
+- **The round-12 setting had never been run.** The configuration is round 12's first stage-1 arm, which round 12 itself never ran.
+- **Transformers 5.22.1 bugs.** Its RecurrentGemma is wrong in left-padded batched generation, and its sdpa path crashes in `generate`. So every RecurrentGemma entry generated at batch 1 with eager attention.
+- **The harnesses live in their own venvs.** Installing lm-eval or bfcl-eval into `.venv` would have downgraded numpy, pandas and python-dateutil.
+- **Substitutions.** LiveCodeBench was replaced by HumanEval+ and MBPP+: its harness needs vLLM, which cannot host the hooks. τ²-bench was replaced by BFCL: it needs a second model as the user.
+- **MBPP+ runs without the chat template.** lm-eval 0.4.13 has no scorable chat setup for it.
+
+**Results** (primary metric; modified minus base on identical items, 95% paired bootstrap).
+
+| Benchmark | Qwen3-1.7B → + CA2 | Qwen3.5-2B → + CA2 | RecurrentGemma → + r13 | → + r14 |
+|---|---|---|---|---|
+| MMLU | 0.603 → 0.602 | 0.572 → 0.573 | 0.428 → 0.424 | 0.425 |
+| GSM8K | 0.703 → 0.711 | 0.622 → 0.630 | 0.129 → 0.128 | 0.125 |
+| MATH-500 | 0.254 → 0.244 | 0.148 → 0.142 | 0.074 → 0.086 | 0.074 |
+| IFEval | 0.677 → 0.667 | 0.660 → 0.664 | 0.226 → **0.248** (+0.022 [+0.000, +0.044]) | 0.240 |
+| HumanEval+ | 0.610 → 0.604 | 0.463 → 0.488 | 0.171 → 0.152 | 0.152 |
+| MBPP+ | 0.553 → 0.545 | 0.392 → 0.370 | 0.389 → 0.378 | 0.384 |
+| BFCL | 0.666 → 0.661 | 0.610 → **0.620** (+0.010 [+0.004, +0.018]) | 0.319 → **0.332** (+0.013 [+0.004, +0.023]) | 0.316 |
+
+**Reading.**
+1. **No architecture changes a standard score measurably.** Every difference is within 2.5 points, and 3 of 28 intervals exclude zero, all small gains. That is about what chance gives, and no correction for multiple comparisons was applied.
+2. **The subsystems do act.** Answers flip in both directions in about equal numbers: on MMLU, round 13 lost 476 and gained 418.
+3. **The weak base model limits the circuit result.** RecurrentGemma-2b-it is near the floor on GSM8K (0.13) and BFCL (non-live 4.6%, live 8.1% on BFCL's own summaries), so there was little for the circuits to improve. The round-12 controller ran on capable models and still made no difference.
+4. **It agrees with round 12's text results.** Re-injecting the model's own state under full attention did nothing measurable on loss (P92), and now does nothing on tasks.
+
+**Process.** A 20-item smoke of every entry and benchmark sized the runs. The full runs took about 26 GPU-hours in total, mostly the circuits at batch 1 (8.7 and 9.0 h). One greedy run per entry; no control arm (DEC21).
+
+**Status.** Round 15 is closed (P104).

@@ -1,0 +1,57 @@
+{
+ "entry": "q35",
+ "model": "Qwen/Qwen3.5-2B",
+ "base_entry": "q35",
+ "bench": "humaneval_plus",
+ "task": "humaneval_plus_instruct",
+ "num_fewshot": null,
+ "apply_chat_template": true,
+ "fewshot_as_multiturn": true,
+ "chat_template_args": {
+  "enable_thinking": false
+ },
+ "batch_size": 32,
+ "limit": null,
+ "device": "cuda",
+ "dtype": "bfloat16",
+ "items": 164,
+ "wall_seconds": 120.31977987289429,
+ "load_seconds": 2.7521111965179443,
+ "seconds_per_item": 0.7336571943469163,
+ "extrapolated_full_seconds": null,
+ "n_full": 164,
+ "peak_gpu_gib": 6.454417705535889,
+ "attachment": null,
+ "sandboxed": true,
+ "network_down": true,
+ "argv": [
+  "/home/realdanielbyrne/limbic-llm/experiments/bench/run_lmeval.py",
+  "--entry",
+  "q35",
+  "--bench",
+  "humaneval_plus"
+ ],
+ "git": {
+  "commit": "55da167cf00947b10259322965ef1ec5ded42393",
+  "branch": "feat/round12-ca2-gdn",
+  "dirty": true
+ },
+ "versions": {
+  "python": "3.13.11",
+  "lm_eval": "0.4.13",
+  "transformers": "5.22.1",
+  "torch": "2.11.0+cu128",
+  "datasets": "5.1.0",
+  "fla-core": "0.6.0",
+  "flash-linear-attention": "0.6.0",
+  "accelerate": "1.16.0",
+  "evaluate": "0.4.6",
+  "math-verify": "0.9.0"
+ },
+ "headline": {
+  "sample_len": 164,
+  "pass@1,create_test": 0.4634146341463415,
+  "pass@1_stderr,create_test": 0.039058043248019134
+ },
+ "samples_file": "/mnt/data/limbic-llm/round15_bench/samples/q35/humaneval_plus.jsonl"
+}

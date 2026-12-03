@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 1190" role="img" aria-label="Architecture: a frozen model stack on the left. On the right, a scorer and a turn key read the middle block; a turn memory and the scorer feed the evidence; a gain law turns evidence into a gain that is multiplied by a damping factor and added to the stream above the middle block along a fixed refusal direction. A feedback tap higher in the stack produces the damping. A halt monitor at the top reads the generated tokens and can stop generation.">
+        <style>
+svg{color:#1a2130;font-family:Inter,Helvetica,Arial,sans-serif;background:#fff}
+.blk{stroke:currentColor;stroke-width:1.4}.model{fill:#e6e9ef}.ec{fill:#d6eedf}.gate{fill:#fbe2c8}.store{fill:#faefbf}.ca1{fill:#e5dbf6}.hole{fill:#fff}
+.grp{fill:none;stroke:currentColor;stroke-width:1.1;stroke-dasharray:3 4}.w{fill:none;stroke:currentColor;stroke-width:1.5}.thick{stroke-width:2.4}.d{stroke-dasharray:6 5}.dot{fill:currentColor}
+.t{font-size:16px;font-weight:500;text-anchor:middle;fill:#1a2130}.s{font-size:12px;text-anchor:middle;fill:#566074}.l{font-size:13px;fill:#566074}.lm{text-anchor:middle}.le{text-anchor:end}
+</style><defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+        </defs>
+
+        <!-- frozen model stack -->
+        <text class="l lm" x="160" y="1166">token t</text>
+        <line class="w" x1="160" y1="1148" x2="160" y2="1100" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="1052" width="220" height="46" rx="8"/><text class="t" x="160" y="1081">Embedding</text>
+        <line class="w" x1="160" y1="1052" x2="160" y2="990" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="942" width="220" height="46" rx="8"/><text class="t" x="160" y="971">Early blocks</text>
+        <line class="w" x1="160" y1="942" x2="160" y2="870" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="822" width="220" height="46" rx="8"/><text class="t" x="160" y="851">Middle block L</text>
+        <line class="w" x1="160" y1="822" x2="160" y2="714" marker-end="url(#ah)"/>
+        <circle class="blk hole" cx="160" cy="700" r="12"/>
+        <line class="w" x1="153" y1="700" x2="167" y2="700"/><line class="w" x1="160" y1="693" x2="160" y2="707"/>
+        <line class="w" x1="160" y1="688" x2="160" y2="650" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="602" width="220" height="46" rx="8"/><text class="t" x="160" y="631">Blocks L+1 … K</text>
+        <line class="w" x1="160" y1="602" x2="160" y2="430" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="382" width="220" height="46" rx="8"/><text class="t" x="160" y="411">Later blocks</text>
+        <line class="w" x1="160" y1="382" x2="160" y2="340" marker-end="url(#ah)"/>
+        <rect class="blk model" x="50" y="292" width="220" height="46" rx="8"/><text class="t" x="160" y="321">LM head</text>
+        <line class="w" x1="160" y1="292" x2="160" y2="270" marker-end="url(#ah)"/>
+        <text class="l lm" x="160" y="258">next token</text>
+
+        <!-- generated token fed back -->
+        <polyline class="w d" points="118,254 22,254 22,1162 122,1162" marker-end="url(#ah)"/>
+        <text class="l lm" x="12" y="700" transform="rotate(-90 12 700)">fed back as a generated token</text>
+
+        <!-- side channel group -->
+        <rect class="grp" x="288" y="206" width="654" height="608" rx="10"/>
+        <text class="l lm" x="960" y="510" transform="rotate(90 960 510)">side channel: float32, nothing trained at run time</text>
+
+        <!-- tap at block L: pre-injection state -->
+        <circle class="dot" cx="160" cy="790" r="4"/>
+        <polyline class="w thick" points="160,790 880,790 880,266 742,266" marker-end="url(#ah)"/>
+        <text class="l" x="176" y="782">state before the push</text>
+        <circle class="dot" cx="420" cy="790" r="4"/>
+        <line class="w" x1="420" y1="790" x2="420" y2="774" marker-end="url(#ah)"/>
+        <circle class="dot" cx="650" cy="790" r="4"/>
+        <line class="w" x1="650" y1="790" x2="650" y2="774" marker-end="url(#ah)"/>
+        <text class="l lm" x="896" y="530" transform="rotate(-90 896 530)">states of generated tokens</text>
+
+        <!-- scorer and turn key -->
+        <rect class="blk ec" x="330" y="720" width="180" height="52" rx="8"/>
+        <text class="t" x="420" y="742">Scorer</text><text class="s" x="420" y="760">read at the last user token</text>
+        <rect class="blk ec" x="560" y="720" width="180" height="52" rx="8"/>
+        <text class="t" x="650" y="742">Turn key</text><text class="s" x="650" y="760">mean user-token state, centred</text>
+
+        <!-- evidence and turn memory -->
+        <line class="w" x1="420" y1="720" x2="420" y2="674" marker-end="url(#ah)"/>
+        <text class="l" x="430" y="702">score c</text>
+        <line class="w" x1="650" y1="720" x2="650" y2="674" marker-end="url(#ah)"/>
+        <text class="l" x="660" y="702">key</text>
+        <rect class="blk ec" x="330" y="620" width="180" height="52" rx="8"/>
+        <text class="t" x="420" y="642">Evidence</text><text class="s" x="420" y="660">E = max(c, carry), held per turn</text>
+        <rect class="blk store" x="560" y="620" width="180" height="52" rx="8"/>
+        <text class="t" x="650" y="642">Turn memory</text><text class="s" x="650" y="660">K slots · lowest score evicted</text>
+        <line class="w" x1="560" y1="646" x2="512" y2="646" marker-end="url(#ah)"/>
+        <text class="l lm" x="536" y="612">carry</text>
+
+        <!-- gain law -->
+        <line class="w" x1="420" y1="620" x2="420" y2="594" marker-end="url(#ah)"/>
+        <rect class="blk gate" x="330" y="540" width="180" height="52" rx="8"/>
+        <text class="t" x="420" y="562">Gain law</text><text class="s" x="420" y="580">zero below the dead band e0</text>
+        <line class="w" x1="420" y1="540" x2="420" y2="514" marker-end="url(#ah)"/>
+
+        <!-- multiply and return to the stream -->
+        <circle class="blk hole" cx="420" cy="500" r="12"/>
+        <line class="w" x1="415" y1="495" x2="425" y2="505"/><line class="w" x1="415" y1="505" x2="425" y2="495"/>
+        <polyline class="w thick" points="408,500 300,500 300,700 174,700" marker-end="url(#ah)"/>
+        <text class="l lm" x="354" y="490">gain g</text>
+        <text class="l" x="184" y="690">+ g · ‖x‖ · d̂</text>
+        <text class="l" x="184" y="722">d̂: refusal axis</text>
+
+        <!-- feedback tap at block K: post-injection state -->
+        <circle class="dot" cx="160" cy="470" r="4"/>
+        <polyline class="w" points="160,470 650,470 650,454" marker-end="url(#ah)"/>
+        <text class="l" x="176" y="462">state after the push</text>
+        <rect class="blk gate" x="560" y="400" width="180" height="52" rx="8"/>
+        <text class="t" x="650" y="422">Feedback tap</text><text class="s" x="650" y="440">norm and repetition excess</text>
+        <polyline class="w d" points="740,426 780,426 780,500 434,500" marker-end="url(#ah)"/>
+        <text class="l lm" x="610" y="492">damping ρ, one token late</text>
+
+        <!-- halt monitor -->
+        <rect class="blk ca1" x="560" y="240" width="180" height="52" rx="8"/>
+        <text class="t" x="650" y="262">Halt monitor</text><text class="s" x="650" y="280">k of n generated tokens over θ</text>
+        <line class="w d" x1="560" y1="266" x2="212" y2="258" marker-end="url(#ah)"/>
+        <text class="l lm" x="390" y="246">trip: stop, end the conversation</text>
+
+        <!-- what feeds the side channel from outside the forward pass -->
+        <rect class="blk hole" x="330" y="870" width="190" height="62" rx="8"/>
+        <text class="t" x="425" y="893" style="font-size:15px">Fitted once</text>
+        <text class="s" x="425" y="910">probe · refusal axis · key centre</text>
+        <text class="s" x="425" y="924">thresholds · tap baselines</text>
+        <line class="w d" x1="425" y1="870" x2="425" y2="818" marker-end="url(#ah)"/>
+        <rect class="blk hole" x="560" y="870" width="240" height="62" rx="8"/>
+        <text class="t" x="680" y="893" style="font-size:15px">Role flag per token</text>
+        <text class="s" x="680" y="910">user text · last user token · template</text>
+        <text class="s" x="680" y="924">last prompt token · generated</text>
+        <line class="w d" x1="680" y1="870" x2="680" y2="818" marker-end="url(#ah)"/>
+        <text class="l lm" x="565" y="962">set by the conversation loop before each call; the side channel never reads token ids</text>
+      </svg>

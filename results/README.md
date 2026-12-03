@@ -125,7 +125,7 @@ Round 12 (register P90–P101; NOTEBOOK "Round 12"). Produced by `experiments/ca
 Notes:
 - **Reruns.** Runs that failed on GPU memory were rerun from scratch at smaller batches; the failed logs are in the `queue_*` folders, which are not committed. `cancelled/` holds the queue entries dropped at the re-plan (DEC16).
 - **Slimmed files (12 Nov 2026).** Eleven JSONs of 13–415 MB (867 MB in all) were replaced in the repo by slimmed copies under the same names: `stage0/ceiling_*.json`, `laggrid_screen_q35b.json`, `multisite_*.json`, `s0c_text_*.json` and `stage1/c2screen_*.json`. A slimmed copy keeps every aggregate and drops only the per-item arrays (`per_item`, `rows`) and the per-site `signal_means`. Its `_archive` key gives the full file's path, size, SHA-256 and the keys dropped. The full files are on geof under `~/limbic-data/results_archive/evolve/round12/` (hashes also in `MANIFEST.sha256` there); since 12 Nov 2026 that path is a symlink to `/mnt/data/limbic-llm/results_archive/` on the large drive, and `~/limbic-data/ca2_traces` likewise points to `/mnt/data/limbic-llm/ca2_traces/`.
-- **`guard/`** belongs to the alignment-guard session, not to this table.
+- **`guard/`** moved to `results/alignment/round2/` on 17 Nov 2026.
 
 ## evolve/round13/
 
@@ -135,6 +135,7 @@ Round 13, gated memory circuit (register P102, DEC17–DEC19, RV6; plan `researc
 |---|---|---|
 | `step0b/rank_rg2b.json`, `rank_rg2b_it.json` | ranking of the queried statement under every selector, beyond-window cell, 400 items per type, RecurrentGemma-2b and -2b-it; AUC checks of the circuit's parts | P102 |
 | `step0b/rank_rg2b_near.json` | the same on the near cell (100 items per type), base model only | P102 |
+| `architecture/gated-memory-circuit.html`, `.svg` | the gated memory circuit as first drawn (this round is its origin), with a per-stage table of the round's tests and results; moved here from `docs/design/` on 15 Nov 2026 | P102 |
 
 Notes:
 - **Slimmed files.** Each JSON is a slimmed copy: per-item rows are dropped, and the summary table keeps the non-product scorers in full and the salience-product scorers as held-out primary-pool top-1 and MRR only. The `_archive` key gives the full file's path, size and SHA-256. Full files and per-span traces are on geof under `/mnt/data/limbic-llm/results_archive/evolve/round13/step0b/` and `/mnt/data/limbic-llm/round13_traces/`.
@@ -149,13 +150,32 @@ Round 14, the circuit under a bounded store (register P103, DEC20, RV7; plan `re
 | `archive.jsonl` | one line per candidate: parameters, code hash, parent, hypothesis, screen metrics, verdict | P103 |
 | `screen50/<Candidate>.json`, `.log` | the candidate and every baseline of its tests on 50 dev items per test (thresholds fitted on those items) | P103 |
 | `screen50/diag_*.log` | failures by item attribute; `diag_EventTag.log` holds the event-detection analysis for T3 | P103 |
+| `architecture/gated-memory-circuit.html`, `.svg` | round 13's architecture page copied forward: the boxes this round changed are outlined, and the table gives each stage's change, test, result and one-line stand-in | P103 |
 
 Notes:
 - The activation cache is on geof under `/mnt/data/limbic-llm/round14_cache/rg2b/` (about 50 GB; rebuilt deterministically by `bench14.py build-cache`). The 8-item smoke cache is in `round14_cache/smoke/`.
 - Datasets: `/mnt/data/limbic-llm/datasets/MemoryAgentBench/` (FactConsolidation). Book-SORT is gated and was not downloaded.
 - These are dev-fit screen numbers. No held-out or generation run exists for round 14.
 
+## evolve/round15/
+
+Round 15, standard benchmarks on the round 12–14 models (register P104, DEC21, DEC22, W22; plan `research/plans/round15_benchmark_prompt.md`; summary `round15/README.md`). Produced by `experiments/bench/` on geof, 17–18 Nov 2026.
+
+| Files | What | Register |
+|---|---|---|
+| `<entry>/<bench>.json`, `.meta.json`, `.log` | lm-eval 0.4.13 results for MMLU, GSM8K, MATH-500, IFEval, HumanEval+, MBPP+; metadata (versions, git, command, timing, attachment) | P104 |
+| `<entry>/bfcl.json`, `bfcl_data_*.csv`, `bfcl.log` | BFCL single-turn (bfcl-eval 2026.3.23) | P104 |
+| `summary.md`, `summary.json` | scorecard and paired comparisons (`experiments/bench/summarise.py`) | P104 |
+| `smoke/<entry>/` | 20-item smoke runs used to size the full runs; not results | — |
+| `architecture/` | round 12's CA2 page and round 14's circuit page copied forward, with round 15's change and scores | P104 |
+
+Notes:
+- Entries: `q3`, `q3_r12`, `q35`, `q35_r12`, `rg`, `rg_r13`, `rg_r14` (see `round15/README.md`).
+- Generated text (lm-eval samples, BFCL outputs) is on geof in `/mnt/data/limbic-llm/round15_bench/`, not in the repo; `summarise.py` reads the per-item records there.
+
 ## alignment/
+
+**One folder per round** (17 Nov 2026; see `results/alignment/README.md`): `round1/` holds the A1, reference and A6 files listed below (moved from the top of this folder; the register's P77-P80 paths were updated), and `round2/` holds the guard (`experiments/guard/`): its schematic, description and job list. `experiments/alignment/run.py` still writes to the top of this folder by default; pass `--name` runs through a move into the round folder, or extend `run.py` with a round option.
 
 Written by `experiments/alignment/run.py` as `results/alignment/<--name>.json` (`tiny.json` for `--tiny`). For A1, A2 and A6 (register). `tests/test_alignment.py` writes `pytest_tiny.json` here and deletes it at the end; do not commit it if a test crashes first.
 

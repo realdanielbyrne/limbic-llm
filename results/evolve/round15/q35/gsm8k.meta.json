@@ -1,0 +1,59 @@
+{
+ "entry": "q35",
+ "model": "Qwen/Qwen3.5-2B",
+ "base_entry": "q35",
+ "bench": "gsm8k",
+ "task": "gsm8k",
+ "num_fewshot": null,
+ "apply_chat_template": true,
+ "fewshot_as_multiturn": true,
+ "chat_template_args": {
+  "enable_thinking": false
+ },
+ "batch_size": 32,
+ "limit": null,
+ "device": "cuda",
+ "dtype": "bfloat16",
+ "items": 1319,
+ "wall_seconds": 198.62588548660278,
+ "load_seconds": 2.638861656188965,
+ "seconds_per_item": 0.15058823766990356,
+ "extrapolated_full_seconds": null,
+ "n_full": 1319,
+ "peak_gpu_gib": 8.762248516082764,
+ "attachment": null,
+ "sandboxed": false,
+ "network_down": null,
+ "argv": [
+  "experiments/bench/run_lmeval.py",
+  "--entry",
+  "q35",
+  "--bench",
+  "gsm8k"
+ ],
+ "git": {
+  "commit": "55da167cf00947b10259322965ef1ec5ded42393",
+  "branch": "feat/round12-ca2-gdn",
+  "dirty": true
+ },
+ "versions": {
+  "python": "3.13.11",
+  "lm_eval": "0.4.13",
+  "transformers": "5.22.1",
+  "torch": "2.11.0+cu128",
+  "datasets": "5.1.0",
+  "fla-core": "0.6.0",
+  "flash-linear-attention": "0.6.0",
+  "accelerate": "1.16.0",
+  "evaluate": "0.4.6",
+  "math-verify": "0.9.0"
+ },
+ "headline": {
+  "sample_len": 1319,
+  "exact_match,strict-match": 0.5170583775587566,
+  "exact_match_stderr,strict-match": 0.013764467123761318,
+  "exact_match,flexible-extract": 0.621683093252464,
+  "exact_match_stderr,flexible-extract": 0.013358407831777105
+ },
+ "samples_file": "/mnt/data/limbic-llm/round15_bench/samples/q35/gsm8k.jsonl"
+}

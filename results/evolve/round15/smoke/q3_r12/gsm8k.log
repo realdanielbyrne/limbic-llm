@@ -1,0 +1,10 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 14294.79it/s]
+`pretrained` model kwarg is not of type `str`. Many other model arguments may be ignored. Please do not launch via accelerate or use `parallelize=True` if passing an existing model this way.
+Passed an already-initialized model through `pretrained`, assuming single-process call to evaluate() or custom distributed integration
+[q3_r12/gsm8k] task gsm8k, batch 32, chat True, chat args {'enable_thinking': False}, limit 20, attachment ca2_r12, loaded in 2s
+Using the latest cached version of the dataset since openai/gsm8k couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'main' at /home/realdanielbyrne/.cache/huggingface/datasets/openai___gsm8k/main/0.0.0/740312add88f781978c0658806c59bc2815b9866 (last modified on Tue Nov 10 00:47:05 2026).
+  0%|          | 0/20 [00:00<?, ?it/s]100%|██████████| 20/20 [00:00<00:00, 464.38it/s]
+Running generate_until requests:   0%|          | 0/20 [00:00<?, ?it/s]Running generate_until requests:   5%|▌         | 1/20 [00:08<02:38,  8.34s/it]Running generate_until requests: 100%|██████████| 20/20 [00:08<00:00,  2.40it/s]
+[q3_r12/gsm8k] 20 items in 12s (0.59 s/item), peak 8.9 GiB; {'sample_len': 20, 'exact_match,strict-match': np.float64(0.35), 'exact_match_stderr,strict-match': 0.1094243309804831, 'exact_match,flexible-extract': np.float64(0.55), 'exact_match_stderr,flexible-extract': 0.11413288653790232}
+saved /home/realdanielbyrne/limbic-llm/results/evolve/round15/smoke/q3_r12/gsm8k.json and .meta.json; samples in /mnt/data/limbic-llm/round15_bench/samples/smoke/q3_r12

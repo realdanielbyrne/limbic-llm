@@ -1,0 +1,2 @@
+Rank,Model,Non-Live Overall Acc,AST Summary,Simple AST,Python Simple AST,Java Simple AST,JavaScript Simple AST,Multiple AST,Parallel AST,Parallel Multiple AST,Irrelevance Detection
+1,Gemma-3-1b-it (Prompt),6.79%,6.79%,5.67%,14.00%,1.00%,2.00%,21.50%,0.00%,0.00%,78.33%

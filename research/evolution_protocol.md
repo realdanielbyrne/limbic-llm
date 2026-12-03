@@ -28,6 +28,7 @@ Related records: [`REGISTER.md`](REGISTER.md) is the current state and IDs, [`NO
 | 6. Run | A jobs file through `queue.sh`, one worker per GPU. Each run writes JSON, `.log` and `.pt` to `results/evolve/round<N>/` | `queue.sh`, `run.py` |
 | 7. Evaluate | Per-digit loss against the chance level ln(pairs); accuracy by queried rank; accuracy by gap; training curves (late jumps); controls | `run.py` output, `eval_by_query.py` |
 | 8. Record as results land | Commit each finished JSON and `.log`, then push. Add a REGISTER result row with its evidence path and backlog status. Correct earlier rows when a result overturns them | `sync.sh`, REGISTER |
+| 8a. Architecture page | Each round that introduces an architecture keeps its diagram and page in `results/evolve/round<N>/architecture/`. A later round that tests or modifies that architecture **copies the folder forward** into its own round folder and edits the copy: mark what the round changed in the diagram, and give the per-stage table of that round's change, test and result. Earlier rounds' copies are left as they were, so rounds can be read side by side. Each page links to its predecessor and successor (Daniel, 15 Nov 2026) | `results/evolve/round13/architecture/` (origin of the gated memory circuit), `round14/architecture/` |
 | 9. Checkpoint | A NOTEBOOK entry: setup, results table, what it shows, surprises, corrections, proposed next round. Report to Daniel and **stop** | NOTEBOOK |
 
 ## 2. Fitness and rules

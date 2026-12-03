@@ -1,0 +1,12 @@
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 12583.34it/s]
+`pretrained` model kwarg is not of type `str`. Many other model arguments may be ignored. Please do not launch via accelerate or use `parallelize=True` if passing an existing model this way.
+Passed an already-initialized model through `pretrained`, assuming single-process call to evaluate() or custom distributed integration
+[q35/ifeval] task ifeval, batch 32, chat True, chat args {'enable_thinking': False}, limit 20, attachment None, loaded in 3s
+Using the latest cached version of the dataset since google/IFEval couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at /home/realdanielbyrne/.cache/huggingface/datasets/google___if_eval/default/0.0.0/966cd89545d6b6acfd7638bc708b98261ca58e84 (last modified on Tue Nov 17 16:11:13 2026).
+  0%|          | 0/20 [00:00<?, ?it/s]100%|██████████| 20/20 [00:00<00:00, 1488.79it/s]
+Running generate_until requests:   0%|          | 0/20 [00:00<?, ?it/s][transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+Running generate_until requests:   5%|▌         | 1/20 [00:12<04:00, 12.67s/it]Running generate_until requests: 100%|██████████| 20/20 [00:12<00:00,  1.58it/s]
+[q35/ifeval] 20 items in 17s (0.86 s/item), peak 4.2 GiB; {'sample_len': 20, 'prompt_level_strict_acc,none': 0.65, 'prompt_level_strict_acc_stderr,none': 0.1094243309804831, 'inst_level_strict_acc,none': 0.7666666666666667, 'prompt_level_loose_acc,none': 0.65, 'prompt_level_loose_acc_stderr,none': 0.1094243309804831, 'inst_level_loose_acc,none': 0.7666666666666667}
+saved /home/realdanielbyrne/limbic-llm/results/evolve/round15/smoke/q35/ifeval.json and .meta.json; samples in /mnt/data/limbic-llm/round15_bench/samples/smoke/q35

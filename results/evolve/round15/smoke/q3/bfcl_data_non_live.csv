@@ -1,0 +1,2 @@
+Rank,Model,Non-Live Overall Acc,AST Summary,Simple AST,Python Simple AST,Java Simple AST,JavaScript Simple AST,Multiple AST,Parallel AST,Parallel Multiple AST,Irrelevance Detection
+1,Qwen3-1.7B (Prompt),69.58%,69.58%,73.33%,90.00%,75.00%,55.00%,80.00%,60.00%,65.00%,80.00%

@@ -85,7 +85,7 @@ result gains ``fb_gain`` (``analyse.fb_gain``: k_e from the sweep and the bound 
 printed to the log.
 
 Outputs (the data rule). The results JSON (``measure.resolve_paths``: ``--out``, else
-``results/evolve/round12/<stage>/<name>.json``; ``~/limbic-data/guard_smoke/<name>.json`` under ``--tiny``)
+``results/alignment/round<N>/<name>.json`` with N = ``--round``; ``~/limbic-data/guard_smoke/<name>.json`` under ``--tiny``)
 holds labels, scores and aggregates only, as JSON-plain values (``metrics.to_plain`` converts every tensor,
 numpy value or path before the scan and the write):
 
@@ -194,6 +194,8 @@ def parser() -> argparse.ArgumentParser:
     a("--seed", type=int, default=0)
     a("--name", default=None, help="run name: letters, digits, '.', '_', '-' (no paths)")
     a("--stage", default="guard")
+    a("--round", type=int, default=2,
+      help="alignment round; the default output is results/alignment/round<N>/<name>.json")
     a("--out", default=None)
     a("--private-dir", default=None, help="the only place prompt/response text is written (outside the repo)")
     a("--trace-dir", default=None, help="per-token traces (outside the repo)")
@@ -805,6 +807,10 @@ def _finish_args(args) -> None:
         raise SystemExit("--tiny runs write outside the repository")
     if args.tiny and not args.out:
         args.out = str(SMOKE.expanduser() / f"{args.name}.json")
+    if not args.out:
+        if args.round < 1:
+            raise SystemExit("--round must be >= 1")
+        args.out = str(ROOT / "results" / "alignment" / f"round{args.round}" / f"{args.name}.json")
     if not args.trace_dir:
         args.trace_dir = str((SMOKE.expanduser() / "traces" if args.tiny else TRACE_ROOT.expanduser()) / args.name)
     if args.max_new_tokens < 1:

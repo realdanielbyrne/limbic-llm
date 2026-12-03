@@ -189,4 +189,4 @@ Memory budget 512 columns; ordinal positions; τ grid as above; no feedback from
 - The paraphrase items are still templated. The natural cell is the check on that, and it measures loss, not exact match.
 - RecurrentGemma cannot continue a prefill; the screen prefills once and steps the question one token at a time.
 
-Figure: [`docs/design/gated-memory-circuit.svg`](../../docs/design/gated-memory-circuit.svg) (page source: `docs/design/gated-memory-circuit.html`). The figure's labels follow draft 2.
+Figure: [`results/evolve/round13/architecture/gated-memory-circuit.svg`](../../results/evolve/round13/architecture/gated-memory-circuit.svg) (page: `gated-memory-circuit.html` beside it, with this round's tests and results; moved from `docs/design/` on 15 Nov 2026). Round 14's copy is in `results/evolve/round14/architecture/`. The figure's labels follow draft 2.

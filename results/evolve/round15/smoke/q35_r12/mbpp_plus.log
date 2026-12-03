@@ -1,0 +1,14 @@
+[sandbox] bwrap --dev-bind / / --unshare-net --die-with-parent --ro-bind /home/realdanielbyrne/limbic-llm /home/realdanielbyrne/limbic-llm --bind /home/realdanielbyrne/limbic-llm/results/evolve/round15 /home/realdanielbyrne/limbic-llm/results/evolve/round15 ...
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 17975.75it/s]
+`pretrained` model kwarg is not of type `str`. Many other model arguments may be ignored. Please do not launch via accelerate or use `parallelize=True` if passing an existing model this way.
+Passed an already-initialized model through `pretrained`, assuming single-process call to evaluate() or custom distributed integration
+[q35_r12/mbpp_plus] task mbpp_plus, batch 32, chat False, chat args {'enable_thinking': False}, limit 20, attachment ca2_r12, loaded in 3s
+Using the latest cached version of the module from /home/realdanielbyrne/.cache/huggingface/modules/evaluate_modules/metrics/evaluate-metric--code_eval/78d307ea938083398db7d9815f03ed661e9c15f60d77880ce007a8a02648f176 (last modified on Tue Nov 17 16:11:16 2026) since it couldn't be found locally at evaluate-metric--code_eval, or remotely on the Hugging Face Hub.
+Using the latest cached version of the dataset since evalplus/mbppplus couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at /home/realdanielbyrne/.cache/huggingface/datasets/evalplus___mbppplus/default/0.0.0/b2d74c91837c3f2a20c1299ae98133cbe7cfa077 (last modified on Tue Nov 17 16:12:14 2026).
+  0%|          | 0/20 [00:00<?, ?it/s]100%|██████████| 20/20 [00:00<00:00, 262.39it/s]
+Running generate_until requests:   0%|          | 0/20 [00:00<?, ?it/s][transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+Running generate_until requests:   5%|▌         | 1/20 [00:03<01:06,  3.48s/it]Running generate_until requests: 100%|██████████| 20/20 [00:03<00:00,  5.74it/s]
+[q35_r12/mbpp_plus] 20 items in 12s (0.58 s/item), peak 5.9 GiB; {'sample_len': 20, 'pass_at_1,none': np.float64(0.2), 'pass_at_1_stderr,none': 0.09176629354822471}
+saved /home/realdanielbyrne/limbic-llm/results/evolve/round15/smoke/q35_r12/mbpp_plus.json and .meta.json; samples in /mnt/data/limbic-llm/round15_bench/samples/smoke/q35_r12
